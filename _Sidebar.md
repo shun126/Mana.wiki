@@ -1,0 +1,7 @@
+* [はじめてのMana](.)
+* [第１章 Manaをはじめよう](primer_chapter_1)
+* [第２章 プログラムの構造](primer_chapter_2)
+* [第３章 基礎を学ぼう](primer_chapter_3)
+* [第４章 命令を使ってみよう](primer_chapter_4)
+* [第５章 さらに使いこなしてみよう](primer_chapter_5)
+* [終わりに](primer_afterwords)
