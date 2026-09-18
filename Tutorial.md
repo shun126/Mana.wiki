@@ -1,5 +1,7 @@
 # Tutorial
 
+[English](Tutorial-en)
+
 ## 目次
 
 - [Mana チュートリアル](#tutorial)

@@ -1,5 +1,7 @@
 # Language Reference
 
+[English](Language-Reference-en)
+
 ## 目次
 
 - [Mana 言語リファレンス](#reference)

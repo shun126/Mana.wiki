@@ -1,5 +1,7 @@
 # Concepts
 
+[English](Concepts-en)
+
 ## 目次
 
 - [Mana の考え方](#concepts)

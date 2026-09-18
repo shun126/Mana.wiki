@@ -1,5 +1,7 @@
 # C++ Integration
 
+[English](Integration-en)
+
 ## 目次
 
 - [Mana Integration](#integration)

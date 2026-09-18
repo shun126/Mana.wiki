@@ -1,5 +1,7 @@
 # Getting Started
 
+[English](Getting-Started-en)
+
 ## 目次
 
 - [Mana を初めて使う](#getting-started)
