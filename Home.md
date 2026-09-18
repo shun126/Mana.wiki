@@ -1,20 +1,32 @@
-Welcome to the Mana script wiki!
+# Mana ドキュメント
 
-# Guide
-## English
-* [An Introduction to Mana](./primer_introduction-en)
-  * [Chapter 1: Getting Started with Mana](./primer_chapter_1-en)
-  * [Chapter 2: Program Structure](./primer_chapter_2-en)
-  * [Chapter 3: Let's learn the basics](./primer_chapter_3-en)
-  * [Chapter 4: Let's try using instructions](./primer_chapter_4-en)
-  * [Chapter 5: Let's use it even more!](./primer_chapter_5-en)
-  * [At the end](./primer_afterwords-en)
+Mana は、ゲーム内のキャラクターやイベントの進行を、テキストで記述するプログラミング言語です。処理を Actor と Action に分け、Request で連携させます。
 
-## 日本語
-* [はじめてのMana](./primer_introduction-ja)
-  * [第１章 Manaをはじめよう](./primer_chapter_1-ja)
-  * [第２章 プログラムの構造](./primer_chapter_2-ja)
-  * [第３章 基礎を学ぼう](./primer_chapter_3-ja)
-  * [第４章 命令を使ってみよう](./primer_chapter_4-ja)
-  * [第５章 さらに使いこなしてみよう](./primer_chapter_5-ja)
-  * [終わりに](./primer_afterwords-ja)
+初めての方は、文字を表示するところから始めて、会話して門を開ける小さなイベントを作りましょう。プログラミング未経験の方も、ソースファイルの作り方、コンパイル、エラーの直し方から学べます。
+
+## 最初に読む
+
+1. [Mana とは](Getting-Started#getting-started-what-is-mana)
+2. [テキストでプログラムを書く](Getting-Started#getting-started-programming-basics)
+3. [Mana を使う準備](Getting-Started#getting-started-installation)
+4. [はじめての Mana プログラム](Getting-Started#getting-started-first-program)
+5. [コンパイルと実行・エラーの直し方](Getting-Started#getting-started-compile-and-run)
+
+続いて [チュートリアル](Tutorial)で、Actor と Action を使ったイベントを作ります。ツールとターミナルの操作に慣れている方は、[最初のプログラム](Getting-Started#getting-started-first-program)から試せます。
+
+## 目的から探す
+
+| やりたいこと | 読む場所 |
+| --- | --- |
+| Mana を用意し、初めて動かす | [Getting Started](Getting-Started) |
+| コードを書き、イベントを作る | [Tutorial](Tutorial) |
+| そのまま実行できる例を探す | [完成コード](https://github.com/shun126/Mana/blob/master/examples/tutorial/README.md) |
+| Actor の実行や待機の仕組みを理解する | [Concepts](Concepts) |
+| 構文や制約を正確に調べる | [Language Reference](Language-Reference) |
+| C++ アプリケーションやゲームへ組み込む | [Integration](Integration) |
+
+教材ではターミナルに文字を表示して、処理の順序を確認します。ゲームの描画や音声を動かす部分は、組み込みガイドでゲーム本体側につなぎます。
+
+## 文書について
+
+リポジトリの `document` を原本とします。
