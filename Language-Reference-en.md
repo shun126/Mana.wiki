@@ -1,6 +1,6 @@
 # Language Reference
 
-[日本語](Language-Reference)
+🌐 [日本語](Language-Reference) · **English**
 
 ## Contents
 

@@ -1,6 +1,6 @@
 # Mana Documentation
 
-[日本語](Home)
+🌐 [日本語](Home) · **English**
 
 Mana is a programming language for describing, in text, how characters and events unfold in a game. You split the work into Actors and Actions and connect them with Requests.
 

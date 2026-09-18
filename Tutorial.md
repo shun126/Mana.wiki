@@ -1,6 +1,6 @@
 # Tutorial
 
-[English](Tutorial-en)
+🌐 **日本語** · [English](Tutorial-en)
 
 ## 目次
 

@@ -1,6 +1,6 @@
 # Tutorial
 
-[日本語](Tutorial)
+🌐 [日本語](Tutorial) · **English**
 
 ## Contents
 

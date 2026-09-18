@@ -1,6 +1,6 @@
 # C++ Integration
 
-[English](Integration-en)
+🌐 **日本語** · [English](Integration-en)
 
 ## 目次
 

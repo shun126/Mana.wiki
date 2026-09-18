@@ -1,6 +1,6 @@
 # Concepts
 
-[English](Concepts-en)
+🌐 **日本語** · [English](Concepts-en)
 
 ## 目次
 

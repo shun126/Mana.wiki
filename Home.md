@@ -1,6 +1,8 @@
 # Mana ドキュメント
 
-[English](Home-en)
+🌐 **日本語** · [English](Home-en)
+
+> **English:** This manual is also available in English. [Read the English edition →](Home-en)
 
 Mana は、ゲーム内のキャラクターやイベントの進行を、テキストで記述するプログラミング言語です。処理を Actor と Action に分け、Request で連携させます。
 

@@ -1,6 +1,6 @@
 # Getting Started
 
-[日本語](Getting-Started)
+🌐 [日本語](Getting-Started) · **English**
 
 ## Contents
 
