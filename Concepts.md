@@ -1,69 +1,67 @@
 # Concepts
 
-🌐 **日本語** · [English](Concepts-en)
+🌐 **English** · [日本語](Concepts-ja)
 
-## 目次
+## Contents
 
-- [Mana の考え方](#concepts)
-- [Actor-oriented という考え方](#concept-actor-oriented)
-- [Actor と Action の役割](#concept-actor-and-action)
-- [Request と Priority](#concept-request-and-priority)
-- [Mana の実行モデル](#concept-execution-model)
+- [Mana Concepts](#concepts)
+- [Thinking actor-oriented](#concept-actor-oriented)
+- [The roles of Actor and Action](#concept-actor-and-action)
+- [Request and Priority](#concept-request-and-priority)
+- [Mana's execution model](#concept-execution-model)
 - [Module](#concept-module)
 - [Phantom](#concept-phantom)
 - [Namespace](#concept-namespace)
-- [Compiler と VM](#concept-compiler-and-vm)
+- [Compiler and VM](#concept-compiler-and-vm)
 
 <a id="concepts"></a>
 
-## Mana の考え方
+## Mana Concepts
 
-Tutorial では、Mana のコードを実際に書きながら使い方を学びました。
+In the Tutorial, you learned how to use Mana by writing real code.
 
-このセクションでは一段深く進み、**Mana がなぜ Actor / Action / Request という形になっているのか**、そして複数の Action がどのように協調して実行されるのかを説明します。
+This section goes one step deeper. It explains **why Mana is shaped around Actor / Action / Request**, and how several Actions cooperate while they run.
 
-構文を調べたい場合は Language Reference、実際にコードを書きながら学びたい場合は Tutorial を参照してください。
+To look up syntax, see the Language Reference. To learn by writing code, see the Tutorial.
 
-### 読む順番
+### Reading order
 
-1. [Actor-oriented という考え方](#concept-actor-oriented)
-2. [Actor と Action の役割](#concept-actor-and-action)
-3. [Request と Priority](#concept-request-and-priority)
-4. [Mana の実行モデル](#concept-execution-model)
+1. [Thinking actor-oriented](#concept-actor-oriented)
+2. [The roles of Actor and Action](#concept-actor-and-action)
+3. [Request and Priority](#concept-request-and-priority)
+4. [Mana's execution model](#concept-execution-model)
 5. [Module](#concept-module)
 6. [Phantom](#concept-phantom)
 7. [Namespace](#concept-namespace)
-8. [Compiler と VM](#concept-compiler-and-vm)
+8. [Compiler and VM](#concept-compiler-and-vm)
 
-ここまで読むと、Mana の主要な実行概念と、ソースコードから VM 実行までの全体像を把握できます。
+Once you have read these, you will have a grasp of Mana's main execution concepts and of the whole path from source code to running on the VM.
 
-次は Language Reference で、各構文と機能を正確に調べられる形へ進みます。
+Next, the Language Reference lets you look up each construct and feature precisely.
 
 <a id="concept-actor-oriented"></a>
 
-## Actor-oriented という考え方
+## Thinking actor-oriented
 
-Mana は、ゲーム内にある複数の処理を **Actor という独立した実行単位に分けて考える** ためのスクリプト言語です。
+Mana is a scripting language for **thinking of the many processes in a game as independent units of execution called Actors**.
 
-NPC、扉、イベント進行、敵AI、演出制御などを一つの巨大な処理にまとめるのではなく、それぞれに役割を持たせ、必要なときに Action を Request して協調させます。
+Rather than packing NPCs, doors, event flow, enemy AI, effects and so on into one huge routine, you give each of them a role and have them cooperate by Requesting Actions when needed.
 
-### 何を解決したいのか
+### What problem it solves
 
-ゲームでは、多くの処理が同時進行しているように見えます。
+In a game, many processes appear to run at the same time.
 
-例えば、
+For example:
 
-- NPC が会話する
-- 敵がプレイヤーを追いかける
-- 扉が開く
-- イベント管理が進行状態を覚える
-- 演出が始まる
+- An NPC talks
+- An enemy chases the player
+- A door opens
+- Event management remembers how far things have got
+- An effect starts
 
-といった処理があります。
+If you gather all of these into one long routine, the needs of one process easily affect another, and managing state gets complicated.
 
-これらを一つの長い処理へ集めると、ある処理の都合が別の処理へ影響しやすくなり、状態管理も複雑になります。
-
-Mana では、役割ごとに Actor を分けます。
+In Mana, you split Actors by role.
 
 ```text
 EventController
@@ -72,35 +70,35 @@ EventController
  └─ Guard
 ```
 
-Actor は、それぞれ自分の状態と Action を持ちます。
+Each Actor has its own state and Actions.
 
-### Actor はキャラクターだけではない
+### Actors are not only characters
 
-Actor という名前から、ゲームキャラクターだけを表すように見えるかもしれません。
+The name Actor may suggest that it only represents game characters.
 
-しかし Mana の Actor は、**独立して Action を実行する基本的な実行単位**です。
+But an Actor in Mana is **the basic unit of execution that runs Actions independently**.
 
-例えば次のようなものを Actor にできます。
+For example, all of these can be Actors:
 
-- NPC
-- 敵
-- 扉やスイッチなどのギミック
-- イベント進行管理
-- シーン制御
-- 会話管理
-- 演出管理
+- NPCs
+- Enemies
+- Gimmicks such as doors and switches
+- Event flow management
+- Scene control
+- Conversation management
+- Effect management
 
-重要なのは、見た目のあるオブジェクトかどうかではなく、**独立した責務と行動を持たせたいか**です。
+What matters is not whether it is a visible object, but **whether you want to give it its own responsibility and behaviour**.
 
-### Actor 同士は Request で協調する
+### Actors cooperate through Requests
 
-Actor が別の Actor に何かをしてほしい場合、Mana では Action を直接関数呼び出しするのではなく Request します。
+When an Actor wants another Actor to do something, in Mana it does not call the Action directly like a function; it Requests it.
 
 ```mana
 request(3, Guard->move);
 ```
 
-この形にすることで、依頼する側は Guard の内部処理を細かく知る必要がありません。
+This way, the side that asks does not need to know the details of how Guard works inside.
 
 ```text
 EventController
@@ -112,90 +110,90 @@ EventController
       └─ move Action
 ```
 
-「誰が何をするか」を Actor と Action に分け、「いつ実行するか」を Request と Priority で調整するのが Mana の中心的な考え方です。
+The central idea of Mana is to separate "who does what" into Actors and Actions, and to arrange "when it runs" with Requests and Priority.
 
-### 共有された時間の中で独立して動く
+### Independent, in shared time
 
-Mana VM は複数の Actor を順に進めます。
+The Mana VM advances several Actors in turn.
 
-そのため、OS のスレッドを Actor ごとに作るわけではありません。各 Actor が別々の実行状態を持ち、VM の進行の中で少しずつ動くことで、ゲームから見ると複数の処理が並行して進んでいるように扱えます。
+So it does not create an operating-system thread for each Actor. Each Actor has its own execution state and moves a little at a time as the VM advances, so from the game's point of view several processes can be treated as progressing in parallel.
 
-このドキュメントでは、この性質を **協調的な疑似並列実行** として説明します。
+This documentation describes this property as **cooperative pseudo-parallel execution**.
 
-実際のCPU並列処理やマルチスレッド処理とは区別してください。
+Keep it apart from real CPU parallelism or multithreading.
 
-### 一般的な Actor Model との関係
+### How it relates to the general Actor Model
 
-Mana は Actor を中心に設計されていますが、学術的な Actor Model をそのまま実装した言語ではありません。
+Mana is designed around Actors, but it is not a direct implementation of the academic Actor Model.
 
-Mana 独自の仕組みとして、例えば次があります。
+Mana has mechanisms of its own, for example:
 
 - Action
 - Request
 - Priority
-- Action の割り込みと再開
-- グローバル変数
-- Mana VM による協調実行
+- Interrupting and resuming Actions
+- Global variables
+- Cooperative execution by the Mana VM
 
-そのため、Mana の `actor` は「一般的な Actor Model の actor と完全に同じもの」と考えるより、**ゲームの処理を独立した実行主体へ分けるための Mana 独自の Actor** と考える方が正確です。
+So rather than thinking of Mana's `actor` as "exactly the same as an actor in the general Actor Model", it is more accurate to think of it as **Mana's own Actor, for splitting game processing into independent units of execution**.
 
-### Actor に分ける基準
+### When to make something an Actor
 
-何でも Actor に分ければよいわけではありません。
+Splitting everything into Actors is not the goal.
 
-Actor に向いているのは、例えば次のような処理です。
+Actors suit processing such as:
 
-- 独立した状態を持つ
-- 外部から行動を依頼される
-- 他の処理とは別のタイミングで動く
-- Priority による割り込みを扱いたい
-- ゲーム上の責務として名前を付けやすい
+- It has its own state
+- Other code asks it to do things
+- It moves at different times from other processing
+- You want to handle interruption by Priority
+- It is easy to name as a responsibility in the game
 
-一方、単純な計算や共通処理は Function の方が自然です。
+Simple calculations and shared routines, on the other hand, are more natural as Functions.
 
 ```text
 Actor / Action
-    ゲーム上の「誰が何をするか」
+    "Who does what" in the game
 
 Function
-    Action の中で使う計算や共通処理
+    Calculations and shared routines used inside Actions
 ```
 
-### Actor-oriented に考える利点
+### Why think actor-oriented
 
-Actor ごとに責務を分けると、ゲームの処理を次のように捉えやすくなります。
+Splitting responsibilities by Actor makes it easier to see game processing like this:
 
 ```text
-NPC は talk する
-Door は open する
-Guard は move する
-EventController はそれらを Request する
+The NPC talks
+The Door opens
+The Guard moves
+The EventController Requests them
 ```
 
-コードを「命令の長い列」として見るのではなく、**複数の実行主体が互いに依頼しながらゲームを進める構造**として捉えられることが Mana の特徴です。
+What sets Mana apart is that you can see code not as "a long list of instructions" but as **a structure in which several units of execution move the game forward by asking each other for work**.
 
-### ここまでで覚えておきたいこと
+### What to remember so far
 
-- Mana は Actor を中心に処理を分ける
-- Actor はキャラクターに限定されない
-- Actor は状態と Action を持つ
-- Actor 同士は Request で協調する
-- Mana の Actor は学術的 Actor Model と完全に同一ではない
-- VM が複数 Actor を協調的に進める
+- Mana splits processing around Actors
+- Actors are not limited to characters
+- An Actor has state and Actions
+- Actors cooperate through Requests
+- Mana's Actor is not identical to the academic Actor Model
+- The VM advances several Actors cooperatively
 
-### 次に読む
+### Read next
 
-次は、Actor が持つ **Action** が通常の Function と何が違うのかを詳しく見ていきます。
+Next, we look closely at how the **Actions** an Actor has differ from ordinary Functions.
 
-[Actor と Action の役割](#concept-actor-and-action)
+[The roles of Actor and Action](#concept-actor-and-action)
 
 <a id="concept-actor-and-action"></a>
 
-## Actor と Action の役割
+## The roles of Actor and Action
 
-Mana では、Actor と Action を分けて考えます。
+Mana thinks of Actors and Actions separately.
 
-Actor は **状態を持つ実行主体**、Action は **その Actor が実行できる行動**です。
+An Actor is **a unit of execution that holds state**, and an Action is **a behaviour that Actor can perform**.
 
 ```mana
 actor Guard
@@ -212,11 +210,11 @@ actor Guard
 }
 ```
 
-この例では `Guard` が Actor、`watch` と `move` が Action です。
+In this example, `Guard` is the Actor, and `watch` and `move` are Actions.
 
-### Actor は状態を保持する
+### An Actor holds state
 
-Actor のメンバー変数は、その Actor が持つ状態を表す設計です。ただし、現行処理系では以下の例のような Action 内からの変数名参照にコンパイルエラーがあることを確認しています。このページのメンバー変数を使うコードは概念説明として読み、実行可能な例は [変数チュートリアル](Tutorial#tutorial-variables)、制約は [変数リファレンス](Language-Reference#reference-variables)を参照してください。
+An Actor's member variables are designed to represent the state the Actor holds. However, we have confirmed that the current implementation gives a compile error when such a variable is referred to by name inside an Action, as in the example below. Read the code on this page that uses member variables as a conceptual explanation. For runnable examples, see the [variables tutorial](Tutorial#tutorial-variables), and for the limitation, the [variables reference](Language-Reference#reference-variables).
 
 ```mana
 actor Guide
@@ -230,26 +228,26 @@ actor Guide
 }
 ```
 
-Action が終わっても Actor 自体は残るため、次に別の Action が実行されたときも状態を参照できます。
+The Actor itself remains after an Action ends, so the state can still be referred to when another Action runs next.
 
-この性質により、例えば次を表現できます。
+This lets you represent, for example:
 
-- 会話した回数
-- 扉が開いているか
-- NPC が警戒中か
-- イベントがどこまで進んだか
+- How many times someone has talked
+- Whether a door is open
+- Whether an NPC is on alert
+- How far an event has progressed
 
-### Action は Actor の外部から依頼できる行動
+### An Action is a behaviour others can request
 
-Action は Request の対象になります。
+An Action is what a Request targets.
 
 ```mana
 request(3, Guard->move);
 ```
 
-ここで `Guard->move` は Action への参照です。
+Here `Guard->move` is a reference to an Action.
 
-Action を Actor の中へ置くことで、「その行動は誰の責任か」がコード上でも明確になります。
+Putting the Action inside the Actor makes it clear in the code whose responsibility that behaviour is.
 
 ```text
 Guard
@@ -258,11 +256,11 @@ Guard
  └─ talk
 ```
 
-### Function との違い
+### How it differs from a Function
 
-Action と Function は、どちらも処理をまとめられますが役割が異なります。
+Actions and Functions can both group work, but their roles differ.
 
-Function は現在の処理から普通に呼び出し、終了すると呼び出し元へ戻ります。
+A Function is called normally from the current work, and returns to the caller when it ends.
 
 ```mana
 int clampHp(int hp)
@@ -273,45 +271,45 @@ int clampHp(int hp)
 }
 ```
 
-一方 Action は Actor の実行モデルに参加し、Request と Priority の影響を受けます。
+An Action, on the other hand, takes part in the Actor's execution model and is affected by Request and Priority.
 
 ```mana
 request(5, Enemy->damage);
 ```
 
-大まかには次のように分けられます。
+Roughly, they divide like this:
 
 | Function | Action |
 | --- | --- |
-| 計算や共通処理 | Actor の行動 |
-| 通常の呼び出し | Request で依頼 |
-| 呼び出し元へ戻る | Priority によって割り込み・保留される |
-| Actor 外の処理にも使える | Actor に属する |
+| Calculations and shared routines | A behaviour of an Actor |
+| Called normally | Asked for with a Request |
+| Returns to the caller | Can be interrupted or held back by Priority |
+| Also usable outside Actors | Belongs to an Actor |
 
-「HPを計算する」は Function、「敵がダメージを受ける」は Action、というように考えると整理しやすくなります。
+It helps to think of "calculate HP" as a Function and "the enemy takes damage" as an Action.
 
-### Action は一つずつしか存在しないのか
+### Does only one Action exist at a time?
 
-一つの Actor は複数の Action 定義を持てます。
+One Actor can have several Action definitions.
 
-さらに実行時には、Priority の異なる Request が同じ Actor に届くことがあります。
+Also, at run time, Requests with different Priorities can arrive at the same Actor.
 
-例えば、
+For example, with this state:
 
 ```text
 priority 1 : patrol
 priority 5 : damage
 ```
 
-という状態になれば、`damage` が `patrol` に割り込みます。
+`damage` interrupts `patrol`.
 
-`damage` が終わった後、保存されていた `patrol` の実行位置へ戻って再開できます。
+After `damage` ends, `patrol` can go back to the execution position that was saved and carry on.
 
-このため Action は単なる「Actor のメンバー関数」ではなく、**中断と再開を含む Actor の実行状態の単位**でもあります。
+So an Action is not just "a member function of the Actor"; it is also **a unit of the Actor's execution state, including suspension and resumption**.
 
-### 同じ Actor の状態を Action 間で共有する
+### Sharing an Actor's state between Actions
 
-Action は同じ Actor のメンバー変数へアクセスできます。
+Actions can access the same Actor's member variables.
 
 ```mana
 actor Door
@@ -334,13 +332,13 @@ actor Door
 }
 ```
 
-このように、Actor の状態と Action を近くに置くことで、「状態を持つもの」と「その状態を変える行動」を一つのまとまりとして記述できます。
+Keeping an Actor's state close to its Actions like this lets you describe "the thing that holds state" and "the behaviour that changes that state" as one unit.
 
-### `init` と `main`
+### `init` and `main`
 
-通常の Actor では、VM がプログラムをロードした後に `init` と `main` を自動的に Request します。
+For an ordinary Actor, the VM automatically Requests `init` and `main` after loading the program.
 
-`init` は初期状態を設定する用途、`main` は Actor の基本動作を始める用途として使えます。
+`init` can be used to set up the initial state, and `main` to start the Actor's basic behaviour.
 
 ```mana
 actor NPC
@@ -359,80 +357,78 @@ actor NPC
 }
 ```
 
-ただし、すべての Actor に必ず両方を書く必要はありません。必要な Action だけを定義できます。
+However, not every Actor has to have both. You define only the Actions you need.
 
-### Action の責務を大きくしすぎない
+### Don't give an Action too much responsibility
 
-一つの Action にゲーム全体の処理を詰め込むと、Actor に分けた利点が薄れます。
+If you pack the whole game's processing into one Action, you lose the benefit of splitting things into Actors.
 
-例えば、
+For example, rather than doing all of this directly:
 
 ```text
 EventController.main
-    NPCの会話
-    Doorのアニメーション
-    Guardの移動
-    SE再生
-    状態保存
+    The NPC's conversation
+    The Door's animation
+    The Guard's movement
+    Playing sound effects
+    Saving state
 ```
 
-を全部直接行うより、
+splitting the responsibilities like this suits Mana's design better:
 
 ```text
 EventController
-    ├─ Guide->talk を Request
-    ├─ Gate->open を Request
-    └─ Guard->move を Request
+    ├─ Request Guide->talk
+    ├─ Request Gate->open
+    └─ Request Guard->move
 ```
 
-と責務を分ける方が Mana の設計に合っています。
+### How to think when designing Actors and Actions
 
-### Actor / Action を設計するときの考え方
-
-まずゲーム上の責務を言葉にしてみます。
+First, put the responsibilities in the game into words.
 
 ```text
-誰が？        何をする？
+Who?          Does what?
 Guide         talk
 Gate          open
 Guard         move
 Event         start
 ```
 
-この「誰が」を Actor、「何をする」を Action にすると、自然な構造になりやすくなります。
+Making "who" the Actor and "does what" the Action tends to give a natural structure.
 
-### ここまでで覚えておきたいこと
+### What to remember so far
 
-- Actor は状態を持つ実行主体
-- Action は Actor が実行できる行動
-- Action は Request の対象になる
-- Function は通常処理、Action は Actor の実行モデルに参加する
-- Action は Priority により中断・再開されることがある
-- Actor のメンバー変数は複数 Action から共有できる
+- An Actor is a unit of execution that holds state
+- An Action is a behaviour an Actor can perform
+- An Action is what a Request targets
+- A Function is ordinary processing; an Action takes part in the Actor's execution model
+- An Action can be suspended and resumed because of Priority
+- An Actor's member variables can be shared by several Actions
 
-### 次に読む
+### Read next
 
-Actor に Action を実行してもらう仕組みが Request です。次は Priority と組み合わせた動作を整理します。
+The mechanism for having an Actor run an Action is the Request. Next, we sort out how it behaves together with Priority.
 
-[Request と Priority](#concept-request-and-priority)
+[Request and Priority](#concept-request-and-priority)
 
 <a id="concept-request-and-priority"></a>
 
-## Request と Priority
+## Request and Priority
 
-Mana では、Actor に Action を実行してもらうときに Request を使います。
+In Mana, you use a Request when you want an Actor to run an Action.
 
 ```mana
 request(3, Guard->move);
 ```
 
-この式は、`Guard` Actor に対して `move` Action を Priority 3 で依頼します。
+This expression asks the `Guard` Actor to run its `move` Action at Priority 3.
 
-### Request は関数呼び出しではない
+### A Request is not a function call
 
-通常の関数呼び出しは、呼び出した処理が終わるまでその場で待ちます。
+An ordinary function call waits on the spot until the called work finishes.
 
-Request はそれとは異なり、対象 Actor の実行状態へ Action を登録します。
+A Request is different: it registers the Action in the target Actor's execution state.
 
 ```text
 EventController
@@ -444,46 +440,46 @@ EventController
       └─ priority 3 : move
 ```
 
-通常の `request` は、Request を発行した側が対象 Action の終了を待ちません。
+With a plain `request`, the side that issued the Request does not wait for the target Action to finish.
 
-対象 Action の開始や終了を待つ必要がある場合は `awaitStart` や `awaitCompletion` を使います。
+When you need to wait for the target Action to start or finish, use `awaitStart` or `awaitCompletion`.
 
-### Priority は Action の重要度を表す
+### Priority expresses how important an Action is
 
-Mana では数値が大きいほど Priority が高くなります。
+In Mana, the larger the number, the higher the Priority.
 
-例えば Guard が Priority 1 の `patrol` を実行中に、Priority 5 の `damage` が Request されたとします。
+For example, suppose Guard is running `patrol` at Priority 1, and `damage` is Requested at Priority 5.
 
 ```text
-priority 5 : damage   ← 実行
-priority 1 : patrol   ← 中断
+priority 5 : damage   ← runs
+priority 1 : patrol   ← suspended
 ```
 
-高い Priority の Action が先に実行され、元の Action は途中の状態を保持したまま中断されます。
+The higher-Priority Action runs first, and the original Action is suspended, keeping its state partway through.
 
-`damage` が終了すると、保存されていた `patrol` の位置へ戻って再開できます。
+When `damage` ends, `patrol` can go back to the saved position and carry on.
 
-### 低い Priority の Request
+### A lower-Priority Request
 
-現在実行中の Action より低い Priority の Request は、すぐには実行されません。
+A Request with a lower Priority than the Action currently running does not run right away.
 
 ```text
-現在
+Current
 priority 5 : battle
 
-新しいRequest
+New Request
 priority 2 : talk
 ```
 
-この場合 `talk` は Priority 2 の実行候補として保持され、Priority 5 の処理が終わった後に実行できる状態になります。
+Here `talk` is kept as the candidate to run at Priority 2, and becomes ready to run after the Priority 5 work has finished.
 
-つまり Priority は単なる並べ替えの数値ではなく、**Actor の中でどの Action を今実行し、どの Action を待たせるか**を決める仕組みです。
+So Priority is not just a number for sorting; it is the mechanism that decides **which Action runs now and which Action waits, within an Actor**.
 
-### 同じ Priority は一つだけ
+### Only one per Priority
 
-現在の Mana 実装では、一つの Actor の同じ Priority に複数の Request を保持できません。
+In the current Mana implementation, one Actor cannot hold several Requests at the same Priority.
 
-すでに Priority 3 の Request が登録されている状態で、別の Priority 3 の Action を Request すると、その新しい Request は受け付けられません。
+If a Request at Priority 3 is already registered and you Request a different Action at Priority 3, the new Request is not accepted.
 
 ```text
 Guard
@@ -491,43 +487,41 @@ priority 3 : talk
 
 request(3, Guard->move)
         ↓
-同じPriorityが使用中なので受け付けられない
+Not accepted, because the same Priority is in use
 ```
 
-このため Priority は、「重要度」であると同時に Actor 内の実行スロットのような役割も持っています。
+So a Priority acts not only as "importance" but also as something like an execution slot inside the Actor.
 
-Priority を細かく数値化しすぎるより、ゲーム側で意味のある段階を決めて使う方が管理しやすくなります。
+Rather than giving Priorities very fine-grained numbers, it is easier to manage if the game decides on levels that mean something and uses those.
 
-例えば、
+For example, you can decide on uses like these:
 
 ```text
-1 : 通常行動
-3 : 会話・イベント
-5 : ダメージ反応
-8 : 強制演出
+1 : Normal behaviour
+3 : Conversations and events
+5 : Reacting to damage
+8 : Forced cutscenes
 ```
 
-のように用途を決められます。
+What matters is not the numbers themselves but agreeing on what they mean within the project.
 
-数値そのものより、プロジェクト内での意味を揃えることが重要です。
+### When a Request is not accepted
 
-### Request が受け付けられない場合
+A Request does not always succeed.
 
-Request は常に成功するとは限りません。
+In the current implementation, a Request is not accepted in cases such as these:
 
-現在の実装では、例えば次のような場合に Request は受け付けられません。
+- The Priority given is at or below the lowest Priority that can be used
+- The Actor is halted
+- The Actor is refusing Requests
+- The same Priority is already in use
+- The Action given does not exist
 
-- 使用できない最低Priority以下を指定した
-- Actor が停止している
-- Actor が Request を拒否している
-- 同じ Priority がすでに使われている
-- 指定した Action が存在しない
-
-通常の Mana スクリプトでは Request の成否を直接戻り値として受け取る構文ではありませんが、実行モデルを理解するうえでは「Request は依頼であり、必ず新しい Action が開始されるとは限らない」と覚えておくとよいでしょう。
+An ordinary Mana script has no syntax for receiving whether a Request succeeded as a return value. But to understand the execution model, it helps to remember that "a Request is a request; it does not always start a new Action".
 
 ### `sender`
 
-Request を受けた Action では、誰がその Request を送ったかを `sender` から参照できます。
+In an Action that received a Request, `sender` refers to who sent that Request.
 
 ```mana
 actor Guard
@@ -542,26 +536,26 @@ actor Guard
 }
 ```
 
-これにより、同じ Action でも Request 元に応じて動作を変えられます。
+This lets the same Action behave differently depending on who Requested it.
 
-### Request と待機
+### Requests and waiting
 
-用途によって、Request 系の命令を使い分けます。
+Choose among the Request instructions according to the purpose.
 
-| 構文 | 呼び出し側の動作 |
+| Syntax | What the caller does |
 | --- | --- |
-| `request` | 依頼したら先へ進む |
-| `awaitStart` | 指定PriorityのActionが実行可能な段階まで待つ |
-| `awaitCompletion` | 指定PriorityのActionが完了するまで待つ |
-| `join` | 対象ActorのPriorityが指定値以下になるまで待つ |
+| `request` | Carries on after asking |
+| `awaitStart` | Waits until the Action at the given Priority has reached the point where it can run |
+| `awaitCompletion` | Waits until the Action at the given Priority completes |
+| `join` | Waits until the target Actor's Priority is the given value or lower |
 
-`request` は Actor 同士を疎結合に連携させたい場合、`awaitCompletion` はイベントの順番を明確にしたい場合に向いています。ただし、await 系は要求が受理されなければ待たずに進みます。受理後も対象 Actor の Priority を条件に待つため、正確な解除条件は [Request リファレンス](Language-Reference#reference-request)で確認してください。
+`request` suits loosely coupling Actors, and `awaitCompletion` suits making the order of an event explicit. However, the await instructions carry on without waiting if the request is not accepted. Even after it is accepted, they wait on a condition about the target Actor's Priority, so check the exact release conditions in the [Request reference](Language-Reference#reference-request).
 
-### Priority は Actor ごとに管理される
+### Priority is managed per Actor
 
-Priority はゲーム全体で一つの実行順位表を作るものではありません。
+Priority does not create one table of execution order for the whole game.
 
-それぞれの Actor が、自分に届いた Request と現在の Priority を管理します。
+Each Actor manages the Requests it has received and its current Priority.
 
 ```text
 Guide
@@ -575,62 +569,62 @@ Gate
 priority 2 : open
 ```
 
-各 Actor は独立した実行状態を持ち、VM がそれらを順番に進めます。
+Each Actor has its own execution state, and the VM advances them in turn.
 
-そのため「Guard の Priority 5 が Guide の Priority 3 より先に実行される」という単純な全体順位ではありません。
+So there is no simple global ranking such as "Guard's Priority 5 runs before Guide's Priority 3".
 
-Priority は **同じ Actor の中で Action をどう割り込み・保留するか**を決めるものです。
+Priority decides **how Actions interrupt and are held back within the same Actor**.
 
-### Priority を使う理由
+### Why use Priority
 
-ゲームでは、現在の行動を中断してでも優先したい処理があります。
+In a game, some work should take precedence even if it means interrupting what is happening now.
 
-例えば、
+For example:
 
 ```text
-歩く
+Walk
   ↓
-敵を見つける
+Spot an enemy
   ↓
-戦う
+Fight
   ↓
-ダメージを受ける
+Take damage
   ↓
-戦闘へ戻る
+Return to fighting
 ```
 
-これを大量の状態分岐だけで表現すると、元の処理へ戻る管理が複雑になります。
+Expressing this with nothing but lots of state branches makes it complicated to manage returning to the original work.
 
-Mana では Priority ごとに実行状態を保持することで、割り込み前の Action へ戻れる構造を持っています。
+In Mana, keeping the execution state per Priority gives a structure that can return to the Action that was interrupted.
 
-### ここまでで覚えておきたいこと
+### What to remember so far
 
-- Request は Actor に Action の実行を依頼する
-- 通常の `request` は終了を待たない
-- Priority は大きいほど高い
-- 高い Priority は現在の Action に割り込める
-- 低い Priority は後で実行するために保持される
-- 同じ Actor の同じ Priority には複数 Request を保持できない
-- Priority は Actor ごとに管理される
-- Request 元は `sender` から参照できる
+- A Request asks an Actor to run an Action
+- A plain `request` does not wait for it to finish
+- The larger the Priority, the higher it is
+- A higher Priority can interrupt the current Action
+- A lower Priority is kept to run later
+- The same Priority on the same Actor cannot hold several Requests
+- Priority is managed per Actor
+- The Requester can be referred to through `sender`
 
-### 次に読む
+### Read next
 
-次は、これらの Request と Priority が Mana VM の中でどのように実行されるのかを全体像として整理します。
+Next, we put together the overall picture of how these Requests and Priorities run inside the Mana VM.
 
-[Mana の実行モデル](#concept-execution-model)
+[Mana's execution model](#concept-execution-model)
 
 <a id="concept-execution-model"></a>
 
-## Mana の実行モデル
+## Mana's execution model
 
-Mana の実行モデルは、**複数の Actor がそれぞれ独立した実行状態を持ち、Mana VM がそれらを協調的に進める**ことを基本にしています。
+Mana's execution model is based on **several Actors, each with its own independent execution state, advanced cooperatively by the Mana VM**.
 
-OS のスレッドを Actor ごとに作る方式ではありません。
+It does not create an operating-system thread for each Actor.
 
-ゲームから見ると複数の Actor が同時に動いているように扱えますが、VM は Actor を順に実行していきます。
+From the game's point of view several Actors can be treated as running at the same time, but the VM runs the Actors in turn.
 
-### 全体像
+### The overall picture
 
 ```mermaid
 flowchart LR
@@ -643,79 +637,77 @@ flowchart LR
     C --> C1["Action / Priority state"]
 ```
 
-各 Actor は、自分の Action、Priority、実行位置、スタックなどの状態を保持します。
+Each Actor holds its own state: its Actions, Priorities, execution position, stack and so on.
 
-VM はそれぞれの Actor を進めることで、複数の処理を協調させます。
+The VM makes several processes cooperate by advancing each Actor.
 
-### VM が Actor を順に進める
+### The VM advances Actors in turn
 
-Mana VM の `Run()` は、登録されている Actor を順に実行します。
+The Mana VM's `Run()` runs the registered Actors in turn.
 
-概念的には次のように考えられます。
+Conceptually, you can think of it like this:
 
 ```text
 VM Tick
- ├─ Actor A を進める
- ├─ Actor B を進める
- ├─ Actor C を進める
- └─ 必要なら新しくRequestされたActorをさらに進める
+ ├─ Advance Actor A
+ ├─ Advance Actor B
+ ├─ Advance Actor C
+ └─ If needed, advance Actors that were newly Requested
 ```
 
-これは Actor ごとのCPUスレッドを意味しません。
+This does not mean a CPU thread per Actor.
 
-そのため、Mana の並行性は **協調的な疑似並列実行** です。
+So Mana's concurrency is **cooperative pseudo-parallel execution**.
 
-ゲームエンジン側から見れば一つの VM を一定間隔で進めればよく、Mana 側では複数 Actor の状態を独立して記述できます。
+The game engine only needs to advance one VM at regular intervals, while on the Mana side the state of several Actors can be described independently.
 
-### Actor は実行位置を持つ
+### An Actor has an execution position
 
-Action が途中まで実行された状態で高い Priority の Action に割り込まれると、Mana は元の Action の実行位置を保持します。
+When an Action has run partway and is interrupted by a higher-Priority Action, Mana keeps the original Action's execution position.
 
 ```text
 priority 1 : patrol
     line A
-    line B   ← ここまで実行
+    line B   ← has run up to here
 
-priority 5 : damage が割り込む
+priority 5 : damage interrupts
 ```
 
-割り込み時には、元の Action の実行位置やスタック状態が保存されます。
+At the interrupt, the original Action's execution position and stack state are saved.
 
-その後 `damage` が終了すると、保存されていた状態へ戻ります。
+Then, when `damage` ends, execution returns to the saved state.
 
 ```text
 priority 5 : damage
-    終了
+    ends
        ↓
 priority 1 : patrol
-    line C   ← 続きから再開
+    line C   ← carries on from where it stopped
 ```
 
-この仕組みが、Mana の Priority による割り込みの中心です。
+This mechanism is the core of interruption by Priority in Mana.
 
-### Priority ごとに実行状態を保持する
+### Execution state is kept per Priority
 
-Actor は一つの「現在のAction」だけを持つのではなく、Priority ごとの実行状態を保持できます。
+An Actor does not hold just one "current Action"; it can keep an execution state for each Priority.
 
-例えば、
+For example, it can hold this state:
 
 ```text
-priority 5 : damage   ← 現在実行中
-priority 3 : talk     ← 保留
-priority 1 : patrol   ← 中断
+priority 5 : damage   ← running now
+priority 3 : talk     ← held back
+priority 1 : patrol   ← suspended
 ```
 
-という状態を持てます。
+When the higher-Priority Action ends, execution returns to the highest remaining Priority that can run.
 
-高い Priority の Action が終了すると、残っている中で実行可能な Priority へ戻ります。
+This lets you split complex game behaviour into combinations of Actions and Priorities, instead of expressing it only as one giant state machine.
 
-このため、複雑なゲーム行動を一つの巨大な状態機械だけで表現せずに、Action と Priority の組み合わせへ分けられます。
+### Ending and resuming Actions
 
-### Action の終了と再開
+When an Action reaches its end or executes `return`, that Action's Priority is released.
 
-Action が最後まで到達するか `return` すると、その Action の Priority は解放されます。
-
-その下に中断中の Action があれば、保存されていた実行位置へ復帰します。
+If there is a suspended Action below it, execution returns to its saved position.
 
 ```mermaid
 flowchart TD
@@ -723,149 +715,145 @@ flowchart TD
     B -->|"damage ends"| C["priority 1: patrol resumes"]
 ```
 
-一方、復帰できる Action が残っていなければ、その Actor は実行するものがない状態になります。
+If, on the other hand, no Action is left to return to, that Actor has nothing to run.
 
-### `request` は実行状態を追加する
+### `request` adds execution state
 
-`request` は単なるジャンプ命令ではありません。
+`request` is not just a jump instruction.
 
 ```mana
 request(5, Enemy->damage);
 ```
 
-これは対象 Actor に新しい Priority の Action 実行状態を追加する操作です。
+This is an operation that adds an execution state for an Action at a new Priority to the target Actor.
 
-現在より高い Priority ならすぐに割り込み、低い Priority なら後で実行するために保持されます。同じ Priority の実行状態がすでに存在する場合、新しい Request は受理されません。
+If the Priority is higher than the current one it interrupts immediately; if it is lower it is kept to run later. If an execution state already exists at the same Priority, the new Request is not accepted.
 
-この点が通常の Function 呼び出しとの大きな違いです。
+This is the big difference from an ordinary Function call.
 
-### 待機する側も Actor である
+### The side that waits is also an Actor
 
-`awaitStart`、`awaitCompletion`、`join` では、呼び出し側 Actor が条件を満たすまで同じ命令を再評価する形で待機します。
+With `awaitStart`, `awaitCompletion` and `join`, the calling Actor waits by re-evaluating the same instruction until its condition is met.
 
-つまり「VM 全体を止めて待つ」のではありません。
+In other words, it does not "stop the whole VM and wait".
 
 ```text
-EventController : Guard の終了待ち
-Guard           : move を実行中
-Guide           : 別のActionを進行可能
+EventController : waiting for Guard to finish
+Guard           : running move
+Guide           : can get on with another Action
 ```
 
-ある Actor が待っていても、他の Actor は進められます。
+Even while one Actor is waiting, the other Actors can advance.
 
-この性質が、イベント進行や複数キャラクターの同期に向いています。
+This property suits event flow and synchronising several characters.
 
-### `yield` の役割
+### The role of `yield`
 
-`yield()` は現在の Action の実行をその時点で一度譲ります。
+`yield()` hands over execution of the current Action once, at that point.
 
-長い処理を一度に進め切らず、次の VM の進行へ処理を渡したい場合に使います。
+Use it when you don't want to push a long piece of work through all at once, and want to pass it on to the VM's next step.
 
 ```mana
 action update
 {
-    // 何らかの処理
+    // Some work
     yield();
 
-    // 次の進行で続きを行う
+    // Continue on the next step
 }
 ```
 
-細かなスケジューリング規則は Language Reference で扱いますが、Concepts では「Actor が自分から実行権を譲る仕組み」と考えてください。
+The detailed scheduling rules are covered in the Language Reference; in Concepts, think of it as "the mechanism by which an Actor gives up its turn by itself".
 
-### `rollback` は Priority を巻き戻す
+### `rollback` winds Priority back
 
-通常は現在の Action が終了すると一段ずつ元の Action へ戻ります。
+Normally, when the current Action ends, execution returns to the previous Action one level at a time.
 
-`rollback` を使うと、指定した Priority より上の実行状態をまとめて破棄し、より低い Priority の状態へ戻せます。
+With `rollback`, you can discard all execution states above a given Priority at once and return to the state at a lower Priority.
 
-これは例えば、
+You can use this for control such as:
 
-- 行動をキャンセルする
-- 一連の割り込み状態をまとめて終了する
-- 強制的に基本行動へ戻す
+- Cancelling a behaviour
+- Ending a chain of interrupts all at once
+- Forcing a return to the basic behaviour
 
-といった制御に使えます。
+The exact boundary conditions and syntax are covered in the Language Reference.
 
-正確な境界条件や構文は Language Reference で扱います。
+### `refuse` and `lock`
 
-### `refuse` と `lock`
+`refuse()` controls whether an Actor accepts new Requests. `comply()` resumes accepting them.
 
-`refuse()` は、Actor が新しい Request を受け付けるかどうかを制御します。`comply()` で受付を再開できます。
+`lock` is somewhat different. The current compiler generates instructions that switch the synchronised execution state before and after a `lock` block, and the VM turns the `Synchronized` flag of the current Priority on and off.
 
-`lock` は少し性質が異なります。現行コンパイラは `lock` ブロックの前後で同期実行状態を切り替える命令を生成し、VM は現在の Priority の `Synchronized` フラグを ON / OFF します。
+However, **the current `Actor::Request` does not directly use this flag when deciding whether to accept a Request or whether a Priority interrupts.**
 
-ただし、**現行の `Actor::Request` はこのフラグを Request の受付判定や Priority の割り込み判定には直接使用していません。**
+So don't think of the current `lock` as a mutex or as "an atomic section that can never be interrupted". The exact current behaviour is covered in the [execution control reference](Language-Reference#reference-execution-control).
 
-そのため、現在の `lock` を mutex や「絶対に割り込まれない atomic 区間」と同じものとして理解しないでください。正確な現行挙動は [実行制御リファレンス](Language-Reference#reference-execution-control) で扱います。
+### `init` and `main` at startup
 
-### 起動時の `init` と `main`
+When a program is loaded, the VM creates the ordinary Actors, does the initialisation work, and then Requests each Actor's `init` and `main`.
 
-プログラムをロードすると、VM は通常の Actor を生成し、初期化用の処理を行った後、各 Actor の `init` と `main` を Request します。
-
-概念的には次の流れです。
+Conceptually, the flow is:
 
 ```text
-Program Image をロード
+Load the Program Image
     ↓
-Actor を生成
+Create the Actors
     ↓
-グローバル初期化
+Global initialisation
     ↓
-各 Actor の init を Priority 1 で Request
+Request each Actor's init at Priority 1
     ↓
-各 Actor の main を Priority 0 で Request
+Request each Actor's main at Priority 0
     ↓
-通常の VM 実行
+Normal VM execution
 ```
 
-これにより、Actor は起動時の初期化と通常動作を Action として記述できます。ただし、全 Actor の `init` が完了してから全 Actor の `main` が始まる、という一括の待ち合わせはありません。別 Actor の `main` から高い Priority で要求すると、対象の `init` より先にその Action が動く場合があります。初期化済みであることが必要な連携は、明示的に順序を設計してください。
+This lets an Actor describe its startup initialisation and its normal behaviour as Actions. However, there is no collective wait in which all Actors' `init` finish before any Actor's `main` starts. If another Actor's `main` makes a request at a higher Priority, that Action may run before the target's `init`. Where cooperation needs initialisation to have happened, design the order explicitly.
 
-### Mana の実行モデルを一言で表すと
+### Mana's execution model in a nutshell
 
-Mana の特徴は、単に「複数の Actor がある」ことではありません。
+What makes Mana distinctive is not simply that "there are several Actors".
 
-重要なのは、
+What matters is that the VM cooperatively advances this structure:
 
 ```text
 Actor
-  ├─ 自分の状態を持つ
-  ├─ Action を持つ
-  ├─ Request を受ける
-  ├─ Priority ごとの実行状態を持つ
-  └─ 割り込み・待機・再開を行う
+  ├─ Holds its own state
+  ├─ Has Actions
+  ├─ Receives Requests
+  ├─ Holds execution state per Priority
+  └─ Interrupts, waits and resumes
 ```
 
-という構造を、VM が協調的に進めることです。
+With this model, game processing such as "walk", "talk", "attack", "take damage" and "wait for an event" can be combined as independent Actions.
 
-このモデルによって、ゲームの「歩く」「話す」「攻撃する」「ダメージを受ける」「イベントを待つ」といった処理を、互いに独立した Action として組み合わせられます。
+### What to remember so far
 
-### ここまでで覚えておきたいこと
+- The Mana VM advances several Actors in turn
+- Each Actor has its own independent execution state
+- Mana's concurrency is not parallel execution with operating-system threads
+- Action state can be kept per Priority
+- A higher-Priority Action can interrupt a lower-Priority Action
+- A new Request at a Priority is not accepted if that Priority already exists
+- After an Action ends, the suspended Action can resume
+- Waiting with the await instructions does not stop the whole VM
+- `refuse` controls whether new Requests are accepted
+- In the current implementation, `lock` switches a synchronisation flag, but does not directly prevent Requests from interrupting
 
-- Mana VM は複数 Actor を順番に進める
-- Actor ごとに独立した実行状態を持つ
-- Mana の並行性はOSスレッドによる並列実行ではない
-- Priority ごとに Action の状態を保持できる
-- 高Priorityの Action は低Priorityの Action に割り込める
-- 同じPriorityの新しいRequestは、そのPriorityが既に存在すると受理されない
-- Action 終了後は中断していた Action を再開できる
-- await 系の待機は VM 全体を止めない
-- `refuse` は新しいRequestの受付を制御する
-- `lock` は現行実装では同期状態フラグを切り替えるが、Requestの割り込み判定を直接抑止するものではない
+### Read next
 
-### 次に読む
+This completes the overall picture of Mana's core: Actor / Action / Request / Priority and the VM's execution model.
 
-ここまでで、Mana の中心となる Actor / Action / Request / Priority / VM 実行モデルの全体像を説明しました。
-
-次は Module、Phantom、Namespace といった、より大きなスクリプト構成を支える概念を扱います。
+Next come the concepts that support larger script structures: Module, Phantom and Namespace.
 
 <a id="concept-module"></a>
 
 ## Module
 
-`module` は、複数の Actor で再利用したい Action やメンバー定義をまとめるための仕組みです。
+A `module` groups Actions and member definitions that you want to reuse in several Actors.
 
-Mana では、Actor ごとに似た Action を何度も書くより、共通部分を Module として定義し、必要な Actor から `extend` して利用できます。
+In Mana, rather than writing similar Actions over and over in each Actor, you can define the shared part as a Module and `extend` it from the Actors that need it.
 
 ```mana
 module CommonActions
@@ -882,15 +870,15 @@ actor Villager
 }
 ```
 
-この例では、`Villager` が `CommonActions` の定義を取り込みます。
+In this example, `Villager` takes in the definitions of `CommonActions`.
 
-### Module の役割
+### What a Module is for
 
-Module は、実行主体そのものではありません。
+A Module is not itself a unit of execution.
 
-`actor` のように VM 起動時にインスタンスが作られて自分で Action を実行するのではなく、Actor に共通機能を与えるための再利用単位です。
+Unlike an `actor`, it is not instantiated when the VM starts and does not run Actions by itself; it is a unit of reuse that gives Actors shared features.
 
-概念的には次のように考えられます。
+Conceptually, you can think of it like this:
 
 ```text
 module CommonActions
@@ -906,26 +894,24 @@ module CommonActions
 actor Guard
 ```
 
-一つの Module を複数の Actor から利用できます。
+One Module can be used by several Actors.
 
-### 継承より「部品の再利用」と考える
+### Think "reusing parts" rather than inheritance
 
-`extend` という名前から、C++ や Java のクラス継承を想像するかもしれません。
+The name `extend` may make you think of class inheritance in C++ or Java.
 
-しかし、Mana の Module はクラス階層を作るための仕組みとして考えるより、**Actor に共通の定義を追加する部品**として理解する方が適切です。
+But rather than a mechanism for building class hierarchies, it is more accurate to understand a Mana Module as **a part that adds shared definitions to an Actor**.
 
-例えば、
+For example, you can group these into Modules:
 
-- 会話用 Action
-- 共通リアクション
-- 共通の待機処理
-- 複数種類の NPC が共有する振る舞い
+- Actions for conversation
+- Shared reactions
+- Shared waiting routines
+- Behaviour shared by several kinds of NPC
 
-などを Module にまとめられます。
+### It combines with namespace
 
-### namespace と組み合わせられる
-
-Module は namespace 内にも定義できます。
+A Module can also be defined inside a namespace.
 
 ```mana
 namespace Game::NPC
@@ -940,7 +926,7 @@ namespace Game::NPC
 }
 ```
 
-完全修飾名で利用できます。
+You can use it by its fully qualified name.
 
 ```mana
 actor Villager
@@ -949,7 +935,7 @@ actor Villager
 }
 ```
 
-`using` で名前空間を探索対象にした場合は、短い名前でも参照できます。
+If a namespace is made searchable with `using`, you can also refer to it by its short name.
 
 ```mana
 using Game::NPC;
@@ -960,51 +946,51 @@ actor Villager
 }
 ```
 
-現行コンパイラでは、このような namespace / `using` を通した Module の名前解決も行われます。
+The current compiler resolves Module names through namespaces and `using` like this.
 
-### Actor と Module の違い
+### How Actor and Module differ
 
 | | Actor | Module |
 | --- | --- | --- |
-| 実行主体になる | はい | いいえ |
-| VM 起動時に Actor として生成される | はい | いいえ |
-| Action を定義できる | はい | はい |
-| `extend` される側になる | 通常は使わない | はい |
-| 主な目的 | 独立した実行単位 | 共通定義の再利用 |
+| Is a unit of execution | Yes | No |
+| Created as an Actor when the VM starts | Yes | No |
+| Can define Actions | Yes | Yes |
+| Is the one that gets `extend`ed | Not normally | Yes |
+| Main purpose | An independent unit of execution | Reusing shared definitions |
 
-### Module を使う判断
+### When to use a Module
 
-複数の Actor が同じ意味の振る舞いを持つときに、Module は有効です。
+A Module is useful when several Actors have behaviour that means the same thing.
 
-一方、単にコードが少し似ているだけなら、必ずしも Module に分ける必要はありません。
+On the other hand, if code merely looks a little similar, you don't necessarily need to split it into a Module.
 
-「この振る舞いは複数の Actor に共通する一つの役割か」という観点で判断すると整理しやすくなります。
+It helps to judge by asking: "is this behaviour one role shared by several Actors?"
 
-### 同名定義について
+### Definitions with the same name
 
-Actor 自身と Module の両方に同じ名前の Action やメンバーを定義すると、コンパイラのシンボル解決規則の対象になります。
+If both the Actor itself and a Module define an Action or member with the same name, the compiler's symbol resolution rules apply.
 
-同名定義による上書きや優先順位を前提に設計せず、再利用する役割ごとに衝突しない名前へ分けることを推奨します。
+We recommend not designing around overriding or precedence between same-named definitions, and instead choosing names that don't clash for each role you reuse.
 
-現行仕様として保証する構文と制約は [Module リファレンス](Language-Reference#reference-module) を参照してください。
+For the syntax and constraints guaranteed by the current specification, see the [Module reference](Language-Reference#reference-module).
 
-### まとめ
+### Summary
 
-- Module は Actor に共通機能を与える再利用単位
-- Module 自体は実行主体ではない
-- Actor から `extend ModuleName;` で利用する
-- クラス継承より、Actor に加える「部品」と考えると理解しやすい
-- namespace / `using` と組み合わせて整理できる
+- A Module is a unit of reuse that gives Actors shared features
+- A Module is not itself a unit of execution
+- An Actor uses it with `extend ModuleName;`
+- It is easier to understand as a "part" added to an Actor than as class inheritance
+- It can be organised together with namespace / `using`
 
-次は、Actor の定義を実行時に生成するための **Phantom** を説明します。
+Next, we explain the **Phantom**, for creating Actors from a definition at run time.
 
 <a id="concept-phantom"></a>
 
 ## Phantom
 
-`phantom` は、実行時に必要なタイミングで Actor を生成するための **Actor 定義のテンプレート** です。
+A `phantom` is **a template for an Actor definition**, for creating Actors at run time when they are needed.
 
-構文は Actor とよく似ています。
+Its syntax is very similar to an Actor's.
 
 ```mana
 phantom EnemyTemplate
@@ -1016,11 +1002,11 @@ phantom EnemyTemplate
 }
 ```
 
-ただし、`actor` と `phantom` では VM にロードされたときの扱いが異なります。
+However, `actor` and `phantom` are handled differently when loaded into the VM.
 
-### Actor は起動時に生成される
+### Actors are created at startup
 
-通常の `actor` は、Program Image を VM にロードしたときにインスタンス化され、VM の Actor 一覧へ登録されます。
+An ordinary `actor` is instantiated when the Program Image is loaded into the VM, and registered in the VM's list of Actors.
 
 ```mana
 actor Guide
@@ -1031,15 +1017,15 @@ actor Guide
 }
 ```
 
-`Guide` はプログラムの常駐する実行主体として扱われます。
+`Guide` is treated as a unit of execution that lives for the whole program.
 
-### Phantom は起動時に生成されない
+### Phantoms are not created at startup
 
-`phantom` は VM 起動時には Actor インスタンスを作りません。
+A `phantom` does not create an Actor instance when the VM starts.
 
-VM は Phantom の定義情報を保持し、C++ 側から必要になったときに生成できます。
+The VM keeps the Phantom's definition and can create an Actor from it when the C++ side needs one.
 
-概念的には次の流れです。
+Conceptually, the flow is:
 
 ```text
 Mana source
@@ -1051,109 +1037,109 @@ Program Image
     v
 Mana VM
     |
-    | 定義だけ保持
+    | keeps only the definition
     |
     | C++: CreateActorFromPhantom(...)
     v
-実行時 Actor
+Run-time Actor
 ```
 
-### C++ から生成する
+### Creating it from C++
 
-現行 VM には、Phantom から Actor を生成するための API があります。
+The current VM has an API for creating an Actor from a Phantom.
 
 ```cpp
 auto enemy = vm->CreateActorFromPhantom("EnemyTemplate", "Enemy01");
 ```
 
-第1引数は Phantom の定義名、第2引数は生成する Actor の名前です。
+The first argument is the Phantom's definition name, and the second is the name of the Actor to create.
 
-これにより、同じ定義から複数の実行時 Actor を作るような用途へ発展させられます。
+This can be developed into uses such as creating several run-time Actors from the same definition.
 
-### どのような場面で使うか
+### When to use it
 
-例えば、ゲーム中に必要になったタイミングで生成されるものが考えられます。
+Think of things created when the game needs them, for example:
 
-- 敵キャラクター
-- 一時的なイベント Actor
-- 動的に配置されるギミック
-- スポーンされる NPC
+- Enemy characters
+- Temporary event Actors
+- Gimmicks placed dynamically
+- Spawned NPCs
 
-起動時から常に存在する必要がない実行主体を、あらかじめ Mana 側で定義しておく場合に適しています。
+It suits units of execution that don't need to exist from startup, defined in advance on the Mana side.
 
-### Actor と Phantom の違い
+### How Actor and Phantom differ
 
 | | Actor | Phantom |
 | --- | --- | --- |
-| 定義に Action を持てる | はい | はい |
-| VM ロード時に自動生成 | はい | いいえ |
-| 通常の起動時実行対象 | はい | いいえ |
-| C++ から必要時に生成 | 必須ではない | 主な用途 |
-| 主な目的 | 常駐する実行主体 | 動的生成用テンプレート |
+| Definition can have Actions | Yes | Yes |
+| Created automatically when the VM loads | Yes | No |
+| Runs at normal startup | Yes | No |
+| Created from C++ when needed | Not required | Its main use |
+| Main purpose | A resident unit of execution | A template for dynamic creation |
 
-### `init` / `main` をどう考えるか
+### What about `init` / `main`?
 
-Phantom は定義しただけではインスタンスが存在しないため、通常の Actor のようにロード直後から `init` / `main` が実行されるわけではありません。
+Just defining a Phantom does not create an instance, so `init` / `main` do not run right after loading as they do for an ordinary Actor.
 
-生成後の詳細なライフサイクルや C++ API の使い方は Integration で扱います。
+The detailed lifecycle after creation and how to use the C++ API are covered in Integration.
 
-### スクリプトから直接生成する機能
+### Creating one directly from a script
 
-現行仕様では、Mana スクリプトから `phantom` を直接インスタンス化するための構文は定義されていません。
+The current specification defines no syntax for instantiating a `phantom` directly from a Mana script.
 
-Phantom の生成は C++ 側の VM API が担当します。
+Creating Phantoms is the job of the VM API on the C++ side.
 
-この点は、Phantom が Mana とゲームエンジン側の境界に近い機能であることを示しています。
+This shows that Phantom is a feature close to the boundary between Mana and the game engine.
 
-### Module との違い
+### How it differs from Module
 
-Module と Phantom はどちらも Actor そのものとは異なりますが、目的は大きく違います。
+Module and Phantom are both different from an Actor itself, but their purposes differ greatly.
 
 ```text
 Module
-  -> 既存 Actor に共通定義を再利用する
+  -> Reuses shared definitions in existing Actors
 
 Phantom
-  -> 新しい Actor を実行時に生成するための定義
+  -> A definition for creating new Actors at run time
 ```
 
-Module は「機能の部品」、Phantom は「生成用テンプレート」と考えると区別しやすくなります。
+It is easy to tell them apart if you think of a Module as "a feature part" and a Phantom as "a template for creation".
 
-### まとめ
+### Summary
 
-- Phantom は Actor 定義のテンプレート
-- VM ロード時には自動でインスタンス化されない
-- C++ の `CreateActorFromPhantom()` から生成できる
-- 動的な敵、NPC、ギミックなどに利用できる
-- 現行仕様ではスクリプトから直接生成する構文はない
+- A Phantom is a template for an Actor definition
+- It is not instantiated automatically when the VM loads
+- It can be created from C++ with `CreateActorFromPhantom()`
+- It can be used for dynamic enemies, NPCs, gimmicks and so on
+- The current specification has no syntax for creating one directly from a script
 
-次は、大規模な Mana プログラムで名前を整理する **Namespace** の考え方を整理します。
+Next, we sort out the ideas behind **Namespace**, which organises names in large Mana programs.
 
 <a id="concept-namespace"></a>
 
 ## Namespace
 
-`namespace` は、Actor、Module、struct などの名前を論理的に整理し、同じ短い名前が衝突するのを避けるための仕組みです。
+A `namespace` organises the names of Actors, Modules, structs and so on logically, and keeps the same short name from clashing.
 
-Tutorial では書き方を学びました。ここでは、Mana における Namespace の役割を整理します。
+You learned how to write one in the Tutorial. This page sorts out the role Namespace plays in Mana.
 
-### ファイルと Namespace は別のもの
+### Files and namespaces are different things
 
-ファイル分割は、ソースコードを物理的に整理する方法です。
+Splitting into files is a way of organising source code physically.
 
-Namespace は、プログラム中の名前を論理的に整理する方法です。
+A namespace is a way of organising the names in a program logically.
 
 ```text
-ファイル
-  -> どこにコードを書くか
+File
+  -> Where the code is written
 
 namespace
-  -> その名前がどの領域に属するか
+  -> Which area the name belongs to
 ```
 
-例えば `npc.mn` に書かれているから自動的に `NPC` namespace に入るわけではありません。
+For example, code written in `npc.mn` does not automatically go into an `NPC` namespace.
 
-### 名前に意味のある階層を与える
+### Giving names a meaningful hierarchy
 
 ```mana
 namespace Game::Town
@@ -1171,36 +1157,36 @@ namespace Game::Dungeon
 }
 ```
 
-どちらも短い名前は `Guard` ですが、完全な名前は異なります。
+Both have the short name `Guard`, but their full names differ.
 
 ```text
 Game::Town::Guard
 Game::Dungeon::Guard
 ```
 
-このように、同じ役割名を別の文脈で安全に使えます。
+This way, you can safely use the same role name in different contexts.
 
-### `::` は名前の所属を表す
+### `::` shows where a name belongs
 
-Mana では `::` を Namespace の修飾に使います。
+Mana uses `::` to qualify with a namespace.
 
 ```mana
 request(10, Game::Town::Guard->talk);
 ```
 
-一方、`->` は Actor と Action の関係を表します。
+`->`, on the other hand, expresses the relationship between an Actor and an Action.
 
 ```text
 Game::Town::Guard -> talk
 ^^^^^^^^^^^^^^^^^    ^^^^
-Actor の名前         Action
+Actor's name         Action
 ```
 
-この2つは役割が異なります。
+The two have different roles.
 
-### `using` は名前探索を補助する
+### `using` helps with name lookup
 
-完全修飾名を毎回書く代わりに、`using` で探索対象を追加できます。
+Instead of writing the fully qualified name every time, you can add places to search with `using`.
 
 ```mana
 using Game::Town;
@@ -1214,21 +1200,21 @@ actor EventController
 }
 ```
 
-`using Game::Town;` は、未修飾名を解決するときに `Game::Town` も探索対象にします。
+`using Game::Town;` makes `Game::Town` one of the places searched when an unqualified name is resolved.
 
-また、特定の Actor や Module を名前として取り込む使い方もできます。
+You can also bring in a specific Actor or Module as a name.
 
 ```mana
 using Game::Town::Guard;
 ```
 
-現行実装では、`using` の対象として Namespace と Actor / Module が扱われます。
+In the current implementation, `using` can target a namespace or an Actor / Module.
 
-### 名前解決はパース後に行われる
+### Names are resolved after parsing
 
-Mana コンパイラはソースを読み込んだ後、セマンティック解析の段階で名前を解決します。
+The Mana compiler resolves names in the semantic analysis stage, after reading the source.
 
-そのため、次のように `using` の後で Namespace を定義するコードも解決できます。
+So code that defines a namespace after the `using`, like this, can still be resolved.
 
 ```mana
 using Game::Town;
@@ -1252,13 +1238,13 @@ namespace Game::Town
 }
 ```
 
-これは、単純に上から1行ずつ名前を確定しているわけではなく、コンパイル単位全体を見て意味を解析しているためです。
+This works because the compiler does not simply fix names one line at a time from the top; it analyses meaning by looking at the whole compilation unit.
 
-### 複数ファイルでも同じ名前空間を使える
+### The same namespace across several files
 
-Namespace は一つのファイルだけに閉じた仕組みではありません。
+A namespace is not confined to one file.
 
-複数のソースから同じ論理的な Namespace を使うことで、大きなゲームを役割ごとに分割できます。
+By using the same logical namespace from several sources, you can split a large game by role.
 
 ```text
 character.mn  -> Game::Character
@@ -1267,47 +1253,47 @@ enemy.mn      -> Game::Character::Enemy
 event.mn      -> Game::Event
 ```
 
-ファイル構成と Namespace 構成を似せると分かりやすくなる場合はありますが、両者が同一である必要はありません。
+Making the file layout resemble the namespace layout can make things easier to follow, but the two don't have to be the same.
 
-### `using` を増やしすぎない
+### Don't add too many `using` declarations
 
-`using` はコードを短くできますが、複数の Namespace に同名シンボルがあると、名前が曖昧になることがあります。
+`using` can make code shorter, but if several namespaces have symbols with the same name, a name can become ambiguous.
 
-その場合は完全修飾名で意図を明示します。
+In that case, make your intent explicit with the fully qualified name.
 
 ```mana
 request(10, Game::Town::Guard->talk);
 ```
 
-短さよりも、どの Actor を参照しているかが明確であることを優先してください。
+Prefer making it clear which Actor you refer to over keeping it short.
 
-### Namespace は実行単位ではない
+### A namespace is not a unit of execution
 
-Namespace 自体が VM 上で実行されたり、Actor のような状態を持ったりするわけではありません。
+A namespace itself does not run on the VM, and it does not hold state the way an Actor does.
 
-Namespace はあくまで **コンパイル時の名前整理と名前解決の仕組み** です。
+A namespace is purely **a compile-time mechanism for organising and resolving names**.
 
-この点は Actor や Module との重要な違いです。
+This is an important difference from Actors and Modules.
 
-### まとめ
+### Summary
 
-- Namespace は名前を論理的に整理する
-- ファイル分割とは別の仕組み
-- `::` は Namespace の修飾に使う
-- `->` は Actor の Action 参照に使う
-- `using` は名前探索を補助する
-- 名前解決はセマンティック解析で行われるため前方参照が可能
-- 曖昧な場合は完全修飾名を書く
+- A namespace organises names logically
+- It is a separate mechanism from splitting into files
+- `::` qualifies with a namespace
+- `->` refers to an Actor's Action
+- `using` helps with name lookup
+- Names are resolved during semantic analysis, so forward references are possible
+- When a name is ambiguous, write the fully qualified name
 
-次は、Mana のソースがどのように実行されるかを **Compiler と VM** の関係から整理します。
+Next, we sort out how Mana source runs, in terms of the relationship between the **Compiler and VM**.
 
 <a id="concept-compiler-and-vm"></a>
 
-## Compiler と VM
+## Compiler and VM
 
-Mana は、ソースコードをそのまま直接実行する方式ではありません。
+Mana does not run source code directly as it is.
 
-Mana Compiler がソースコードを解析して **Program Image** を生成し、Mana VM がその Program Image を実行します。
+The Mana Compiler analyses the source code and produces a **Program Image**, and the Mana VM runs that Program Image.
 
 ```text
 Mana source (.mn)
@@ -1322,42 +1308,42 @@ Program Image
 Mana VM
         |
         v
-Actor / Action の実行
+Running Actors / Actions
 ```
 
-### スクリプト言語でもコンパイルできる
+### A scripting language can be compiled too
 
-スクリプト言語であっても、実行前にソースコードを別の形式へ変換することができます。
+Even a scripting language can turn its source code into another form before running it.
 
-Mana でいうコンパイルは、CPU が直接実行するネイティブマシンコードを作ることではありません。
+Compiling, in Mana's sense, does not mean producing native machine code that the CPU runs directly.
 
-**Mana VM 用の Program Image を作ること**です。
+It means **producing a Program Image for the Mana VM**.
 
-### Compiler の役割
+### What the Compiler does
 
-Compiler は、ソースを読み、構文と意味を解析し、VM が実行できる形式へ変換します。
+The Compiler reads the source, analyses its syntax and meaning, and turns it into a form the VM can run.
 
-概念的には次の流れです。
+Conceptually, the flow is:
 
 ```text
-ソースを読む
+Read the source
     ↓
-構文を解析する
+Analyse the syntax
     ↓
-名前や型を解析する
+Analyse names and types
     ↓
-エラーを検出する
+Detect errors
     ↓
-Program Image を生成する
+Produce the Program Image
 ```
 
-Mana が namespace や前方参照を扱えるのも、単純に上から1行ずつ実行するのではなく、コンパイル段階でソース全体を解析するためです。
+Mana can handle namespaces and forward references because it analyses the whole source at the compile stage instead of simply running it one line at a time from the top.
 
-### Program Image とは
+### What a Program Image is
 
-Program Image は、Compiler と VM の間をつなぐコンパイル済みデータです。
+A Program Image is the compiled data that connects the Compiler and the VM.
 
-Actor、Action、命令、定数など、VM がプログラムを実行するために必要な情報を保持します。
+It holds what the VM needs to run the program: Actors, Actions, instructions, constants and so on.
 
 ```text
 Source Code
@@ -1367,52 +1353,52 @@ Program Image
 Runtime State
 ```
 
-ソースコードと、実行中の Actor の状態は別のものです。
+Source code and the state of running Actors are different things.
 
-### VM の役割
+### What the VM does
 
-Mana VM は Program Image をロードし、Actor と Action を実行します。
+The Mana VM loads the Program Image and runs Actors and Actions.
 
-主な役割は次の通りです。
+Its main jobs are:
 
-- Actor の管理
-- Action の実行
-- Request の処理
-- Priority による割り込みと再開
-- VM 命令の実行
-- C++ 側との連携
+- Managing Actors
+- Running Actions
+- Processing Requests
+- Interrupting and resuming by Priority
+- Executing VM instructions
+- Working with the C++ side
 
-Tutorial で使った `request` や `awaitCompletion` も、この VM の実行モデルによって動作します。
+The `request` and `awaitCompletion` you used in the Tutorial also work through this VM's execution model.
 
-### Program Image をロードしたとき
+### When a Program Image is loaded
 
-通常の `actor` は Program Image のロード時に VM 上へ生成されます。
+Ordinary `actor`s are created on the VM when the Program Image is loaded.
 
-その後、初期化処理を行い、Actor の `init`、続いて `main` が起動されます。
+After that, initialisation runs, and then each Actor's `init` and then `main` are started.
 
-一方、`phantom` は定義情報として保持されますが、ロード時には Actor インスタンスを生成しません。
+A `phantom`, on the other hand, is kept as definition information; no Actor instance is created at load time.
 
-### CLI ではまとめて実行できる
+### The CLI can do it all at once
 
 ```bash
 mana source.mn
 ```
 
-とすると、ソースをコンパイルしてそのまま VM で実行できます。
+compiles the source and runs it on the VM straight away.
 
-Program Image をファイルへ出力することもできます。
+You can also write the Program Image out to a file.
 
 ```bash
 mana source.mn -o program.bin
 ```
 
-コンパイル済みファイルは次のように実行できます。
+A compiled file can be run like this.
 
 ```bash
 mana --execute program.bin
 ```
 
-内部の役割で見ると、次の違いです。
+In terms of the internal roles, the differences are:
 
 ```text
 mana source.mn
@@ -1425,11 +1411,11 @@ mana --execute program.bin
     = Execute
 ```
 
-### Compiler と VM は組み込み可能
+### The Compiler and VM can be embedded
 
-Mana の Compiler と VM は、コマンドラインツールだけに閉じた仕組みではありません。
+Mana's Compiler and VM are not confined to the command-line tool.
 
-Compiler はライブラリとして、VM はランタイムとしてゲームやエディタへ組み込めます。
+The Compiler can be embedded in a game or editor as a library, and the VM as a runtime.
 
 ```text
 Editor / Game Engine
@@ -1442,36 +1428,36 @@ Editor / Game Engine
         +--> Mana VM
 ```
 
-詳しい C++ API は Integration で扱います。
+The C++ API is covered in detail in Integration.
 
-### コンパイル時と実行時
+### Compile time and run time
 
-Compiler と VM が分かれているため、問題が検出される段階も分かれます。
+Because the Compiler and VM are separate, problems are also detected at separate stages.
 
-Compiler は、構文や名前解決、型など、実行前に判断できる問題を検出します。
+The Compiler detects problems that can be decided before running, such as syntax, name resolution and types.
 
-VM は、実際に Actor と Action が動いているときにしか判断できない問題を扱います。
+The VM handles problems that can only be decided while Actors and Actions are actually running.
 
-この分離により、可能な誤りは実行前に見つけつつ、ゲーム実行時の制御は VM に任せられます。
+This separation lets you catch what mistakes you can before running, while leaving control during the game to the VM.
 
-### Program Image の互換性
+### Program Image compatibility
 
-Program Image は Mana VM が読み込む実行形式です。
+A Program Image is the executable format the Mana VM reads.
 
-現行 VM はロード時にシグネチャ、バージョン、ビット数などを確認します。
+The current VM checks the signature, version, bit width and so on when loading it.
 
-そのため Program Image は、対応する Mana VM と組み合わせて利用するコンパイル済み形式として扱います。
+So treat a Program Image as a compiled format to be used with a matching Mana VM.
 
-### まとめ
+### Summary
 
-- Mana は Compiler と VM に分かれている
-- `.mn` ソースを Compiler が Program Image へ変換する
-- Program Image は Mana VM 用の実行形式
-- VM が Actor / Action / Request を実行する
-- Compiler は実行前の解析とエラー検出を担当する
-- CLI では Compile と Execute をまとめても分けても使える
-- Compiler と VM は C++ アプリケーションへ組み込める
+- Mana is split into a Compiler and a VM
+- The Compiler turns `.mn` source into a Program Image
+- A Program Image is an executable format for the Mana VM
+- The VM runs Actors / Actions / Requests
+- The Compiler is responsible for analysis and error detection before running
+- The CLI can compile and execute together or separately
+- The Compiler and VM can be embedded in a C++ application
 
-これで Concepts の基本項目は完了です。
+That completes the basic topics of Concepts.
 
-次は **Language Reference** で、Mana の構文と各言語機能を正確に調べられる形へ整理します。
+Next, the **Language Reference** organises Mana's syntax and each language feature so you can look them up precisely.

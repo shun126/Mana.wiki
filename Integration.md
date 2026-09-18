@@ -1,11 +1,11 @@
 # C++ Integration
 
-🌐 **日本語** · [English](Integration-en)
+🌐 **English** · [日本語](Integration-ja)
 
-## 目次
+## Contents
 
 - [Mana Integration](#integration)
-- [組み込み概要](#integration-overview)
+- [Integration overview](#integration-overview)
 - [Compiler](#integration-compiler)
 - [VM](#integration-vm)
 - [Program Image](#integration-program-image)
@@ -18,9 +18,9 @@
 
 ## Mana Integration
 
-このセクションでは、Mana Compiler と Mana VM を C++ アプリケーションやゲームエンジンへ組み込む方法を説明します。
+This section explains how to embed the Mana Compiler and the Mana VM in a C++ application or a game engine.
 
-### 全体像
+### The overall picture
 
 ```text
 Mana source
@@ -31,22 +31,22 @@ mana::Compile()
    v
 CompileResult::mProgramImage
    |
-   +--> mana::ProgramImage で内容を照会
+   +--> Inspect its contents with mana::ProgramImage
    |
    v
 mana::VM::LoadProgram()
    |
-   +--> Native Functions でホスト機能と接続
+   +--> Connect to host features with Native Functions
    |
    v
 VM::Run()
 ```
 
-Compiler へソースを供給する経路は `SourceResolver` で差し替えられ、コンパイル時の問題は `Diagnostic`、実行時の問題は Trace / ScriptError / FatalError などでホスト側へ通知できます。
+The way source is supplied to the Compiler can be replaced through `SourceResolver`. Compile-time problems are reported to the host through `Diagnostic`, and run-time problems through Trace / ScriptError / FatalError and so on.
 
-### 読む順番
+### Reading order
 
-1. [組み込み概要](#integration-overview)
+1. [Integration overview](#integration-overview)
 2. [Compiler](#integration-compiler)
 3. [VM](#integration-vm)
 4. [Program Image](#integration-program-image)
@@ -55,32 +55,32 @@ Compiler へソースを供給する経路は `SourceResolver` で差し替え�
 7. [Diagnostics](#integration-diagnostics)
 8. [Error Handling](#integration-error-handling)
 
-### 目的別に探す
+### Find by purpose
 
-| やりたいこと | ページ |
+| What you want to do | Page |
 | --- | --- |
-| Mana をゲームへ組み込む全体像を知る | [組み込み概要](#integration-overview) |
-| C++ から Mana ソースをコンパイルする | [Compiler](#integration-compiler) |
-| Program Image を実行する | [VM](#integration-vm) |
-| Actor / Action 一覧を実行せず取得する | [Program Image](#integration-program-image) |
-| Mana からゲーム側 C++ を呼ぶ | [Native Functions](#integration-native-functions) |
-| エディタやアセットからソースを供給する | [SourceResolver](#integration-source-resolver) |
-| コンパイルエラーをIDEやCIへ表示する | [Diagnostics](#integration-diagnostics) |
-| 実行時エラーや内部Faultを扱う | [Error Handling](#integration-error-handling) |
+| See the overall picture of embedding Mana in a game | [Integration overview](#integration-overview) |
+| Compile Mana source from C++ | [Compiler](#integration-compiler) |
+| Run a Program Image | [VM](#integration-vm) |
+| Get the list of Actors / Actions without running | [Program Image](#integration-program-image) |
+| Call game-side C++ from Mana | [Native Functions](#integration-native-functions) |
+| Supply source from an editor or assets | [SourceResolver](#integration-source-resolver) |
+| Show compile errors in an IDE or CI | [Diagnostics](#integration-diagnostics) |
+| Handle runtime errors and internal Faults | [Error Handling](#integration-error-handling) |
 
-### 対象読者
+### Who this is for
 
-Language Reference が Mana スクリプトを書く人向けなのに対し、Integration は Mana をゲームやツールへ組み込む C++ 開発者向けです。
+Whereas the Language Reference is for people writing Mana scripts, Integration is for C++ developers embedding Mana in games and tools.
 
-Mana の言語仕様そのものを調べたい場合は [Language Reference](Language-Reference) を参照してください。
+To look up the Mana language itself, see the [Language Reference](Language-Reference).
 
 <a id="integration-overview"></a>
 
-## 組み込み概要
+## Integration overview
 
-Mana は、コンパイラと VM をライブラリとして C++ アプリケーションへ組み込めます。
+Mana's compiler and VM can be embedded in a C++ application as libraries.
 
-### 最小構成
+### Minimal setup
 
 ```cpp
 #include "compiler/Compiler.h"
@@ -102,46 +102,46 @@ while (vm->Run())
 }
 ```
 
-組み込み側は大きく3段階に分かれます。
+On the embedding side, there are three broad stages.
 
-1. `mana::Compile()` でソースを Program Image へ変換する
-2. 必要なら `mana::ProgramImage` で Actor / Action を事前確認する
-3. `mana::VM` へ Program Image をロードして実行する
+1. Turn the source into a Program Image with `mana::Compile()`
+2. If needed, check the Actors / Actions in advance with `mana::ProgramImage`
+3. Load the Program Image into `mana::VM` and run it
 
-### Compiler と VM を分離する
+### Keep the Compiler and VM separate
 
-Mana Compiler はファイルを書き出すことを前提にしていません。`Compile()` は `CompileResult` を返し、Program Image は `std::vector<uint8_t>` として取得できます。
+The Mana Compiler does not assume it writes files. `Compile()` returns a `CompileResult`, and the Program Image is available as a `std::vector<uint8_t>`.
 
-そのため、エディタ内コンパイル、アセットビルド、サーバー側ビルドなどにも組み込めます。
+So it can be embedded in in-editor compilation, asset builds, server-side builds and so on.
 
-VM はコンパイル済み Program Image を受け取って実行します。実行環境に Compiler を含めず、ビルド済み Program Image だけを配布する構成も可能です。
+The VM receives a compiled Program Image and runs it. You can also leave the Compiler out of the runtime and ship only pre-built Program Images.
 
-### ソースをファイル以外から供給する
+### Supplying source from somewhere other than files
 
-`CompileOptions::mSourceResolver` を差し替えると、ファイルシステム以外からソースを供給できます。
+By replacing `CompileOptions::mSourceResolver`, you can supply source from somewhere other than the file system.
 
-例えば次のような用途があります。
+For example:
 
-- エディタの未保存バッファ
-- ゲームエンジンのアセットシステム
-- パッケージ内の仮想ファイル
-- テスト用のメモリ上ソース
+- An editor's unsaved buffer
+- A game engine's asset system
+- Virtual files inside a package
+- In-memory sources for tests
 
-詳しくは後続の SourceResolver ページで扱います。
+The details come later, on the SourceResolver page.
 
-### エラーの扱い
+### Handling errors
 
-コンパイルエラーは `CompileResult::mDiagnostics` に格納されます。
+Compile errors are stored in `CompileResult::mDiagnostics`.
 
-`Compile()` は内部例外を捕捉し、C++ 呼び出し側へ例外を越境させない設計です。一方、VM 実行時の問題は Trace や実行状態として扱われます。
+`Compile()` is designed to catch internal exceptions and not let exceptions cross over to the C++ caller. Problems while the VM runs, on the other hand, are handled as Trace output and execution state.
 
-### スレッドについて
+### About threads
 
-現行 `Compile()` はコンパイラ内部にグローバル状態を持つため、複数スレッドから同時実行できません。
+The current `Compile()` keeps global state inside the compiler, so it cannot run from several threads at the same time.
 
-複数アセットを並列ビルドする場合でも、Mana Compiler の呼び出し部分は直列化してください。
+Even when building several assets in parallel, serialise the part that calls the Mana Compiler.
 
-### 関連項目
+### Related topics
 
 - [Compiler](#integration-compiler)
 - [VM](#integration-vm)
@@ -151,9 +151,9 @@ VM はコンパイル済み Program Image を受け取って実行します。�
 
 ## Compiler
 
-Mana Compiler を C++ から利用する入口は `mana::Compile()` です。
+The entry point for using the Mana Compiler from C++ is `mana::Compile()`.
 
-### 基本形
+### Basic form
 
 ```cpp
 mana::CompileOptions options;
@@ -162,36 +162,36 @@ options.mSourceFilename = "main.mn";
 mana::CompileResult result = mana::Compile(options);
 ```
 
-`Compile()` はファイルを書き出さず、生成物を `CompileResult` に格納して返します。
+`Compile()` writes no files; it stores what it produces in a `CompileResult` and returns it.
 
 ### CompileOptions
 
-主な設定は次の通りです。
+The main settings are:
 
-| メンバー | 内容 |
+| Member | What it is |
 | --- | --- |
-| `mSourceFilename` | エントリとなるソースファイル |
-| `mForcedIncludeFiles` | ソースより先に読み込むファイル群。CLI の `-I` 相当 |
-| `mGenerateDump` | シンボル表・構文木・中間コードのダンプを生成 |
-| `mGeneratePublicTypeDecl` | C++ 型宣言ヘッダーを生成 |
-| `mSourceResolver` | ソース供給方法を差し替える |
-| `mDiagnosticHandler` | 診断発生時のコールバック |
+| `mSourceFilename` | The entry source file |
+| `mForcedIncludeFiles` | Files read before the source. Equivalent to `-I` in the CLI |
+| `mGenerateDump` | Generates a dump of the symbol table, syntax tree and intermediate code |
+| `mGeneratePublicTypeDecl` | Generates a C++ type declaration header |
+| `mSourceResolver` | Replaces how source is supplied |
+| `mDiagnosticHandler` | Callback called when a diagnostic occurs |
 
-`mSourceResolver` を省略した場合は、標準のファイルシステムから読み込みます。
+If `mSourceResolver` is left out, source is read from the standard file system.
 
 ### CompileResult
 
-| メンバー | 内容 |
+| Member | What it is |
 | --- | --- |
-| `mSucceeded` | エラーがなければ `true` |
-| `mProgramImage` | 生成された Program Image |
-| `mPublicTypeDecl` | C++ 公開型宣言 |
-| `mDump` | デバッグ用 Markdown ダンプ |
-| `mDiagnostics` | 発生した全診断 |
+| `mSucceeded` | `true` if there were no errors |
+| `mProgramImage` | The generated Program Image |
+| `mPublicTypeDecl` | The public C++ type declarations |
+| `mDump` | A Markdown dump for debugging |
+| `mDiagnostics` | All diagnostics that occurred |
 
-コンパイル失敗時、`mProgramImage` は空になります。
+If compilation fails, `mProgramImage` is empty.
 
-### 診断を即時表示する
+### Showing diagnostics as they occur
 
 ```cpp
 options.mDiagnosticHandler = [](const mana::Diagnostic& diagnostic)
@@ -200,20 +200,20 @@ options.mDiagnosticHandler = [](const mana::Diagnostic& diagnostic)
 };
 ```
 
-ハンドラを指定しても、診断は `CompileResult::mDiagnostics` にも保持されます。
+Even with a handler, diagnostics are also kept in `CompileResult::mDiagnostics`.
 
-現行実装では、診断ハンドラ自身が例外を送出した場合も `Compile()` の外へ例外を越境させないよう処理されています。
+In the current implementation, even if the diagnostic handler itself throws an exception, it is handled so that the exception does not cross out of `Compile()`.
 
-### 強制インクルード
+### Forced includes
 
 ```cpp
 options.mForcedIncludeFiles.push_back("common.mn");
 options.mForcedIncludeFiles.push_back("platform.mn");
 ```
 
-先に追加したファイルほど先に読み込まれます。
+Files added earlier are read earlier.
 
-### 公開型宣言を生成する
+### Generating public type declarations
 
 ```cpp
 options.mGeneratePublicTypeDecl = true;
@@ -225,39 +225,39 @@ if (result.mSucceeded)
 }
 ```
 
-CLI の `-t` と同じ生成機能を、ファイル出力せず文字列として取得できます。
+You get the same generation as `-t` in the CLI, as a string rather than a file.
 
-### ダンプを生成する
+### Generating a dump
 
 ```cpp
 options.mGenerateDump = true;
 ```
 
-成功・失敗の解析やコンパイラ開発用に、Markdown形式のダンプを `mDump` から取得できます。
+For analysing successes and failures, or for compiler development, a Markdown dump is available from `mDump`.
 
-### 例外境界
+### Exception boundary
 
-`Compile()` は内部で発生した例外を捕捉し、致命的な診断へ変換する設計です。通常、ホスト側は `mSucceeded` と `mDiagnostics` を確認すればよく、Mana内部例外を前提にした制御を組む必要はありません。
+`Compile()` is designed to catch exceptions that occur inside it and turn them into fatal diagnostics. Normally the host only needs to check `mSucceeded` and `mDiagnostics`, and does not need to build control flow around Mana's internal exceptions.
 
-### スレッド安全性
+### Thread safety
 
-現行コンパイラはグローバル状態を持つため、`Compile()` を複数スレッドから同時に呼び出すことはできません。
+The current compiler has global state, so `Compile()` cannot be called from several threads at the same time.
 
-### 関連項目
+### Related topics
 
-- [組み込み概要](#integration-overview)
+- [Integration overview](#integration-overview)
 - [Program Image](#integration-program-image)
-- [ソースファイル](Language-Reference#reference-source-files)
+- [Source files](Language-Reference#reference-source-files)
 
 <a id="integration-vm"></a>
 
 ## VM
 
-`mana::VM` は、Compiler が生成した Program Image を読み込み、Actor / Action を実行する実行環境です。
+`mana::VM` is the runtime that loads a Program Image generated by the Compiler and runs its Actors / Actions.
 
-### Program Image をロードする
+### Loading a Program Image
 
-メモリ上の Program Image をロードできます。
+You can load a Program Image from memory.
 
 ```cpp
 auto image = std::make_shared<std::vector<uint8_t>>(result.mProgramImage);
@@ -266,13 +266,13 @@ auto vm = std::make_shared<mana::VM>();
 vm->LoadProgram(std::shared_ptr<const void>(image, image->data()));
 ```
 
-ファイルとして保存済みなら、パスからロードすることもできます。
+If it has been saved as a file, you can also load it from a path.
 
 ```cpp
 vm->LoadProgram("game.mx");
 ```
 
-### 実行する
+### Running
 
 ```cpp
 while (vm->Run())
@@ -280,61 +280,61 @@ while (vm->Run())
 }
 ```
 
-`Run()` はVMの処理が継続している間 `true` を返します。
+`Run()` returns `true` while the VM's work continues.
 
-ゲームループへ組み込む場合は、ホスト側の更新単位に合わせて `Run()` を呼び出す構成にできます。
+When embedding it in a game loop, you can call `Run()` at the host's update rate.
 
-### Actor を検索する
+### Finding an Actor
 
 ```cpp
 auto actor = vm->FindActor("Game::NPC::Guide");
 ```
 
-Actor名は namespace を含む完全名で扱えます。
+Actor names can be given as full names including the namespace.
 
-### C++ から Request する
+### Requesting from C++
 
-VM全体へ名前指定で Request を送れます。
+You can send a Request to the VM as a whole, by name.
 
 ```cpp
 vm->Request(10, "Game::NPC::Guide", "talk", nullptr);
 ```
 
-また、Actor を取得してから直接呼び出す経路もあります。
+There is also a route that gets the Actor first and calls it directly.
 
-### Actor の生成
+### Creating Actors
 
-既存Actorを複製するAPIと、Phantomから生成するAPIがあります。
+There is an API that copies an existing Actor, and one that creates an Actor from a Phantom.
 
 ```cpp
 auto clone = vm->CloneActor(actor, "GuideClone");
 auto enemy = vm->CreateActorFromPhantom("EnemyTemplate", "Enemy01");
 ```
 
-Phantom は Program Image ロード時には通常Actorとして生成されず、`CreateActorFromPhantom()` で明示的に生成します。
+A Phantom is not created as an ordinary Actor when the Program Image is loaded; it is created explicitly with `CreateActorFromPhantom()`.
 
-### Native Function を登録する
+### Registering Native Functions
 
 ```cpp
 vm->RegisterFunction("nativeAdd", &OnNativeAdd);
 ```
 
-Mana側で `native` 宣言した関数名と一致する名前を登録します。
+Register a name that matches the function name declared `native` on the Mana side.
 
-### Programロード時の起動
+### Startup when a program loads
 
-現行VMはプログラムロード後、通常Actorに対して `init` を Priority 1、`main` を Priority 0 で Request します。
+After loading a program, the current VM Requests `init` at Priority 1 and `main` at Priority 0 for the ordinary Actors.
 
 ```text
 init : Priority 1
 main : Priority 0
 ```
 
-このため、`init` は `main` より高いPriorityで初期化処理を実行できます。
+So `init` can run its initialisation at a higher Priority than `main`.
 
-### 実行状態
+### Execution state
 
-主な状態確認APIには次があります。
+The main APIs for checking state include:
 
 - `IsRunning()`
 - `IsInInitAction()`
@@ -343,9 +343,9 @@ main : Priority 0
 - `GetDeltaTime()`
 - `IsFrameChanged()`
 
-ゲームエンジンとの連携では、VMを独立したアプリケーションとしてではなく、ホスト側更新ループの一部として扱うことを想定できます。
+When working with a game engine, you can treat the VM not as a standalone application but as part of the host's update loop.
 
-### 関連項目
+### Related topics
 
 - [Program Image](#integration-program-image)
 - [Compiler](#integration-compiler)
@@ -356,11 +356,11 @@ main : Priority 0
 
 ## Program Image
 
-`mana::ProgramImage` は、コンパイル済み Program Image を読み込み、含まれている Actor / Action / Phantom を実行前に調べるためのクラスです。
+`mana::ProgramImage` is a class for loading a compiled Program Image and examining the Actors / Actions / Phantoms it contains before running it.
 
-`mana::VM` が「実行する」ためのAPIなのに対し、`ProgramImage` は「中身を調べる」ためのAPIです。
+Whereas `mana::VM` is the API for "running", `ProgramImage` is the API for "examining the contents".
 
-### ロードする
+### Loading
 
 ```cpp
 auto bytes = std::make_shared<std::vector<uint8_t>>(result.mProgramImage);
@@ -371,7 +371,7 @@ const bool loaded = image.LoadProgram(
     bytes->size());
 ```
 
-ロード結果は `bool` で返ります。
+The result of loading is returned as a `bool`.
 
 ```cpp
 if (!loaded)
@@ -380,9 +380,9 @@ if (!loaded)
 }
 ```
 
-`IsLoaded()` でも状態を確認できます。
+You can also check the state with `IsLoaded()`.
 
-### Actor一覧を取得する
+### Getting the list of Actors
 
 ```cpp
 for (std::string_view name : image.GetActorNames())
@@ -391,7 +391,7 @@ for (std::string_view name : image.GetActorNames())
 }
 ```
 
-特定Actorの存在確認もできます。
+You can also check whether a particular Actor exists.
 
 ```cpp
 if (image.HasActor("Game::NPC::Guide"))
@@ -399,7 +399,7 @@ if (image.HasActor("Game::NPC::Guide"))
 }
 ```
 
-### Actor の Action を調べる
+### Examining an Actor's Actions
 
 ```cpp
 for (std::string_view action :
@@ -415,11 +415,11 @@ if (image.HasActorAction("Game::NPC::Guide", "talk"))
 }
 ```
 
-ゲーム側から名前でRequestする前の検証や、エディタUIの候補一覧生成に利用できます。
+Use it to validate names before the game sends a Request by name, or to build lists of candidates in an editor UI.
 
-### Phantom を調べる
+### Examining Phantoms
 
-Phantomについても存在確認とAction一覧の取得ができます。
+For Phantoms too, you can check existence and get the list of Actions.
 
 ```cpp
 if (image.HasPhantom("EnemyTemplate"))
@@ -433,33 +433,33 @@ if (image.HasPhantom("EnemyTemplate"))
 image.HasPhantomAction("EnemyTemplate", "damage");
 ```
 
-### Program Image の寿命
+### Lifetime of the Program Image
 
-`ProgramImage` はロードしたバイト列を `shared_ptr<const void>` として保持します。
+`ProgramImage` holds the loaded bytes as a `shared_ptr<const void>`.
 
-Actor名やAction名の戻り値は `std::string_view` なので、これらのビューは Program Image が保持するデータの寿命と関係します。取得した `string_view` を、元の `ProgramImage` より長く保持しないようにしてください。
+Actor and Action names are returned as `std::string_view`, so these views depend on the lifetime of the data the Program Image holds. Don't keep a `string_view` you got for longer than the `ProgramImage` it came from.
 
-### 用途
+### Uses
 
-`ProgramImage` は特に次の用途に向いています。
+`ProgramImage` is especially suited to:
 
-- エディタでActor一覧を表示する
-- Action名をコンボボックスから選択する
-- C++側の設定に指定されたActor / Action名を事前検証する
-- Phantomの生成候補を列挙する
-- Program Imageを実行せず検査する
+- Showing the list of Actors in an editor
+- Choosing an Action name from a combo box
+- Validating in advance the Actor / Action names given in C++-side settings
+- Listing candidates for creating Phantoms
+- Inspecting a Program Image without running it
 
-### VMとの違い
+### How it differs from the VM
 
 | | `ProgramImage` | `VM` |
 | --- | --- | --- |
-| Program Imageを読む | する | する |
-| Actor / Action一覧を調べる | 主用途 | 一部検索APIあり |
-| Actionを実行する | しない | する |
-| Requestする | しない | する |
-| Native Functionを登録する | しない | する |
+| Reads a Program Image | Yes | Yes |
+| Examines lists of Actors / Actions | Its main use | Has some lookup APIs |
+| Runs Actions | No | Yes |
+| Sends Requests | No | Yes |
+| Registers Native Functions | No | Yes |
 
-### 関連項目
+### Related topics
 
 - [Compiler](#integration-compiler)
 - [VM](#integration-vm)
@@ -470,13 +470,13 @@ Actor名やAction名の戻り値は `std::string_view` なので、これらの�
 
 ## Native Functions
 
-Native Function は、Mana スクリプトからゲームやツール側の C++ 処理を呼び出すための境界です。
+Native Functions are the boundary for calling a game's or tool's C++ code from a Mana script.
 
-Mana 側では `native` を使って関数を宣言し、C++ 側では同じ名前の関数を `mana::VM` に登録します。
+On the Mana side you declare a function with `native`, and on the C++ side you register a function with the same name with `mana::VM`.
 
-### 最小構成
+### Minimal setup
 
-Mana 側で次のように宣言します。
+On the Mana side, declare it like this.
 
 ```mana
 native int add(int a, int b);
@@ -491,7 +491,7 @@ actor Main
 }
 ```
 
-C++ 側では、外部関数を登録します。
+On the C++ side, register the external function.
 
 ```cpp
 void Add(const std::shared_ptr<mana::Actor>& actor, void*)
@@ -505,11 +505,11 @@ std::shared_ptr<mana::VM> vm = std::make_shared<mana::VM>();
 vm->RegisterFunction("add", &Add);
 ```
 
-登録した VM に Program Image を読み込み、通常どおり `Run()` すると、Mana の `add()` 呼び出しから C++ の `Add()` が実行されます。
+Load a Program Image into the VM you registered with and `Run()` as usual, and a call to `add()` in Mana runs the C++ `Add()`.
 
-### 外部関数の型
+### The external function type
 
-現行 VM の外部関数型は次の形式です。
+The current VM's external function type has this form:
 
 ```cpp
 using ExternalFunctionType =
@@ -517,15 +517,15 @@ using ExternalFunctionType =
                        void* structPointer)>;
 ```
 
-第1引数の `actor` は、その native 関数を実行している Actor です。
+The first argument, `actor`, is the Actor running that native function.
 
-第2引数の `structPointer` は Struct の native メソッドを呼び出した場合に、その Struct インスタンスを参照するために使用されます。
+The second argument, `structPointer`, is used to refer to the Struct instance when a Struct's native method was called.
 
-### 引数を取得する
+### Getting the arguments
 
-Native Function の引数は、実行中 Actor から取得します。
+A Native Function's arguments are taken from the running Actor.
 
-代表的な API は次の通りです。
+The typical APIs are:
 
 ```cpp
 actor->GetParameterInteger(index);
@@ -536,17 +536,17 @@ actor->GetParameterPointer(index);
 actor->GetParameterAddress(index);
 ```
 
-引数数は次で取得できます。
+The number of arguments is available through:
 
 ```cpp
 const int32_t count = actor->GetArgumentCount();
 ```
 
-Mana 側の宣言と C++ 側で読み取る型・順番は、組み込み側の契約として一致させてください。
+Keep the types and order read on the C++ side matching the declaration on the Mana side, as a contract of the embedding.
 
-### 戻り値を返す
+### Returning a value
 
-戻り値がある native 関数では `SetReturn*()` を使用します。
+For a native function with a return value, use `SetReturn*()`.
 
 ```cpp
 actor->SetReturnInteger(value);
@@ -557,13 +557,13 @@ actor->SetReturnPointer(pointer);
 actor->SetReturnData(data, size);
 ```
 
-例えば Mana 側が
+For example, if the Mana side is
 
 ```mana
 native float getSpeed();
 ```
 
-なら、C++ 側では次のように値を設定します。
+then the C++ side sets the value like this.
 
 ```cpp
 void GetSpeed(const std::shared_ptr<mana::Actor>& actor, void*)
@@ -572,9 +572,9 @@ void GetSpeed(const std::shared_ptr<mana::Actor>& actor, void*)
 }
 ```
 
-### Struct の native メソッド
+### Native methods on Structs
 
-Mana では Struct のメンバーとして native 関数を宣言できます。
+In Mana you can declare a native function as a member of a Struct.
 
 ```mana
 struct Position
@@ -586,27 +586,27 @@ struct Position
 }
 ```
 
-この場合、C++ 側で解決される外部名は `Struct名::メソッド名` です。
+In this case, the external name resolved on the C++ side is `StructName::methodName`.
 
 ```cpp
 vm->RegisterFunction("Position::normalize", &NormalizePosition);
 ```
 
-コールバックの第2引数 `structPointer` には対象 Struct のアドレスが渡されます。
+The callback's second argument, `structPointer`, receives the address of the target Struct.
 
 ```cpp
 void NormalizePosition(const std::shared_ptr<mana::Actor>&,
                        void* structPointer)
 {
-    // structPointer をホスト側で対応するレイアウトとして扱う
+    // Treat structPointer as the matching layout on the host side
 }
 ```
 
-Struct のメモリレイアウトを C++ 側で直接扱う場合は、Mana 側の型定義との一致を厳密に管理してください。
+If you handle a Struct's memory layout directly on the C++ side, keep it strictly in step with the type definition on the Mana side.
 
-### C++ メンバー関数を登録する
+### Registering C++ member functions
 
-`VM::RegisterMemberFunction()` を使うと、C++ オブジェクトのメンバー関数をラッパーなしで登録できます。
+With `VM::RegisterMemberFunction()`, you can register a C++ object's member function without a wrapper.
 
 ```cpp
 class GameBridge
@@ -614,7 +614,7 @@ class GameBridge
 public:
     void PlaySound(const std::shared_ptr<mana::Actor>& actor, void* structPointer)
     {
-        // ゲーム側処理
+        // Game-side work
     }
 };
 
@@ -622,42 +622,42 @@ auto bridge = std::make_shared<GameBridge>();
 vm->RegisterMemberFunction("playSound", bridge, &GameBridge::PlaySound);
 ```
 
-現行 API には生ポインタ、`shared_ptr`、`weak_ptr` を利用するオーバーロードがあります。
+The current API has overloads that take a raw pointer, a `shared_ptr` and a `weak_ptr`.
 
-`shared_ptr` を渡すオーバーロードは内部で弱参照として保持します。登録先オブジェクトが先に破棄された場合、呼び出し時にエラーが Trace へ出力されます。
+The overload that takes a `shared_ptr` keeps it internally as a weak reference. If the registered object is destroyed first, an error is written to the Trace when it is called.
 
-### 登録名を一致させる
+### Make the registered names match
 
-VM は実行時に文字列名で外部関数を検索します。
+At run time the VM looks up external functions by their string names.
 
-Mana 側の宣言名と `RegisterFunction()` の登録名が一致していない場合、VM は外部関数が見つからないことを Error Trace として報告します。
+If the name declared on the Mana side and the name registered with `RegisterFunction()` don't match, the VM reports in the Error Trace that the external function cannot be found.
 
-組み込み時には、Program Image をロードして実行する前に必要な Native Function をすべて登録しておくことを推奨します。
+When embedding, we recommend registering every Native Function you need before loading and running the Program Image.
 
-### 設計上の役割
+### Its role in the design
 
-Native Function は、Mana 自身へレンダリング、物理、サウンド、アセット管理などを持ち込むための仕組みではありません。
+Native Functions are not a way of bringing rendering, physics, sound, asset management and so on into Mana itself.
 
-それらをホストアプリケーション側へ残したまま、Mana から必要な操作だけを公開する境界として設計すると、スクリプトとゲームエンジンの責務を分離しやすくなります。
+Designing them as a boundary that leaves those in the host application and exposes to Mana only the operations it needs makes it easy to keep the responsibilities of scripts and the game engine apart.
 
-### 関連項目
+### Related topics
 
 - [VM](#integration-vm)
 - [Program Image](#integration-program-image)
-- [Native Function リファレンス](Language-Reference#reference-native)
+- [Native Function reference](Language-Reference#reference-native)
 - [Error Handling](#integration-error-handling)
 
 <a id="integration-source-resolver"></a>
 
 ## SourceResolver
 
-`mana::SourceResolver` は、Mana Compiler へソースコードを供給するためのインターフェースです。
+`mana::SourceResolver` is the interface that supplies source code to the Mana Compiler.
 
-通常はファイルシステムから `.mn` を読み込みますが、エディタの未保存バッファ、アセットデータベース、パッケージ内データ、ネットワーク上の仮想ファイルなどからソースを供給することもできます。
+Normally `.mn` files are read from the file system, but you can also supply source from an editor's unsaved buffer, an asset database, data inside a package, virtual files over a network, and so on.
 
-### Compiler との関係
+### How it relates to the Compiler
 
-`CompileOptions::mSourceResolver` に独自 Resolver を指定します。
+Set your own Resolver in `CompileOptions::mSourceResolver`.
 
 ```cpp
 mana::CompileOptions options;
@@ -667,11 +667,11 @@ options.mSourceResolver = resolver;
 mana::CompileResult result = mana::Compile(options);
 ```
 
-`mSourceResolver` を省略した場合は、既定の `mana::FileSourceResolver` が使用されます。
+If `mSourceResolver` is left out, the default `mana::FileSourceResolver` is used.
 
-### インターフェース
+### The interface
 
-独自 Resolver では、次の2関数を実装します。
+A custom Resolver implements these two functions.
 
 ```cpp
 class SourceResolver
@@ -687,14 +687,14 @@ public:
 };
 ```
 
-役割は明確に分かれています。
+Their roles are clearly separate.
 
-- `Resolve()` : 参照元と指定名から、ソースを識別する位置を決める
-- `Read()` : 解決済み位置から実際のソース文字列を取得する
+- `Resolve()` : decides, from the referring source and the given name, the location that identifies the source
+- `Read()` : gets the actual source text from the resolved location
 
 ### FileSourceResolver
 
-標準の `FileSourceResolver` はファイルシステムから読み込みます。
+The standard `FileSourceResolver` reads from the file system.
 
 ```text
 project/
@@ -703,21 +703,21 @@ project/
    └─ npc.mn
 ```
 
-`main.mn` が次のように書かれている場合、
+If `main.mn` contains
 
 ```mana
 import "actor/npc.mn";
 ```
 
-相対パスは `main.mn` のあるディレクトリを基準に解決されます。
+the relative path is resolved from the directory that contains `main.mn`.
 
-さらに `actor/npc.mn` から別ファイルを読み込む場合は、今度は `npc.mn` の場所が基準になります。
+If `actor/npc.mn` then reads another file, the location of `npc.mn` becomes the base.
 
-最初のソースだけは現在の作業ディレクトリを基準にします。
+Only the first source is resolved from the current working directory.
 
-### メモリ上のソースを供給する
+### Supplying source from memory
 
-例えばエディタの未保存内容を直接コンパイルしたい場合は、次のような Resolver を作れます。
+For example, to compile an editor's unsaved contents directly, you can write a Resolver like this.
 
 ```cpp
 class MemorySourceResolver final : public mana::SourceResolver
@@ -746,7 +746,7 @@ public:
 };
 ```
 
-利用側は次のようになります。
+The calling side looks like this.
 
 ```cpp
 auto resolver = std::make_shared<MemorySourceResolver>();
@@ -767,74 +767,74 @@ options.mSourceResolver = resolver;
 const mana::CompileResult result = mana::Compile(options);
 ```
 
-### import とパスの一意性
+### import and unique paths
 
-`import` は、同じ解決済みパスのソースを二度読み込まない仕組みです。
+`import` does not read a source with the same resolved path twice.
 
-そのため独自 `SourceResolver` では、同じソースを表す指定に対して可能な限り同じ解決済み文字列を返すことが重要です。
+So in a custom `SourceResolver`, it is important to return, as far as possible, the same resolved string for names that refer to the same source.
 
-例えば次の2つが同じデータを表すのに、
+For example, if these two refer to the same data
 
 ```text
 scripts/npc.mn
 scripts/./npc.mn
 ```
 
-異なる解決結果のまま返すと、Compiler からは別ソースとして見える可能性があります。
+but you return them as different resolved results, the Compiler may see them as different sources.
 
-アセットIDや正規化済み仮想パスなど、安定した識別子へ正規化する設計を推奨します。
+We recommend normalising to a stable identifier, such as an asset ID or a normalised virtual path.
 
-### 読み込み失敗
+### Read failures
 
-`Resolve()` が空文字列を返した場合、Compiler は指定位置を解決できなかったものとして診断します。
+If `Resolve()` returns an empty string, the Compiler diagnoses that the location given could not be resolved.
 
-`Resolve()` が位置を返しても `Read()` が `false` を返した場合は、その解決済み位置を開けなかったものとして診断されます。
+If `Resolve()` returns a location but `Read()` returns `false`, it diagnoses that the resolved location could not be opened.
 
-エディタ統合では、診断表示に使いやすい論理パスを `Resolve()` の結果として返しておくと、どの仮想ファイルで問題が起きたかを利用者へ示しやすくなります。
+In editor integrations, returning from `Resolve()` a logical path that reads well in diagnostics makes it easy to show users which virtual file had the problem.
 
-### 改行コード
+### Line endings
 
-`Read()` が返す文字列の改行コードを Resolver 側で統一する必要はありません。
+The Resolver does not need to unify the line endings of the string `Read()` returns.
 
-Compiler の Lexer が読み込み後に LF へ正規化します。
+The Compiler's Lexer normalises them to LF after reading.
 
-### `-I` 相当の強制読み込み
+### Forced reading, equivalent to `-I`
 
-`CompileOptions::mForcedIncludeFiles` に指定したソースも、同じ `SourceResolver` を通して読み込まれます。
+Sources given in `CompileOptions::mForcedIncludeFiles` are also read through the same `SourceResolver`.
 
 ```cpp
 options.mForcedIncludeFiles.push_back("common.mn");
 ```
 
-CLI の `-I common.mn` に相当します。
+This is equivalent to `-I common.mn` in the CLI.
 
-### 用途例
+### Example uses
 
-SourceResolver を差し替えることで、次のような統合が可能です。
+Replacing the SourceResolver enables integrations such as:
 
-- ゲームエディタ上の未保存 Mana スクリプトをそのままコンパイルする
-- Unreal Engine などのアセットからソースを供給する
-- zip / pak などのパッケージ内から読む
-- 単体テストでファイルI/Oを使わずソースを与える
-- 論理パスと実ファイルの場所を分離する
+- Compiling an unsaved Mana script in a game editor as it is
+- Supplying source from assets in Unreal Engine and similar engines
+- Reading from inside packages such as zip / pak
+- Giving source to unit tests without file I/O
+- Separating logical paths from where files actually are
 
-### 関連項目
+### Related topics
 
 - [Compiler](#integration-compiler)
 - [Diagnostics](#integration-diagnostics)
-- [ソースファイルと import / include](Language-Reference#reference-source-files)
+- [Source files and import / include](Language-Reference#reference-source-files)
 
 <a id="integration-diagnostics"></a>
 
 ## Diagnostics
 
-Mana Compiler は、警告やエラーを単なる文字列として標準出力へ流すだけでなく、`mana::Diagnostic` として構造化して返します。
+The Mana Compiler does not just send warnings and errors to standard output as plain strings; it returns them in structured form as `mana::Diagnostic`.
 
-エディタ、IDE、CI、ゲーム内ツールへ組み込む場合は、`CompileResult::mDiagnostics` を利用すると、ファイル名や行番号を保ったまま独自表示できます。
+When embedding it in an editor, IDE, CI or in-game tool, `CompileResult::mDiagnostics` lets you show them your own way while keeping the file name and line number.
 
-### CompileResult から取得する
+### Getting them from CompileResult
 
-最も基本的な方法は、コンパイル後に `mDiagnostics` を確認することです。
+The most basic way is to check `mDiagnostics` after compiling.
 
 ```cpp
 mana::CompileOptions options;
@@ -848,17 +848,17 @@ for (const mana::Diagnostic& diagnostic : result.mDiagnostics)
 }
 ```
 
-診断が存在しても、すべてがコンパイル失敗を意味するわけではありません。
+Having diagnostics does not always mean compilation failed.
 
-- Warning: 警告。コンパイルは継続する
-- Error: エラー。解析は可能な範囲で継続するが、成果物は生成しない
-- Fatal: そのコンパイルを継続できない致命的エラー
+- Warning: a warning. Compilation continues
+- Error: an error. Analysis continues as far as it can, but nothing is produced
+- Fatal: a fatal error that stops that compilation from continuing
 
-`CompileResult::mSucceeded` を最終的な成功判定に使用してください。
+Use `CompileResult::mSucceeded` as the final judgement of success.
 
-### Diagnostic の内容
+### What a Diagnostic contains
 
-`mana::Diagnostic` には次の情報があります。
+`mana::Diagnostic` has the following information.
 
 ```cpp
 struct Diagnostic
@@ -886,13 +886,13 @@ mana::DiagnosticPhase::Compile
 mana::DiagnosticPhase::Link
 ```
 
-`Compile` は字句解析、構文解析、意味解析、コード生成などで発生した問題を表します。
+`Compile` covers problems in lexical analysis, parsing, semantic analysis, code generation and so on.
 
-`Link` はシンボル解決や Program Image 生成段階の問題を表します。
+`Link` covers problems in symbol resolution and in producing the Program Image.
 
-### ファイル名と行番号
+### File name and line number
 
-`mFilename` と `mLineNo` を使うと、エディタ上で該当ソースへジャンプできます。
+With `mFilename` and `mLineNo`, an editor can jump to the source in question.
 
 ```cpp
 for (const auto& diagnostic : result.mDiagnostics)
@@ -904,37 +904,37 @@ for (const auto& diagnostic : result.mDiagnostics)
 }
 ```
 
-`mLineNo == 0` は、診断に行情報がないことを表します。
+`mLineNo == 0` means the diagnostic has no line information.
 
-`include` / `import` 先で発生した診断には、対象ソースのファイル名と行番号が保持されます。
+A diagnostic that occurs in a source brought in with `include` / `import` keeps that source's file name and line number.
 
-独自 `SourceResolver` を使う場合、`Resolve()` が返す論理パスはそのまま診断上の位置として重要になります。
+When you use a custom `SourceResolver`, the logical path `Resolve()` returns becomes important as-is, as the location shown in diagnostics.
 
-### 標準書式へ変換する
+### Converting to the standard format
 
-`Diagnostic::ToString()` は Mana の標準書式へ整形します。
+`Diagnostic::ToString()` formats it in Mana's standard format.
 
 ```cpp
 const std::string text = diagnostic.ToString();
 ```
 
-行番号がある場合、プラットフォームに応じて例えば次のような形式になります。
+With a line number, depending on the platform, it looks like this:
 
 ```text
 main.mn(12): error: message
 ```
 
-または、
+or like this:
 
 ```text
 main.mn:12 error: message
 ```
 
-独自UIでは構造化フィールドを使い、CLIやログでは `ToString()` を使うという分け方ができます。
+You can use the structured fields in your own UI, and `ToString()` in the CLI and logs.
 
-### 発生時に受け取る
+### Receiving them as they occur
 
-コンパイル完了後ではなく、診断が発生した時点で受け取りたい場合は `CompileOptions::mDiagnosticHandler` を使用します。
+To receive diagnostics when they occur, rather than after compilation completes, use `CompileOptions::mDiagnosticHandler`.
 
 ```cpp
 mana::CompileOptions options;
@@ -948,34 +948,32 @@ options.mDiagnosticHandler = [](const mana::Diagnostic& diagnostic)
 const mana::CompileResult result = mana::Compile(options);
 ```
 
-Handler を設定しても、診断は `CompileResult::mDiagnostics` にも残ります。
+Even with a Handler set, diagnostics also remain in `CompileResult::mDiagnostics`.
 
-そのため、
+So you can use them like this:
 
-- Handler: リアルタイム表示やログ
-- `mDiagnostics`: コンパイル後の一覧表示やテスト
+- Handler: real-time display and logging
+- `mDiagnostics`: listing after compilation, and tests
 
-という使い分けができます。
+### Don't throw from the Handler
 
-### Handler から例外を出さない
+We recommend designing the embedding's Diagnostic Handler so that it does not throw exceptions.
 
-組み込み側の Diagnostic Handler は例外を送出しない設計を推奨します。
+The current `Compile()` is implemented so that exceptions do not leave the compile boundary, and a regression test checks that an exception thrown inside the Handler does not cross over to the host either.
 
-現行 `Compile()` はコンパイル境界から例外を外へ出さないよう実装されており、Handler 内で例外が発生した場合もホスト側へ越境しないことを回帰テストしています。
+But if the diagnostic handling itself fails, you can lose the error display you actually wanted, so keep the Handler as simple as possible.
 
-ただし、診断処理そのものが失敗すると本来のエラー表示を失う原因になるため、Handler はできるだけ単純な処理にしてください。
+### The Compiler's threading constraint
 
-### Compiler のスレッド制約
+The current Mana Compiler uses global state, including for collecting diagnostics.
 
-現在の Mana Compiler は診断収集を含めてグローバル状態を使用しています。
+So `mana::Compile()` cannot be called from several threads at the same time.
 
-そのため、`mana::Compile()` を複数スレッドから同時に呼び出すことはできません。
+Even when an editor compiles in the background, serialise the calls to the Mana Compiler into a single line.
 
-エディタでバックグラウンドコンパイルを行う場合でも、Mana Compiler の呼び出し自体は1本に直列化してください。
+### Using them in CI
 
-### CI での利用
-
-CI では `mSucceeded` と `mDiagnostics` を組み合わせて扱うと便利です。
+In CI it is convenient to handle `mSucceeded` and `mDiagnostics` together.
 
 ```cpp
 const mana::CompileResult result = mana::Compile(options);
@@ -989,17 +987,17 @@ if (!result.mSucceeded)
 }
 ```
 
-警告を独自ポリシーでエラー扱いする場合も、`DiagnosticSeverity` を見てホスト側で判断できます。
+If your own policy treats warnings as errors, the host can decide that by looking at `DiagnosticSeverity`.
 
-### Compile Error と Runtime Error は別
+### Compile errors and runtime errors are separate
 
-このページで扱う `Diagnostic` は主に Compiler の診断です。
+The `Diagnostic` this page covers is mainly the Compiler's diagnostics.
 
-Program Image をロードした後に発生するスクリプト実行エラーや VM 内部エラーは、`Trace`、`ScriptError`、`FatalError` など別の経路で扱います。
+Script execution errors and internal VM errors that occur after a Program Image is loaded are handled through other routes, such as `Trace`, `ScriptError` and `FatalError`.
 
-それらは [Error Handling](#integration-error-handling) を参照してください。
+For those, see [Error Handling](#integration-error-handling).
 
-### 関連項目
+### Related topics
 
 - [Compiler](#integration-compiler)
 - [SourceResolver](#integration-source-resolver)
@@ -1009,9 +1007,9 @@ Program Image をロードした後に発生するスクリプト実行エラー
 
 ## Error Handling
 
-Mana をゲームやツールへ組み込む場合、エラーを一種類として扱うのではなく、**コンパイル時 / Program Image 読み込み時 / スクリプト実行時 / Mana 内部不整合** に分けて考えると扱いやすくなります。
+When embedding Mana in a game or tool, errors are easier to handle if you don't treat them as one kind, but think of them separately as **compile time / loading the Program Image / script execution / internal inconsistencies in Mana**.
 
-### 全体像
+### The overall picture
 
 ```text
 Mana source
@@ -1030,14 +1028,14 @@ mana::VM::Run()
    |
    | FatalError / FaultHandler
    v
-Mana または組み込み側の不整合
+An inconsistency in Mana or in the embedding
 ```
 
-それぞれで復帰単位と通知経路が異なります。
+Each has a different unit of recovery and a different notification route.
 
-### コンパイル時のエラー
+### Compile-time errors
 
-`mana::Compile()` は、失敗を `CompileResult` として返します。
+`mana::Compile()` returns failures as a `CompileResult`.
 
 ```cpp
 const mana::CompileResult result = mana::Compile(options);
@@ -1049,24 +1047,24 @@ if (!result.mSucceeded)
 }
 ```
 
-Compiler 内部で発生した例外も `Compile()` の境界で捕捉され、致命的診断として `mDiagnostics` へ格納されます。
+Exceptions that occur inside the Compiler are also caught at the boundary of `Compile()` and stored in `mDiagnostics` as fatal diagnostics.
 
-そのため通常の組み込みコードでは、コンパイルエラーのために `Compile()` 全体を例外で制御する必要はありません。
+So ordinary embedding code does not need to control the whole of `Compile()` with exceptions because of compile errors.
 
-詳細は [Diagnostics](#integration-diagnostics) を参照してください。
+For details, see [Diagnostics](#integration-diagnostics).
 
-### Program Image の読み込みエラー
+### Errors loading a Program Image
 
-`VM::LoadProgram()` は Compiler API と異なり、読み込みに失敗した場合に例外を送出する場合があります。
+Unlike the Compiler API, `VM::LoadProgram()` may throw an exception when loading fails.
 
-例えば現行実装では、次のような問題が検査されます。
+For example, the current implementation checks for problems such as:
 
-- ファイルを開けない
-- Mana Program Image のシグネチャではない
-- Program Image のバージョンが一致しない
-- 32bit / 64bit の形式が実行側と一致しない
+- The file cannot be opened
+- It does not have the signature of a Mana Program Image
+- The Program Image's version does not match
+- The 32-bit / 64-bit format does not match the runtime
 
-ホスト側ではロード境界で例外を捕捉してください。
+On the host side, catch exceptions at the loading boundary.
 
 ```cpp
 try
@@ -1080,11 +1078,11 @@ catch (const std::exception& e)
 }
 ```
 
-メモリから読み込む場合も、不正な Program Image に対する例外をホスト側で扱う設計にしてください。
+When loading from memory too, design the host to handle exceptions for an invalid Program Image.
 
-### ProgramImage で事前検査する
+### Checking in advance with ProgramImage
 
-実行せずに Program Image を調べたい場合は `mana::ProgramImage` を利用できます。
+To examine a Program Image without running it, you can use `mana::ProgramImage`.
 
 ```cpp
 mana::ProgramImage image;
@@ -1096,34 +1094,34 @@ if (!image.LoadProgram(program, size))
 }
 ```
 
-`ProgramImage::LoadProgram()` は `bool` で成功を返し、失敗理由は `GetLastError()` から取得できます。
+`ProgramImage::LoadProgram()` returns success as a `bool`, and the reason for a failure is available from `GetLastError()`.
 
-エディタやアセットインポータでは、VM に渡す前の検査として利用できます。
+In an editor or asset importer, you can use it as a check before handing the image to the VM.
 
-### スクリプト実行エラー
+### Script execution errors
 
-0除算、配列範囲外、不正な自己待機など、Mana スクリプトの実行中に継続できない問題は `mana::ScriptError` として扱われます。
+Problems during execution of a Mana script that it cannot continue from, such as division by zero, an array index out of range, or an invalid wait on itself, are handled as `mana::ScriptError`.
 
-`VM::RunActor()` は `ScriptError` を Actor 単位で捕捉します。
+`VM::RunActor()` catches `ScriptError` per Actor.
 
 ```text
 Actor A
   ScriptError
      |
      v
-  Actor A を停止
+  Actor A is stopped
 
 Actor B / C
-  実行継続
+  Keep running
 ```
 
-エラーを起こした Actor は停止しますが、それだけを理由に VM 全体や他の Actor が停止する設計ではありません。
+The Actor that caused the error stops, but the design is not to stop the whole VM or other Actors for that reason alone.
 
-エラー内容は `TraceLevel::Error` として Trace に出力されます。
+The error details are written to the Trace as `TraceLevel::Error`.
 
-### Trace をホスト側へ接続する
+### Connecting the Trace to the host
 
-`print()` の出力、警告、実行時エラーなどは Trace 経由で受け取れます。
+Output from `print()`, warnings, runtime errors and so on can be received through the Trace.
 
 ```cpp
 void OnTrace(
@@ -1132,13 +1130,13 @@ void OnTrace(
     const char* message,
     const std::size_t length)
 {
-    // ゲームエンジン側のログへ送る
+    // Send it to the game engine's log
 }
 
 mana::SetTraceHandler(&OnTrace, hostContext);
 ```
 
-重大度は次の3種類です。
+There are three severities.
 
 ```cpp
 mana::TraceLevel::Info
@@ -1146,27 +1144,27 @@ mana::TraceLevel::Warning
 mana::TraceLevel::Error
 ```
 
-標準出力が利用しにくいゲームエンジンへ組み込む場合は、起動時に TraceHandler を設定してエンジン側ログへ接続することを推奨します。
+When embedding in a game engine where standard output is hard to use, we recommend setting a TraceHandler at startup and connecting it to the engine's log.
 
-#### TraceHandler の注意点
+#### Notes on the TraceHandler
 
-TraceHandler は利用開始前に一度設定し、実行中に頻繁に差し替えないでください。
+Set the TraceHandler once before you start using it, and don't swap it frequently while running.
 
-また、Handler 自身から例外を送出しないでください。
+Also, don't throw exceptions from the Handler itself.
 
-Trace は必ずしも1行単位でコールバックされるとは限らないため、行単位のログが必要ならホスト側で改行までバッファリングします。
+The Trace is not always called back one line at a time, so if you need line-by-line logs, buffer on the host side until a line break.
 
-### Mana 内部の不整合
+### Internal inconsistencies in Mana
 
-スクリプトの誤りではなく、Mana 自身または組み込み側の不整合によって内部の前提が崩れた場合は `mana::FatalError` が使用されます。
+When an internal assumption breaks, not because of a script mistake but because of an inconsistency in Mana itself or in the embedding, `mana::FatalError` is used.
 
-この系統は `RaiseFault()` から報告され、Error Trace を出力した後に `FatalError` を送出します。
+This family is reported from `RaiseFault()`, which writes an Error Trace and then throws `FatalError`.
 
-Actor 実行中に発生した `std::exception` は `VM::RunActor()` の境界で捕捉され、その Actor が停止します。他の Actor は継続できます。
+A `std::exception` that occurs while an Actor runs is caught at the boundary of `VM::RunActor()`, and that Actor stops. Other Actors can continue.
 
 ### FaultHandler
 
-内部不整合をデバッガーやクラッシュレポートへ接続したい場合は `SetFaultHandler()` を利用できます。
+To connect internal inconsistencies to a debugger or crash reporting, you can use `SetFaultHandler()`.
 
 ```cpp
 void OnFault(
@@ -1175,40 +1173,40 @@ void OnFault(
     int line,
     const char* message)
 {
-    // debugger break / crash reporter / telemetry など
+    // debugger break / crash reporter / telemetry and so on
 }
 
 mana::SetFaultHandler(&OnFault, hostContext);
 ```
 
-FaultHandler は巻き戻しが始まる前に呼ばれるため、Mana 開発中にその場でデバッガーを止めたい場合にも利用できます。
+The FaultHandler is called before unwinding starts, so you can also use it to stop in the debugger on the spot while developing Mana.
 
-Handler から戻った後は `FatalError` が送出されます。
+After the Handler returns, `FatalError` is thrown.
 
-FaultHandler 自身から例外を送出してはいけません。
+The FaultHandler itself must not throw exceptions.
 
-### ScriptError と FatalError の違い
+### ScriptError and FatalError
 
-| 種類 | 意味 | FaultHandler | Actor |
+| Kind | Meaning | FaultHandler | Actor |
 | --- | --- | --- | --- |
-| `ScriptError` | スクリプト側の実行時エラー | 呼ばれない | 該当Actorを停止 |
-| `FatalError` | Manaまたは組み込み側の内部不整合 | 呼ばれる | Actor実行境界なら該当Actorを停止 |
+| `ScriptError` | A runtime error on the script side | Not called | The Actor in question is stopped |
+| `FatalError` | An internal inconsistency in Mana or the embedding | Called | At an Actor execution boundary, the Actor in question is stopped |
 
-スクリプト作者へ見せるエラーと、Mana/エンジン開発者が調査すべき内部不整合を分離することが重要です。
+It is important to keep errors shown to script authors apart from internal inconsistencies that Mana / engine developers should investigate.
 
-### 推奨するホスト側の方針
+### Recommended approach on the host side
 
-組み込み側では次のように責務を分けると扱いやすくなります。
+On the embedding side, it is easier to handle if you divide the responsibilities like this:
 
-1. Compiler の問題は `Diagnostic` としてエディタへ表示する
-2. Program Image のロード失敗はロード処理の例外として扱う
-3. Runtime の `ScriptError` は Trace へ送り、該当Actorだけを停止する
-4. `FatalError` は Trace + FaultHandler で開発者へ通知する
-5. `TraceHandler` と `FaultHandler` はアプリケーション初期化時に設定する
+1. Show Compiler problems in the editor as `Diagnostic`s
+2. Treat Program Image load failures as exceptions of the loading code
+3. Send runtime `ScriptError`s to the Trace, and stop only the Actor in question
+4. Notify developers of `FatalError` through the Trace + FaultHandler
+5. Set the `TraceHandler` and `FaultHandler` when the application initialises
 
-これにより、1つの不正なスクリプトでゲームプロセス全体を即座に終了させるのではなく、問題の種類に応じた復帰単位を選べます。
+This lets you choose a unit of recovery that fits the kind of problem, rather than ending the whole game process immediately because of one invalid script.
 
-### 関連項目
+### Related topics
 
 - [Diagnostics](#integration-diagnostics)
 - [VM](#integration-vm)

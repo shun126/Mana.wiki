@@ -1,6 +1,6 @@
 # Mana
 
-## 日本語
+## English
 
 - [Home](Home)
 - [Getting Started](Getting-Started)
@@ -9,11 +9,11 @@
 - [Language Reference](Language-Reference)
 - [C++ Integration](Integration)
 
-## English
+## 日本語
 
-- [Home](Home-en)
-- [Getting Started](Getting-Started-en)
-- [Tutorial](Tutorial-en)
-- [Concepts](Concepts-en)
-- [Language Reference](Language-Reference-en)
-- [C++ Integration](Integration-en)
+- [Home](Home-ja)
+- [Getting Started](Getting-Started-ja)
+- [Tutorial](Tutorial-ja)
+- [Concepts](Concepts-ja)
+- [Language Reference](Language-Reference-ja)
+- [C++ Integration](Integration-ja)

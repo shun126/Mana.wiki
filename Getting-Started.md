@@ -1,43 +1,43 @@
 # Getting Started
 
-🌐 **日本語** · [English](Getting-Started-en)
+🌐 **English** · [日本語](Getting-Started-ja)
 
-## 目次
+## Contents
 
-- [Mana を初めて使う](#getting-started)
-- [Mana とは](#getting-started-what-is-mana)
-- [テキストでプログラムを書く](#getting-started-programming-basics)
-- [Mana を使う準備](#getting-started-installation)
-- [はじめての Mana プログラム](#getting-started-first-program)
-- [コンパイルと実行・エラーの直し方](#getting-started-compile-and-run)
+- [Getting Started with Mana](#getting-started)
+- [What is Mana?](#getting-started-what-is-mana)
+- [Writing a program as text](#getting-started-programming-basics)
+- [Setting up Mana](#getting-started-installation)
+- [Your first Mana program](#getting-started-first-program)
+- [Compiling, running and fixing errors](#getting-started-compile-and-run)
 
 <a id="getting-started"></a>
 
-## Mana を初めて使う
+## Getting Started with Mana
 
-コードを書き、保存し、実行して文字を表示するところから始めます。最後に、コンパイルの仕組みを確認し、エラーを一つ直します。
+You start by writing code, saving it, and running it to print some text. At the end you look at how compilation works and fix an error.
 
-1. [Mana とは](#getting-started-what-is-mana)
-2. [テキストでプログラムを書く](#getting-started-programming-basics)
-3. [Mana を使う準備](#getting-started-installation)
-4. [はじめての Mana プログラム](#getting-started-first-program)
-5. [コンパイルと実行・エラーの直し方](#getting-started-compile-and-run)
+1. [What is Mana?](#getting-started-what-is-mana)
+2. [Writing a program as text](#getting-started-programming-basics)
+3. [Setting up Mana](#getting-started-installation)
+4. [Your first Mana program](#getting-started-first-program)
+5. [Compiling, running and fixing errors](#getting-started-compile-and-run)
 
-ファイル編集とターミナルの操作に慣れている方は、[準備](#getting-started-installation)から進めます。すでに `mana` を使える場合は、[最初のプログラム](#getting-started-first-program)を実行してください。
+If you are used to editing files and working in a terminal, start from [setting up](#getting-started-installation). If you can already run `mana`, go ahead and run [your first program](#getting-started-first-program).
 
-続きは [Mana チュートリアル](Tutorial)です。
+Next comes the [Mana Tutorial](Tutorial).
 
 <a id="getting-started-what-is-mana"></a>
 
-## Mana とは
+## What is Mana?
 
-Mana は、ゲーム内のキャラクターやイベントの進行を、テキストで記述するプログラミング言語です。「案内役が話す → 門を開ける → 次の案内をする」といった、複数の役割を持つ処理を組み合わせるために使います。
+Mana is a programming language for describing, in text, how characters and events unfold in a game. You use it to combine work done by several roles, such as "the guide speaks → the gate opens → the guide gives the next hint".
 
-![Mana の全体像](assets/ja/diagrams/mana-overview.svg)
+![How Mana works](assets/en/diagrams/mana-overview.svg)
 
-### この入門で作るもの
+### What you build in this guide
 
-最初に文字を表示し、その後で、案内役と門を連携させる小さなイベントを作ります。学習用のイベントはターミナルへ文字を表示します。ゲーム画面やキャラクター画像を用意する必要はありません。
+First you print some text, then you build a small event in which a guide and a gate work together. The practice event prints text to the terminal. You do not need a game screen or character images.
 
 ```text
 Guide: Welcome!
@@ -45,58 +45,58 @@ Gate: Open.
 Event: Finished.
 ```
 
-実際のゲームでは、文字を表示している部分を、ゲーム本体の会話・アニメーションなどの処理につなぎます。描画、物理、サウンドなどの機能はゲーム側で用意し、Mana でそれらを動かす順番や条件を記述できます。
+In a real game, the parts that print text are connected to the game's own conversations, animations and so on. Graphics, physics and sound are provided by the game, and Mana describes the order and the conditions in which they happen.
 
-### 役割、行動、依頼に分ける
+### Roles, behaviour and requests
 
-この例なら、案内役と門をそれぞれ **Actor（アクター）** にします。Actor は、自分の処理と状態を持つ実行主体です。キャラクターのほか、門やイベント全体の進行役にも使えます。
+In this example, the guide and the gate each become an **Actor**. An Actor is a unit of execution with its own processing and state. Besides characters, it can be a gate or the controller that runs a whole event.
 
-Actor が行う処理が **Action（アクション）**、Action の実行を依頼する仕組みが **Request（リクエスト）** です。
+The work an Actor does is an **Action**, and the way to ask for an Action to run is a **Request**.
 
-| 言葉 | このイベントでの例 |
+| Term | Example in this event |
 | --- | --- |
-| Actor | 案内役の `Guide`、門の `Gate` |
-| Action | 会話する `talk`、開く `open` |
-| Request | 進行役が、案内役に会話を依頼する |
+| Actor | The guide `Guide` and the gate `Gate` |
+| Action | `talk` to talk, `open` to open |
+| Request | The event controller asks the guide to talk |
 
-名前を今すべて覚える必要はありません。コードを書きながら確かめます。
+You do not need to memorise these names now. You will check them as you write code.
 
-### テキストを書き、コンパイルして実行する
+### Write text, compile it, run it
 
-Mana のプログラムは、テキストエディタで書いてファイルに保存します。人が書いたプログラムを **ソースコード**、それを保存したファイルを **ソースファイル** と呼びます。
+A Mana program is written in a text editor and saved to a file. The program a person writes is **source code**, and the file it is saved in is a **source file**.
 
-Mana はコンパイル段階を持つ言語です。**コンパイル**とは、ソースコードを調べ、実行用のデータへ変換することです。そのデータを **Mana VM** という実行環境が動かします。
+Mana has a compilation step. **Compiling** means checking the source code and turning it into data that can be run. An execution environment called the **Mana VM** runs that data.
 
 ```mermaid
 flowchart LR
-    A["ソースコードを書く"] --> B["コンパイルする"]
-    B --> C["Mana VM で実行する"]
-    C --> D["結果を確認する"]
+    A["Write the source code"] --> B["Compile it"]
+    B --> C["Run it on the Mana VM"]
+    C --> D["Check the result"]
 ```
 
-入門では、一つのコマンドでコンパイルと実行を続けて行います。コンパイラや VM を自分でプログラミングする必要はありません。
+In this guide, one command compiles and then runs your program. You do not have to program the compiler or the VM yourself.
 
-### 自分に合う入口を選ぶ
+### Choose where to start
 
-- プログラミングが初めてなら、次の [テキストでプログラムを書く](#getting-started-programming-basics) へ進んでください。
-- ファイルの編集やターミナルの操作に慣れているなら、[Mana を使う準備](#getting-started-installation) から始められます。
-- C++ アプリケーションへ組み込みたい場合は、[組み込みガイド](Integration) を参照してください。
+- If you have never programmed before, continue with [Writing a program as text](#getting-started-programming-basics).
+- If you are used to editing files and working in a terminal, you can start from [Setting up Mana](#getting-started-installation).
+- If you want to embed Mana in a C++ application, see the [integration guide](Integration).
 
 <a id="getting-started-programming-basics"></a>
 
-## テキストでプログラムを書く
+## Writing a program as text
 
-ここでは、コードを書く場所と、コードを実行する場所を区別できるようにします。まだ Mana のツールを用意していなくても読めます。
+This page helps you tell apart the place where you write code and the place where you run it. You can read it before you have set up the Mana tools.
 
-### エディタとターミナル
+### Editor and terminal
 
-**テキストエディタ**は文字を入力してファイルへ保存するアプリです。Mana のコードは、文字の色や段落の装飾を保存する文書形式ではなく、プレーンテキストとして保存します。
+A **text editor** is an app for typing text and saving it to a file. Mana code is saved as plain text, not in a document format that stores text colours or paragraph styles.
 
-**ターミナル**は、コマンドを入力してツールを動かす画面です。Windows では PowerShell、Linux ではシェルを使います。
+A **terminal** is a window where you type commands to run tools. On Windows you use PowerShell, and on Linux a shell.
 
-この教材では、コード欄の直前に用途を書きます。
+In these lessons, each code box is labelled with what it is for.
 
-**ソースコードの例 — エディタに入力する内容：**
+**Example source code — what you type in the editor:**
 
 ```mana
 actor Hello
@@ -108,119 +108,119 @@ actor Hello
 }
 ```
 
-**実行コマンドの例 — ターミナルに入力する内容：**
+**Example command — what you type in the terminal:**
 
 ```text
 mana hello.mn
 ```
 
-コマンドをソースファイルへ書き込む必要はありません。`mana` がツール名、`hello.mn` が処理するファイル名です。ツールの具体的な指定方法は次の準備ページで設定します。
+You do not write the command into the source file. `mana` is the name of the tool, and `hello.mn` is the file it processes. How to point to the tool is set up on the next page.
 
-### ファイル名と保存場所
+### File names and where to save
 
-`hello.mn` の `.mn` は **拡張子**です。ファイルの用途を示す名前の末尾で、Mana のソースファイルでは通常これを使います。
+The `.mn` in `hello.mn` is the **extension**: the end of a file name that shows what the file is for. Mana source files normally use it.
 
-保存時は次の点を確認します。
+When you save, check the following.
 
-- ファイル名は `hello.mn` にする。`hello.mn.txt` になっていないか確認する。
-- 文字コードは UTF-8 にする。この教材の例は UTF-8 で保存して使う。
-- 保存したフォルダーを覚えておく。フォルダーは **ディレクトリ**とも呼ぶ。
-- 編集後は保存する。コマンドが読み込むのは、ディスクへ保存した内容。
+- Name the file `hello.mn`. Make sure it has not become `hello.mn.txt`.
+- Use UTF-8 as the character encoding. The examples in these lessons are saved and used as UTF-8.
+- Remember the folder you saved it in. A folder is also called a **directory**.
+- Save after editing. The command reads what has been saved to disk.
 
-Windows で拡張子が見えない場合は、エクスプローラーでファイル名拡張子の表示を有効にしてください。
+If you cannot see extensions on Windows, turn on file name extensions in File Explorer.
 
-### 記号にも意味がある
+### Symbols have meaning too
 
-`print("Hello, Mana!\n");` は、文字を表示する処理です。
+`print("Hello, Mana!\n");` is an instruction that prints text.
 
-| 書き方 | 役割 |
+| Written as | Role |
 | --- | --- |
-| `"Hello, Mana!\n"` | 表示する文字列。文字列は半角の `"` で囲む |
-| `\n` | 文字列の中で改行を表す |
-| `;` | この文の終わり |
-| `{` と `}` | 定義や処理の範囲を囲む |
+| `"Hello, Mana!\n"` | The text to print. A string is enclosed in straight double quotes `"` |
+| `\n` | A line break inside the string |
+| `;` | The end of this statement |
+| `{` and `}` | Enclose the extent of a definition or a block of work |
 
-括弧やセミコロンなどの記号は半角で入力します。`Hello` と `hello` のような大文字・小文字も区別します。
+Type brackets, semicolons and other symbols in half-width (ASCII) characters. Upper and lower case are different, as in `Hello` and `hello`.
 
-行頭の空白は **インデント**と呼びます。どの範囲に属する処理かを読みやすくするため、教材では内側へ入るたびに空白を4個増やしています。インデントしても、必要な括弧や `;` を省略できるわけではありません。
+The spaces at the start of a line are called **indentation**. To make it easy to see which block a line belongs to, these lessons add four spaces each time a line goes one level further in. Indentation does not let you leave out any brackets or `;` that are needed.
 
-`//` から行末までは **コメント**です。人が読む説明を書けます。
+Everything from `//` to the end of the line is a **comment**. You can write explanations there for people to read.
 
-**Action の中に書く例：**
+**Example inside an Action:**
 
 ```mana
-// 案内の文字を表示する
+// Print the welcome text
 print("Welcome!\n");
 ```
 
-### 書く、保存する、実行する、確かめる
+### Write, save, run, check
 
-プログラムは、一度で完成させなくても構いません。小さく変更して、結果を確かめます。エラーは入力した内容を見直す手がかりです。エラーの読み方も後で練習します。
+A program does not have to be finished in one go. Make a small change and check the result. An error is a clue for reviewing what you typed. You will practise reading errors later.
 
-次は [Mana を使う準備](#getting-started-installation) で、実行に使うツールを用意します。
+Next, [Setting up Mana](#getting-started-installation) prepares the tool you use to run programs.
 
 <a id="getting-started-installation"></a>
 
-## Mana を使う準備
+## Setting up Mana
 
-このページの目標は、ターミナルで `mana --version` を実行し、バージョン情報を表示することです。
+The goal of this page is to run `mana --version` in a terminal and see the version information.
 
-ここではリポジトリからツールを**ビルド**します。ビルドとは、Mana の処理系を実装した C++ ソースなどから、使える実行ファイルを作る作業です。Mana スクリプトを書くたびに行う作業ではありません。
+Here you **build** the tool from the repository. Building means turning the C++ sources that implement Mana into an executable you can use. It is not something you do every time you write a Mana script.
 
-### 1. リポジトリを取得する
+### 1. Get the repository
 
-Git が使える場合は、ターミナルで次を実行します。Git はソースコードを取得・管理するツールです。
+If you have Git, run the following in a terminal. Git is a tool for fetching and managing source code.
 
 ```text
 git clone https://github.com/shun126/Mana.git
 cd Mana
 ```
 
-`cd` は作業するフォルダーを移動するコマンドです。ここで入った、`mana.sln` や `Makefile` のあるフォルダーを、この教材では **Mana フォルダー**と呼びます。
+`cd` is the command that changes the folder you are working in. In these lessons, the folder you have just entered, the one containing `mana.sln` and `Makefile`, is called the **Mana folder**.
 
-Git を使わない場合は、リポジトリのソースを ZIP として取得して展開し、そのフォルダーでターミナルを開いてください。
+If you do not use Git, download the repository's source as a ZIP, extract it, and open a terminal in that folder.
 
-### 2. 使用する OS の手順でビルドする
+### 2. Build it for your operating system
 
 #### Windows / Visual Studio
 
-必要なものは、Visual Studio 2022 の C++ デスクトップ開発環境（MSVC v143 と Windows SDK）、Bison 3.8、Flex 2.6.4 です。Bison と Flex は、Mana の文法を処理する C++ コードの生成に使います。
+You need Visual Studio 2022 with C++ desktop development (MSVC v143 and the Windows SDK), Bison 3.8 and Flex 2.6.4. Bison and Flex generate the C++ code that processes Mana's grammar.
 
-1. Visual Studio Installer で C++ によるデスクトップ開発を用意します。
-2. Windows で動く Bison と Flex の実行ファイルを用意します。
-3. Windows の「環境変数」で、次のユーザー環境変数を設定します。
-4. 設定後に Visual Studio を開き直し、`mana.sln` を開きます。
-5. 構成を `Release`、プラットフォームを `x64` にし、ソリューション エクスプローラーの `mana` プロジェクトをビルドします。依存する `manac` もビルドされます。
+1. In the Visual Studio Installer, set up Desktop development with C++.
+2. Get Bison and Flex executables that run on Windows.
+3. In Windows "Environment Variables", set the following user environment variables.
+4. After setting them, reopen Visual Studio and open `mana.sln`.
+5. Set the configuration to `Release` and the platform to `x64`, then build the `mana` project in Solution Explorer. The `manac` project it depends on is built too.
 
-| 環境変数名 | 値の例 |
+| Environment variable | Example value |
 | --- | --- |
 | `GNU_BISON_BIN` | `C:\tools\bison\bin\bison.exe` |
 | `GNU_FLEX_BIN` | `C:\tools\flex\bin\flex.exe` |
 
-値は手元の配置に合わせ、**実行ファイル名まで含めた絶対パス**にしてください。現在の Bison 呼び出しはパスを引用符で囲まないため、Bison は空白を含まないパスに配置してください。
+Match the values to where the tools are on your machine, and give an **absolute path that includes the executable name**. The build currently calls Bison without quoting the path, so place Bison in a path with no spaces.
 
-バージョン情報のヘッダーも更新する場合は、Python 3 を用意し、`PYTHON_BIN` に Python の実行ファイルのパスを設定します。この呼び出しも空白を含まないパスを使います。未設定の場合はリポジトリに含まれるヘッダーを使用します。
+If you also want to update the version information header, install Python 3 and set `PYTHON_BIN` to the path of the Python executable. This call also needs a path with no spaces. If it is not set, the header included in the repository is used.
 
-ビルド成功後、Mana フォルダーの PowerShell で確認します。
+Once the build succeeds, check it in PowerShell in the Mana folder.
 
 ```powershell
 .\x64\Release\mana.exe --version
 ```
 
-バージョン情報が表示されたら、同じ PowerShell に次を入力します。
+When the version information appears, enter the following in the same PowerShell.
 
 ```powershell
 Set-Alias mana (Resolve-Path .\x64\Release\mana.exe).Path
 mana --version
 ```
 
-これで、この PowerShell を開いている間は `mana` という短い名前で実行できます。PATH の変更は不要です。新しく PowerShell を開いたら、Mana フォルダーで再び `Set-Alias` を実行してください。
+Now, as long as this PowerShell stays open, you can run the tool by the short name `mana`. You do not need to change PATH. When you open a new PowerShell, run `Set-Alias` again in the Mana folder.
 
 #### Linux / make
 
-C++17 を扱える Clang、make、Bison 3.8、Flex 2.6.4 を用意します。必要なパッケージの導入方法は使用する Linux 環境に従ってください。
+Install Clang with C++17 support, make, Bison 3.8 and Flex 2.6.4. Follow your Linux distribution's instructions for installing the packages.
 
-端末で次を実行し、各ツールが利用できることを確認します。
+Run the following in a terminal to check that each tool is available.
 
 ```bash
 clang++ --version
@@ -229,14 +229,14 @@ bison --version
 flex --version
 ```
 
-Mana フォルダーでビルドします。
+Build in the Mana folder.
 
 ```bash
 make
 ./driver/mana --version
 ```
 
-バージョン情報が表示されたら、Bash で次を実行します。
+When the version information appears, run the following in Bash.
 
 ```bash
 mana_executable="$(pwd)/driver/mana"
@@ -244,32 +244,32 @@ mana() { "$mana_executable" "$@"; }
 mana --version
 ```
 
-以降は同じ端末で `mana` と入力できます。この関数は実行ファイルの場所を覚え、引数を渡して呼び出します。現在のシェルだけで有効なので、新しい端末を開いたら、Mana フォルダーで再び設定してください。
+From now on you can type `mana` in the same terminal. The function remembers where the executable is and passes the arguments on to it. It only lasts for the current shell, so set it up again in the Mana folder whenever you open a new terminal.
 
-### 3. 最初のプログラムへ進む
+### 3. On to your first program
 
-以降の教材は、**Mana フォルダーを作業場所にし、ここで設定した同じターミナルを使う**前提です。`mana --version` が動けば準備は完了です。
+The rest of the lessons assume that **you work in the Mana folder and use the same terminal you set up here**. If `mana --version` works, you are ready.
 
-うまくいかない場合は、次の順番で調べます。
+If something goes wrong, check in this order.
 
-| 状況 | 確認すること |
+| Situation | What to check |
 | --- | --- |
-| Bison / Flex を見つけられずビルドに失敗する | 導入場所と環境変数。Windows の値は実行ファイルまで指定したか |
-| 実行ファイルが見つからない | ビルドが成功したか。Windows は `Release / x64` を選んだか |
-| フルパスなら動くが `mana` では動かない | このターミナルで短縮名を設定したか |
-| ソースファイルが見つからない | ターミナルの作業場所と、指定したファイルの保存場所が一致するか |
+| The build fails because Bison or Flex cannot be found | Where they are installed and the environment variables. On Windows, whether the value goes all the way to the executable |
+| The executable cannot be found | Whether the build succeeded. On Windows, whether you chose `Release / x64` |
+| It works with the full path but not as `mana` | Whether you set up the short name in this terminal |
+| The source file cannot be found | Whether the terminal's working folder matches where you saved the file |
 
-次は [はじめての Mana プログラム](#getting-started-first-program) です。
+Next is [Your first Mana program](#getting-started-first-program).
 
 <a id="getting-started-first-program"></a>
 
-## はじめての Mana プログラム
+## Your first Mana program
 
-文字を表示し、その文字を自分で変更します。[準備ページ](#getting-started-installation)で設定したターミナルを使ってください。
+You print some text, then change that text yourself. Use the terminal you set up on the [setup page](#getting-started-installation).
 
-### 1. ソースファイルを作る
+### 1. Create a source file
 
-エディタに次の**ファイル全体**を入力し、Mana フォルダーへ `hello.mn` として保存します。UTF-8 のプレーンテキストで保存してください。
+Type the following **whole file** into your editor and save it in the Mana folder as `hello.mn`. Save it as UTF-8 plain text.
 
 ```mana
 actor Hello
@@ -281,86 +281,86 @@ actor Hello
 }
 ```
 
-### 2. 実行する
+### 2. Run it
 
-Mana フォルダーのターミナルへ、次を入力します。
+In the terminal in the Mana folder, enter the following.
 
 ```text
 mana hello.mn
 ```
 
-**期待する出力：**
+**Expected output:**
 
 ```text
 Hello, Mana!
 ```
 
-表示できれば成功です。うまくいかない場合は、`hello.mn.txt` になっていないか、ファイルを保存したか、ターミナルの作業場所が Mana フォルダーかを確認します。
+If you see it, it worked. If not, check that the file has not become `hello.mn.txt`, that you saved it, and that the terminal's working folder is the Mana folder.
 
-入力例と比較したいときは、[同梱の完成コード](https://github.com/shun126/Mana/blob/master/examples/tutorial/01-hello.mn)も使えます。
+To compare with the example, you can also use the [finished code that comes with Mana](https://github.com/shun126/Mana/blob/master/examples/tutorial/01-hello.mn).
 
 ```text
 mana examples/tutorial/01-hello.mn
 ```
 
-### 3. コードを読む
+### 3. Read the code
 
-`actor Hello` は、`Hello` という名前の Actor を定義します。`Hello` は自分で付けた名前です。
+`actor Hello` defines an Actor named `Hello`. `Hello` is a name you chose.
 
-その中の `action main` は、Actor が行う処理を定義します。`main` は起動時に実行される特別な Action 名です。今は、この中へ最初に動かす処理を書くと覚えてください。
+The `action main` inside it defines work the Actor does. `main` is a special Action name that runs at startup. For now, remember that this is where you write the first thing to run.
 
-`print("Hello, Mana!\n");` は文字を出力する文です。ここまでの例では、画面への出力はターミナルに表示されます。
+`print("Hello, Mana!\n");` is a statement that outputs text. In the examples so far, output goes to the terminal.
 
-`{` と `}` の対応をたどると、`print` が `main` の中にあり、`main` が `Hello` の中にあることが分かります。
+If you follow which `{` matches which `}`, you can see that `print` is inside `main`, and `main` is inside `Hello`.
 
-### 4. 変更して結果を予想する
+### 4. Change it and predict the result
 
-`print` の行を、次の2行に**置き換えて**ください。
+**Replace** the `print` line with these two lines.
 
 ```mana
 print("Welcome!\n");
 print("The gate is closed.\n");
 ```
 
-保存し、もう一度 `mana hello.mn` を実行します。
+Save, then run `mana hello.mn` again.
 
 ```text
 Welcome!
 The gate is closed.
 ```
 
-この Action の中では、上から順に文が実行されます。2行の順番を入れ替えると、出力も入れ替わります。
+Inside this Action, statements run from top to bottom. Swap the two lines and the output swaps too.
 
-次は [コンパイルと実行・エラーの直し方](#getting-started-compile-and-run) で、実行までの仕組みと、間違えたときの調べ方を学びます。
+Next, [Compiling, running and fixing errors](#getting-started-compile-and-run) shows what happens before a program runs, and how to investigate when something is wrong.
 
 <a id="getting-started-compile-and-run"></a>
 
-## コンパイルと実行・エラーの直し方
+## Compiling, running and fixing errors
 
-`mana hello.mn` は、ソースをコンパイルし、その結果を Mana VM で実行します。このページでは、二つの工程を分けて確認し、エラーを一つ直してみます。
+`mana hello.mn` compiles the source and runs the result on the Mana VM. This page looks at the two steps separately and has you fix an error.
 
-### コンパイルで何ができるか
+### What compiling produces
 
-コンパイラは、文法や名前、型などを調べ、実行用のデータである **Program Image（プログラムイメージ）** を生成します。Program Image は Mana VM が読むデータであり、CPU が直接実行する実行ファイルではありません。
+The compiler checks grammar, names, types and so on, and produces the data to run: a **Program Image**. A Program Image is data the Mana VM reads; it is not an executable the CPU runs directly.
 
 ```mermaid
 flowchart TD
-    A["ソースを編集して保存"] --> B["コンパイル"]
-    B --> C{"成功した？"}
-    C -->|いいえ| D["診断を読んで修正"]
+    A["Edit and save the source"] --> B["Compile"]
+    B --> C{"Did it succeed?"}
+    C -->|No| D["Read the diagnostics and fix"]
     D --> A
-    C -->|はい| E["Program Image"]
-    E --> F["Mana VM で実行"]
-    F --> G{"期待した結果？"}
-    G -->|いいえ| A
-    G -->|はい| H["次の変更へ"]
+    C -->|Yes| E["Program Image"]
+    E --> F["Run on the Mana VM"]
+    F --> G{"Expected result?"}
+    G -->|No| A
+    G -->|Yes| H["On to the next change"]
 ```
 
-コンパイルに成功しても、意図した動作になるとは限りません。例えば、表示する順番を間違えたプログラムも、文法が正しければ実行できます。
+A program that compiles does not necessarily do what you intended. For example, a program that prints things in the wrong order still runs if its grammar is correct.
 
-### わざと一つ間違えて、直す
+### Make one mistake on purpose, then fix it
 
-`hello.mn` を次の内容に置き換えます。この例は**意図的にコンパイルエラーになるコード**です。
+Replace `hello.mn` with the following. This example is **code that fails to compile on purpose**.
 
 ```mana
 actor Hello
@@ -372,62 +372,62 @@ actor Hello
 }
 ```
 
-保存して実行します。
+Save and run it.
 
 ```text
 mana hello.mn
 ```
 
-`print` の行の末尾に `;` がないため、コンパイルに失敗します。現行処理系で確認した診断は次のとおりです。ファイル名の前には保存場所のパスが付く場合があります。
+The `print` line has no `;` at the end, so compilation fails. These are the diagnostics the current implementation reports. The file name may be preceded by the path where it is saved.
 
 ```text
 hello.mn(6): error: syntax error
 hello.mn(8): error: syntax error
 ```
 
-最初の行は「hello.mn の6行目で、文法上の問題を見つけた」という意味です。診断の表記はバージョンによって異なりますが、次の情報を探してください。
+The first line means "a grammar problem was found on line 6 of hello.mn". The wording of diagnostics differs between versions, but look for the following information.
 
-| 診断に含まれる情報 | 調べること |
+| Information in a diagnostic | What to check |
 | --- | --- |
-| ファイル名 | どのファイルを直すか |
-| 行番号 | 問題が見つかった場所 |
-| メッセージ | 文法の問題か、名前の問題かなど |
+| File name | Which file to fix |
+| Line number | Where the problem was found |
+| Message | Whether it is a grammar problem, a naming problem and so on |
 
-コンパイラが間違いに気づくのは、書き忘れた場所の次の行になることもあります。今回なら、閉じ括弧の行を指した場合も、その直前の `print` を確認します。
+The compiler may only notice a mistake on the line after the one where something was left out. Here, even if it points at the line with the closing brace, check the `print` just before it.
 
-末尾へ `;` を戻し、保存して再実行してください。最初のエラーを直すと、続いて表示されたエラーも消える場合があります。一度に全部を直そうとせず、最初の診断から調べましょう。
+Put the `;` back at the end, save, and run it again. Fixing the first error can also make the errors after it disappear. Don't try to fix everything at once; start from the first diagnostic.
 
-### どの段階で困っているかを分ける
+### Work out which step is the problem
 
-| 症状 | まず行うこと |
+| Symptom | What to do first |
 | --- | --- |
-| `mana` が見つからない | [準備ページ](#getting-started-installation)の短縮名設定を確認する |
-| `hello.mn` が見つからない | 保存場所、作業場所、拡張子を確認する |
-| コンパイルに失敗する | 診断のファイルと行、その直前を確認する |
-| 実行中にエラーになる | 実行時のメッセージを読む。コンパイル成功だけでは防げない問題もある |
-| エラーはないが結果が違う | 保存したか確認し、処理の途中へ `print` を入れて通った場所を調べる |
-| 実行が終わらない | ターミナルで Ctrl+C を押して止め、繰り返しの終了条件などを調べる |
+| `mana` cannot be found | Check the short name set up on the [setup page](#getting-started-installation) |
+| `hello.mn` cannot be found | Check where it is saved, the working folder and the extension |
+| Compilation fails | Check the file and line in the diagnostic, and the line just before it |
+| An error occurs while running | Read the runtime message. Some problems are not prevented just because compilation succeeded |
+| No error, but the result is wrong | Check that you saved, then add `print` calls partway through to see which parts ran |
+| The program does not finish | Press Ctrl+C in the terminal to stop it, and check things like the exit condition of a loop |
 
-質問するときは、実行したコマンド、コード、診断全文、期待した結果を一緒に示すと状況を伝えやすくなります。
+When you ask for help, include the command you ran, the code, the full diagnostics and the result you expected. That makes the situation easy to understand.
 
-### コンパイル結果を保存する
+### Save the compiled result
 
-普段の学習では `mana hello.mn` で十分です。コンパイルと実行を別々に行いたいときは、次を使います。
+For everyday learning, `mana hello.mn` is enough. If you want to compile and run separately, use the following.
 
-**コンパイルして保存するコマンド：**
+**Command that compiles and saves:**
 
 ```text
 mana hello.mn -o hello.mx
 ```
 
-`-o` は出力先を指定するオプションです。この場合は `hello.mx` を作り、自動実行はしません。
+`-o` is the option that sets the output file. Here it creates `hello.mx` and does not run it.
 
-**保存した結果を実行するコマンド：**
+**Command that runs the saved result:**
 
 ```text
 mana --execute hello.mx
 ```
 
-ソースを変更しても、以前作った `hello.mx` は変わりません。変更を反映するには再度コンパイルします。全オプションは [CLI リファレンス](Language-Reference#reference-cli)で調べられます。
+Changing the source does not change a `hello.mx` you made earlier. Compile again to include your changes. All options are listed in the [CLI reference](Language-Reference#reference-cli).
 
-次は [Actor と Action](Tutorial#tutorial-actor-and-action) で、処理を役割ごとに分けます。
+Next, [Actor and Action](Tutorial#tutorial-actor-and-action) splits the work into roles.

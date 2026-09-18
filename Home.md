@@ -1,36 +1,36 @@
-# Mana ドキュメント
+# Mana Documentation
 
-🌐 **日本語** · [English](Home-en)
+🌐 **English** · [日本語](Home-ja)
 
-> **English:** This manual is also available in English. [Read the English edition →](Home-en)
+> **日本語:** このマニュアルは日本語でも読めます。[日本語版を読む →](Home-ja)
 
-Mana は、ゲーム内のキャラクターやイベントの進行を、テキストで記述するプログラミング言語です。処理を Actor と Action に分け、Request で連携させます。
+Mana is a programming language for describing, in text, how characters and events unfold in a game. You split the work into Actors and Actions and connect them with Requests.
 
-初めての方は、文字を表示するところから始めて、会話して門を開ける小さなイベントを作りましょう。プログラミング未経験の方も、ソースファイルの作り方、コンパイル、エラーの直し方から学べます。
+If you are new, start by printing some text, then build a small event in which a guide talks and a gate opens. Even if you have never programmed before, you can learn from the beginning: how to create a source file, compile it, and fix errors.
 
-## 最初に読む
+## Read first
 
-1. [Mana とは](Getting-Started#getting-started-what-is-mana)
-2. [テキストでプログラムを書く](Getting-Started#getting-started-programming-basics)
-3. [Mana を使う準備](Getting-Started#getting-started-installation)
-4. [はじめての Mana プログラム](Getting-Started#getting-started-first-program)
-5. [コンパイルと実行・エラーの直し方](Getting-Started#getting-started-compile-and-run)
+1. [What is Mana?](Getting-Started#getting-started-what-is-mana)
+2. [Writing a program as text](Getting-Started#getting-started-programming-basics)
+3. [Setting up Mana](Getting-Started#getting-started-installation)
+4. [Your first Mana program](Getting-Started#getting-started-first-program)
+5. [Compiling, running and fixing errors](Getting-Started#getting-started-compile-and-run)
 
-続いて [チュートリアル](Tutorial)で、Actor と Action を使ったイベントを作ります。ツールとターミナルの操作に慣れている方は、[最初のプログラム](Getting-Started#getting-started-first-program)から試せます。
+Then the [Tutorial](Tutorial) builds an event with Actors and Actions. If you are comfortable with the tools and the terminal, you can go straight to [your first program](Getting-Started#getting-started-first-program).
 
-## 目的から探す
+## Find what you need
 
-| やりたいこと | 読む場所 |
+| What you want to do | Where to read |
 | --- | --- |
-| Mana を用意し、初めて動かす | [Getting Started](Getting-Started) |
-| コードを書き、イベントを作る | [Tutorial](Tutorial) |
-| そのまま実行できる例を探す | [完成コード](https://github.com/shun126/Mana/blob/master/examples/tutorial/README.md) |
-| Actor の実行や待機の仕組みを理解する | [Concepts](Concepts) |
-| 構文や制約を正確に調べる | [Language Reference](Language-Reference) |
-| C++ アプリケーションやゲームへ組み込む | [Integration](Integration) |
+| Set up Mana and run it for the first time | [Getting Started](Getting-Started) |
+| Write code and build an event | [Tutorial](Tutorial) |
+| Find examples you can run as they are | [Finished code](https://github.com/shun126/Mana/blob/master/examples/tutorial/README.md) |
+| Understand how Actors run and wait | [Concepts](Concepts) |
+| Look up exact syntax and rules | [Language Reference](Language-Reference) |
+| Embed Mana in a C++ application or game | [Integration](Integration) |
 
-教材ではターミナルに文字を表示して、処理の順序を確認します。ゲームの描画や音声を動かす部分は、組み込みガイドでゲーム本体側につなぎます。
+The lessons print text to the terminal so you can follow the order in which things happen. Connecting Mana to a game's graphics and sound is covered in the integration guide, on the game's side.
 
-## 文書について
+## About these documents
 
-リポジトリの `document` を原本とします。
+The `document` directory of the repository is the original source. The Japanese manual is the reference version; this English manual is a translation of it.

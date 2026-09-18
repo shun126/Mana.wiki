@@ -1,128 +1,129 @@
 # Language Reference
 
-🌐 **日本語** · [English](Language-Reference-en)
+🌐 **English** · [日本語](Language-Reference-ja)
 
-## 目次
+## Contents
 
-- [Mana 言語リファレンス](#reference)
-- [ソースコードの構造](#reference-source-code)
-- [型](#reference-types)
-- [変数](#reference-variables)
-- [定数](#reference-constants)
-- [式](#reference-expressions)
-- [演算子](#reference-operators)
-- [文](#reference-statements)
+- [Mana Language Reference](#reference)
+- [Source code structure](#reference-source-code)
+- [Types](#reference-types)
+- [Variables](#reference-variables)
+- [Constants](#reference-constants)
+- [Expressions](#reference-expressions)
+- [Operators](#reference-operators)
+- [Statements](#reference-statements)
 - [Function](#reference-functions)
 - [Struct](#reference-struct)
 - [Actor](#reference-actor)
 - [Action](#reference-action)
 - [Request](#reference-request)
-- [実行制御](#reference-execution-control)
+- [Execution control](#reference-execution-control)
 - [Module](#reference-module)
 - [Phantom](#reference-phantom)
-- [Namespace と using](#reference-namespace)
+- [Namespace and using](#reference-namespace)
 - [Native Function](#reference-native)
-- [ソースファイルと import / include](#reference-source-files)
-- [定義済みシンボル](#reference-predefined-symbols)
+- [Source files and import / include](#reference-source-files)
+- [Predefined symbols](#reference-predefined-symbols)
 - [CLI](#reference-cli)
 
 <a id="reference"></a>
 
-## Mana 言語リファレンス
+## Mana Language Reference
 
-このセクションは、Mana の構文や言語機能を正確に調べるためのリファレンスです。
+This section is a reference for looking up Mana's syntax and language features precisely.
 
-Tutorial は「順番に学ぶ」ため、Concepts は「なぜそう動くのか」を理解するための資料です。Language Reference では、用途ごとに構文・制約・例を確認できることを優先します。
+The Tutorial is for "learning in order", and Concepts is for understanding "why it works that way". The Language Reference puts first being able to check syntax, constraints and examples by topic.
 
-### 基礎
+### Basics
 
-1. [ソースコードの構造](#reference-source-code)
-2. [型](#reference-types)
-3. [変数](#reference-variables)
-4. [定数](#reference-constants)
-5. [式](#reference-expressions)
-6. [演算子](#reference-operators)
-7. [文](#reference-statements)
+1. [Source code structure](#reference-source-code)
+2. [Types](#reference-types)
+3. [Variables](#reference-variables)
+4. [Constants](#reference-constants)
+5. [Expressions](#reference-expressions)
+6. [Operators](#reference-operators)
+7. [Statements](#reference-statements)
 
-### Function とデータ型
+### Functions and data types
 
 8. [Function](#reference-functions)
 9. [Struct](#reference-struct)
 
-### Actor 実行モデル
+### The Actor execution model
 
 10. [Actor](#reference-actor)
 11. [Action](#reference-action)
 12. [Request](#reference-request)
-13. [実行制御](#reference-execution-control)
+13. [Execution control](#reference-execution-control)
 
-### 構成と連携
+### Structure and integration
 
 14. [Module](#reference-module)
 15. [Phantom](#reference-phantom)
-16. [Namespace と using](#reference-namespace)
+16. [Namespace and using](#reference-namespace)
 17. [Native Function](#reference-native)
-18. [ソースファイルと import / include](#reference-source-files)
-19. [定義済みシンボル](#reference-predefined-symbols)
+18. [Source files and import / include](#reference-source-files)
+19. [Predefined symbols](#reference-predefined-symbols)
 20. [CLI](#reference-cli)
 
-### 記述方針
+### How the pages are written
 
-各ページでは、可能な限り次の順で説明します。
+Where possible, each page explains things in this order:
 
-1. 概要
-2. 構文
-3. 動作
-4. 制約
-5. 例
-6. 関連項目
+1. Overview
+2. Syntax
+3. Behaviour
+4. Constraints
+5. Examples
+6. Related topics
 
-このリファレンスは現行コンパイラ、VM、テストを基準にします。旧 Primer に残っている古い構文より、現在の実装を優先します。
+This reference is based on the current compiler, VM and tests. Where old syntax remains in the former Primer, the current implementation takes precedence.
 
 <a id="reference-source-code"></a>
 
-## ソースコードの構造
+## Source code structure
 
-Mana のソースコードはテキストファイルに記述します。標準的な拡張子は `.mn` です。
+Mana source code is written in text files. The standard extension is `.mn`.
 
 ```text
 hello.mn
 ```
 
-### コメント
+### Comments
 
-1行コメントは `//` です。
+A single-line comment starts with `//`.
 
 ```mana
-// 1行コメント
+// A single-line comment
 print("Hello\n");
 ```
 
-複数行コメントは `/*` と `*/` で囲みます。
+A multi-line comment is enclosed in `/*` and `*/`.
 
 ```mana
 /*
-複数行の
-コメント
+A comment
+over several
+lines
 */
 ```
 
-現在の Lexer では、ブロックコメントの入れ子はエラーになります。
+In the current Lexer, nesting block comments is an error.
 
-### 空白と改行
+### Whitespace and line breaks
 
-空白とタブは、トークンを区切るために使います。改行も通常は文法上の区切りにはなりません。
+Spaces and tabs separate tokens. Line breaks are also not normally significant in the grammar.
 
-文の終端には、多くの場合 `;` を書きます。
+A statement is usually ended with `;`.
 
 ```mana
 int count = 0;
 count = count + 1;
 ```
 
-### ブロック
+### Blocks
 
-`{` と `}` で複数の宣言や文をまとめます。
+`{` and `}` group several declarations or statements.
 
 ```mana
 if (count > 0)
@@ -131,13 +132,13 @@ if (count > 0)
 }
 ```
 
-Actor、Action、Function、namespace などでもブロックを使います。
+Actors, Actions, Functions, namespaces and so on also use blocks.
 
-### 識別子
+### Identifiers
 
-現在の Lexer では、識別子の先頭には英字、`_`、`?` を使用でき、その後には数字も使用できます。
+In the current Lexer, an identifier can start with a letter, `_` or `?`, and can contain digits after that.
 
-例:
+Examples:
 
 ```text
 count
@@ -146,13 +147,13 @@ Enemy01
 ?temporary
 ```
 
-ただし、可読性のため通常のコードでは英字と `_` を中心に使うことを推奨します。
+For readability, however, we recommend using mainly letters and `_` in ordinary code.
 
-予約語は識別子として使用できません。
+Reserved words cannot be used as identifiers.
 
-### 整数リテラル
+### Integer literals
 
-10進整数はそのまま記述します。
+Decimal integers are written as they are.
 
 ```mana
 0
@@ -160,25 +161,25 @@ Enemy01
 1234
 ```
 
-16進整数は `0x` で始めます。
+Hexadecimal integers start with `0x`.
 
 ```mana
 0x10
 0xFF
 ```
 
-2進整数は `0b` で始めます。
+Binary integers start with `0b`.
 
 ```mana
 0b1010
 0b1111_0000
 ```
 
-現在の Lexer では、2進表記中の `_` を区切りとして使用できます。
+In the current Lexer, `_` can be used as a separator in binary notation.
 
-### 浮動小数点リテラル
+### Floating-point literals
 
-浮動小数点数は小数点を含む形で記述します。
+Floating-point numbers are written with a decimal point.
 
 ```mana
 1.0
@@ -187,20 +188,20 @@ Enemy01
 1.0e3
 ```
 
-### 文字列リテラル
+### String literals
 
-文字列は `"` で囲みます。
+A string is enclosed in `"`.
 
 ```mana
 "Hello"
 "Hello\n"
 ```
 
-`\n` などのエスケープシーケンスを文字列内で使用できます。
+Escape sequences such as `\n` can be used inside a string.
 
-### 真偽値
+### Boolean values
 
-真偽値は次の予約語で記述します。
+Boolean values are written with these reserved words.
 
 ```mana
 true
@@ -209,61 +210,61 @@ false
 
 ### Nil
 
-現在の実装では、空の参照を表す予約語は `Nil` です。
+In the current implementation, the reserved word for an empty reference is `Nil`.
 
 ```mana
 Nil
 ```
 
-`N` は大文字です。
+The `N` is upper case.
 
-### 名前修飾と Action 参照
+### Name qualification and Action references
 
-namespace の区切りには `::` を使います。
+`::` separates namespaces.
 
 ```mana
 Game::AI::Enemy
 ```
 
-Action 参照には `->` を使います。
+`->` is used for Action references.
 
 ```mana
 Enemy->think
 ```
 
-この2つは役割が異なります。
+The two have different roles.
 
-- `::` : 名前空間の修飾
-- `->` : Actor の Action 参照
+- `::` : qualifies with a namespace
+- `->` : refers to an Actor's Action
 
-### 関連項目
+### Related topics
 
-- [型](#reference-types)
-- [式](#reference-expressions)
-- [演算子](#reference-operators)
+- [Types](#reference-types)
+- [Expressions](#reference-expressions)
+- [Operators](#reference-operators)
 
 <a id="reference-types"></a>
 
-## 型
+## Types
 
-Mana は静的に型を持つ言語です。変数、引数、戻り値などには型を指定します。
+Mana is a statically typed language. Variables, arguments, return values and so on have a type.
 
-### 基本型
+### Basic types
 
-現在の Lexer で認識される基本型は次のとおりです。
+The basic types the current Lexer recognises are:
 
-| 型 | 概要 |
+| Type | Overview |
 | --- | --- |
-| `void` | 戻り値を持たない Function などで使用 |
-| `char` | 8 bit 整数型 |
-| `short` | 16 bit 整数型 |
-| `bool` | 真偽値 |
-| `int` | 32 bit 整数型 |
-| `float` | 32 bit 浮動小数点型 |
-| `string` | 文字列型 |
-| `pointer` | 低レベルな参照を扱う型 |
+| `void` | Used for Functions and the like that return nothing |
+| `char` | 8-bit integer type |
+| `short` | 16-bit integer type |
+| `bool` | Boolean value |
+| `int` | 32-bit integer type |
+| `float` | 32-bit floating-point type |
+| `string` | String type |
+| `pointer` | A type for low-level references |
 
-例:
+Examples:
 
 ```mana
 int count = 10;
@@ -274,7 +275,7 @@ string name = "Guard";
 
 ### `void`
 
-`void` は値を保持する通常の変数型ではなく、主に「戻り値がない」ことを表します。
+`void` is not an ordinary variable type that holds a value; it mainly expresses "no return value".
 
 ```mana
 void reset()
@@ -284,27 +285,27 @@ void reset()
 
 ### `bool`
 
-`bool` は `true` または `false` を扱います。
+`bool` holds `true` or `false`.
 
 ```mana
 bool enabled = true;
 ```
 
-条件式では比較結果や論理演算の結果を使用できます。
+In conditions you can use the results of comparisons and logical operations.
 
 ### `string`
 
-`string` は文字列を扱います。
+`string` holds a string of text.
 
 ```mana
 string message = "Hello";
 ```
 
-文字列リテラルは `"` で囲みます。
+String literals are enclosed in `"`.
 
-### `actor` 型
+### The `actor` type
 
-Actor への参照を Function や native Function の引数として扱う場合、`actor` 型を使用できます。
+To pass a reference to an Actor as an argument of a Function or native Function, you can use the `actor` type.
 
 ```mana
 void notify(actor target)
@@ -312,13 +313,13 @@ void notify(actor target)
 }
 ```
 
-`self` や `sender` なども Actor 参照として扱われます。
+`self`, `sender` and the like are also treated as Actor references.
 
-### 定義済み複合型
+### Predefined compound types
 
-現行コンパイラは、よく使う値型として次の型をあらかじめ登録しています。
+The current compiler registers the following value types in advance, for common use.
 
-| 型 | メンバー |
+| Type | Members |
 | --- | --- |
 | `vec2` | `float x`, `float y` |
 | `vec3` | `float x`, `float y`, `float z` |
@@ -326,7 +327,7 @@ void notify(actor target)
 | `rotator` | `float pitch`, `float yaw`, `float roll` |
 | `color` | `float r`, `float g`, `float b`, `float a` |
 
-これらは Struct と同様にメンバーを `.` で参照できます。
+As with Structs, their members are referred to with `.`.
 
 ```mana
 actor BuiltInTypeExample
@@ -347,11 +348,11 @@ actor BuiltInTypeExample
 }
 ```
 
-`transform` は現行コンパイラでは定義済み型として登録されていません。
+`transform` is not registered as a predefined type in the current compiler.
 
-### Struct 型
+### Struct types
 
-`struct` でユーザー定義型を作成できます。
+You can create user-defined types with `struct`.
 
 ```mana
 struct Position
@@ -363,34 +364,34 @@ struct Position
 Position p;
 ```
 
-Struct の詳細は [Struct](#reference-struct) で扱います。
+Structs are covered in detail in [Struct](#reference-struct).
 
 ### `pointer`
 
-`pointer` は主に VM と native Function の境界など、低レベルな用途で使用する型です。
+`pointer` is a type used mainly for low-level purposes, such as the boundary between the VM and native Functions.
 
-通常のゲームイベント記述では、まず `int`、`float`、`bool`、`string`、`actor`、定義済み複合型、Struct 型を中心に使用することを推奨します。
+For ordinary game event scripting, we recommend using mainly `int`, `float`, `bool`, `string`, `actor`, the predefined compound types and Struct types.
 
-### 型チェック
+### Type checking
 
-Mana Compiler は、代入、Function 呼び出し、戻り値、演算などで型の整合性を確認します。
+The Mana Compiler checks that types agree in assignments, Function calls, return values, operations and so on.
 
-型が合わないコードは、原則としてコンパイル時に診断されます。
+Code whose types do not match is, as a rule, diagnosed at compile time.
 
-### 関連項目
+### Related topics
 
-- [変数](#reference-variables)
-- [定数](#reference-constants)
-- [式](#reference-expressions)
+- [Variables](#reference-variables)
+- [Constants](#reference-constants)
+- [Expressions](#reference-expressions)
 - [Struct](#reference-struct)
 
 <a id="reference-variables"></a>
 
-## 変数
+## Variables
 
-変数は値を保持するための名前です。
+A variable is a name for holding a value.
 
-### 宣言
+### Declaration
 
 ```mana
 int count;
@@ -398,7 +399,7 @@ float speed;
 bool opened;
 ```
 
-初期値を同時に指定できます。
+You can give an initial value at the same time.
 
 ```mana
 int count = 0;
@@ -406,35 +407,35 @@ float speed = 1.5;
 bool opened = false;
 ```
 
-### 代入
+### Assignment
 
 ```mana
 count = 10;
 speed = 2.0;
 ```
 
-複合代入も使用できます。
+Compound assignment can also be used.
 
 ```mana
 count += 1;
 speed *= 2.0;
 ```
 
-### グローバル変数
+### Global variables
 
-Actor や Function の外側で宣言します。
+Declared outside any Actor or Function.
 
 ```mana
 int gScore = 0;
 ```
 
-グローバル変数の初期化は、通常の Actor の `init` より前に実行されます。
+Global variables are initialised before the `init` of ordinary Actors runs.
 
-### Actor 変数
+### Actor variables
 
-Actor の中、Action の外側へ変数を宣言する構文があります。ただし、2026-09-16 に現行ソースからビルドした処理系では、以下のように Action 内から変数名を参照すると `incomplete type name 'mOpened'` でコンパイルに失敗することを確認しています。
+There is syntax for declaring a variable inside an Actor, outside its Actions. However, with the implementation built from the current source on 2026-09-16, we have confirmed that referring to such a variable by name inside an Action, as below, fails to compile with `incomplete type name 'mOpened'`.
 
-以下は現行制約を示す例で、そのまま実行できる完成例ではありません。
+The following example shows the current limitation; it is not a finished example you can run as it is.
 
 ```mana
 actor Door
@@ -448,11 +449,11 @@ actor Door
 }
 ```
 
-Actor の状態を Action 間で保持する設計ですが、現時点の実行教材では [グローバル変数を一つの Actor が管理する例](Tutorial#tutorial-variables)を使っています。
+The design is for this to keep an Actor's state between Actions, but for now the runnable lessons use [an example in which one Actor manages a global variable](Tutorial#tutorial-variables).
 
-### ローカル変数
+### Local variables
 
-Action や Function のブロック内で宣言します。
+Declared inside the block of an Action or Function.
 
 ```mana
 actor Counter
@@ -465,9 +466,9 @@ actor Counter
 }
 ```
 
-ローカル変数は、その処理中に使う一時的な値です。
+A local variable is a temporary value used during that work.
 
-### Struct のメンバー
+### Struct members
 
 ```mana
 struct Position
@@ -487,9 +488,9 @@ actor PositionExample
 }
 ```
 
-### 固定長配列
+### Fixed-length arrays
 
-変数宣言では固定長配列を使用できます。
+Variable declarations can use fixed-length arrays.
 
 ```mana
 actor ArrayExample
@@ -503,7 +504,7 @@ actor ArrayExample
 }
 ```
 
-配列サイズには正の整数リテラル、または整数定数の名前を指定できます。
+The array size can be a positive integer literal or the name of an integer constant.
 
 ```mana
 const int kValueCount = 4;
@@ -517,23 +518,23 @@ actor ArrayWithConstant
 }
 ```
 
-宣言子には複数の `[]` を続けて記述することもできます。
+A declarator can also have several `[]` in a row.
 
 ```mana
 int grid[4][8];
 ```
 
-配列要素は `[]` で参照します。
+Array elements are referred to with `[]`.
 
 ```mana
 values[index]
 ```
 
-実行時に決まる添字が配列範囲外になった場合、現行VMは `ScriptError` としてその Actor を停止し、範囲外アクセスを続行しません。
+If an index decided at run time is outside the array, the current VM stops that Actor with a `ScriptError` and does not continue the out-of-range access.
 
-### `allocate` と `static`
+### `allocate` and `static`
 
-トップレベルでは、VM の変数メモリを明示的に構成するための `allocate` と `static` を使用できます。通常のゲームロジックより低レベルな機能です。
+At the top level, `allocate` and `static` can be used to lay out the VM's variable memory explicitly. These are lower-level features than ordinary game logic.
 
 #### `allocate`
 
@@ -544,7 +545,7 @@ allocate 1024
 }
 ```
 
-`allocate N { ... }` はグローバル変数領域にサイズを明示した領域を確保し、その中へ変数を配置します。`N` はバイト数を表す整数リテラルです。
+`allocate N { ... }` reserves an area of an explicit size in the global variable area and places the variables inside it. `N` is an integer literal giving the number of bytes.
 
 #### `static`
 
@@ -555,9 +556,9 @@ static
 }
 ```
 
-`static { ... }` の変数は、通常のグローバル変数とは別の VM static 変数領域へ配置されます。
+Variables in `static { ... }` are placed in the VM's static variable area, separate from ordinary global variables.
 
-サイズを明示する形式もあります。
+There is also a form that gives the size explicitly.
 
 ```mana
 static allocate 512
@@ -566,43 +567,43 @@ static allocate 512
 }
 ```
 
-現行コンパイラは、明示した領域に宣言された変数が収まるかを検査します。
+The current compiler checks that the variables declared in an explicit area fit in it.
 
-Mana の `static` は VM 内の static 変数領域を選ぶ構文です。C++ の `static` と同じ意味やリンケージ規則を持つものとして解釈しないでください。
+Mana's `static` is syntax for choosing the static variable area inside the VM. Don't read it as having the same meaning or linkage rules as `static` in C++.
 
-### 主なスコープ
+### Main scopes
 
-| 宣言場所 | 主な用途 |
+| Where it is declared | Main use |
 | --- | --- |
-| グローバル | プログラム全体で共有する値 |
-| Actor 内 | Actor ごとの状態 |
-| Action / Function 内 | 一時的な値 |
-| Struct 内 | Struct のメンバー |
-| `static` ブロック | VM の static 変数領域 |
+| Global | A value shared across the whole program |
+| Inside an Actor | Per-Actor state |
+| Inside an Action / Function | A temporary value |
+| Inside a Struct | A member of the Struct |
+| A `static` block | The VM's static variable area |
 
-変更しない値には `const` を使用します。
+Use `const` for values that don't change.
 
-### 関連項目
+### Related topics
 
-- [型](#reference-types)
-- [定数](#reference-constants)
-- [式](#reference-expressions)
+- [Types](#reference-types)
+- [Constants](#reference-constants)
+- [Expressions](#reference-expressions)
 - [Struct](#reference-struct)
 - [Error Handling](Integration#integration-error-handling)
 
 <a id="reference-constants"></a>
 
-## 定数
+## Constants
 
-変更しない値には `const` を使用します。
+Use `const` for values that don't change.
 
-### 構文
+### Syntax
 
 ```text
-const 型 名前 = 定数式;
+const type name = constant-expression;
 ```
 
-例:
+Examples:
 
 ```mana
 const int kMaxCount = 10;
@@ -611,35 +612,35 @@ const bool kDebug = false;
 const string kMessage = "Hello";
 ```
 
-### 代入はできない
+### They cannot be assigned
 
-`const` で宣言した名前へ後から代入することはできません。
+A name declared with `const` cannot be assigned to later.
 
 ```mana
 const int kMaxCount = 10;
 
-// エラー
+// Error
 kMaxCount = 20;
 ```
 
-Compiler はこのような代入を診断します。
+The Compiler diagnoses such assignments.
 
-### 初期値は定数式
+### The initial value is a constant expression
 
-`const` の初期値には、コンパイル時に評価できる式を使用します。
+The initial value of a `const` must be an expression that can be evaluated at compile time.
 
 ```mana
 const int kBase = 10;
 const int kDouble = kBase * 2;
 ```
 
-実行時にしか値が決まらない Function 呼び出しなどは、定数初期値として使用できません。
+Things whose value is only decided at run time, such as Function calls, cannot be used as a constant's initial value.
 
-`Nil` は専用型であり、現行コンパイラでは定数式として使用できません。
+`Nil` has a type of its own, and in the current compiler it cannot be used in a constant expression.
 
-### Priority に名前を付ける
+### Naming Priorities
 
-Priority のような数値に意味のある名前を付ける用途に向いています。
+Constants suit giving meaningful names to numbers such as Priorities.
 
 ```mana
 const int kTalkPriority = 10;
@@ -650,11 +651,11 @@ const int kMovePriority = 5;
 request(kTalkPriority, NPC->talk);
 ```
 
-数値を直接書くより、用途が分かりやすくなります。
+The purpose is easier to see than with a number written directly.
 
-### 配列サイズに使う
+### Using them as array sizes
 
-整数定数は固定長配列のサイズにも使用できます。
+Integer constants can also be used as the size of a fixed-length array.
 
 ```mana
 const int kValueCount = 4;
@@ -668,26 +669,26 @@ actor ArrayExample
 }
 ```
 
-### `define` / `undef` について
+### About `define` / `undef`
 
-現在の Lexer には旧形式の `define` / `undef` トークンが残っていますが、現行 `Parser.yy` の宣言構文には組み込まれていません。
+The current Lexer still has the old-style `define` / `undef` tokens, but they are not part of the declaration syntax in the current `Parser.yy`.
 
-したがって、新しいドキュメントでは `define` / `undef` を現行の定数宣言構文として扱いません。新しいコードでは `const 型 名前 = 値;` を使用してください。
+So the new documentation does not treat `define` / `undef` as current syntax for declaring constants. In new code, use `const type name = value;`.
 
-### 関連項目
+### Related topics
 
-- [型](#reference-types)
-- [変数](#reference-variables)
-- [式](#reference-expressions)
-- [定義済みシンボル](#reference-predefined-symbols)
+- [Types](#reference-types)
+- [Variables](#reference-variables)
+- [Expressions](#reference-expressions)
+- [Predefined symbols](#reference-predefined-symbols)
 
 <a id="reference-expressions"></a>
 
-## 式
+## Expressions
 
-式は値を作る、参照する、計算する、または代入するための構文です。
+An expression is syntax that makes, refers to, calculates or assigns a value.
 
-### リテラル
+### Literals
 
 ```mana
 10
@@ -697,7 +698,7 @@ true
 Nil
 ```
 
-### 変数参照
+### Variable references
 
 ```mana
 count
@@ -705,7 +706,7 @@ speed
 mOpened
 ```
 
-### 算術式
+### Arithmetic expressions
 
 ```mana
 count + 1
@@ -713,7 +714,7 @@ speed * 2.0
 (a + b) * c
 ```
 
-### 比較式
+### Comparison expressions
 
 ```mana
 count == 0
@@ -722,9 +723,9 @@ count < 10
 count >= 1
 ```
 
-比較結果は条件式などで使用できます。
+The result of a comparison can be used in conditions and so on.
 
-### 論理式
+### Logical expressions
 
 ```mana
 enabled && visible
@@ -732,7 +733,7 @@ ready || force
 !finished
 ```
 
-### 代入式
+### Assignment expressions
 
 ```mana
 count = 10
@@ -740,64 +741,64 @@ count += 1
 speed *= 2.0
 ```
 
-代入先には、書き込み可能な変数やメンバーなどを指定します。
+The target of an assignment is something writable, such as a variable or a member.
 
-### 条件演算子
+### The conditional operator
 
-`?:` を使用できます。
+`?:` can be used.
 
 ```mana
 int value = enabled ? 1 : 0;
 ```
 
-### Function 呼び出し
+### Function calls
 
 ```mana
 calculate(10, 20)
 ```
 
-Struct のメンバー Function は `.` で呼び出します。
+A Struct's member Function is called with `.`.
 
 ```mana
 value.reset()
 ```
 
-### メンバー参照
+### Member references
 
-Struct のメンバーには `.` でアクセスします。
+A Struct's members are accessed with `.`.
 
 ```mana
 position.x
 ```
 
-### 配列要素
+### Array elements
 
-配列要素は `[]` で参照します。
+Array elements are referred to with `[]`.
 
 ```mana
 values[index]
 ```
 
-### Action 参照
+### Action references
 
-Actor の Action は `->` で参照します。
+An Actor's Action is referred to with `->`.
 
 ```mana
 Enemy->think
 Game::AI::Enemy->think
 ```
 
-Action 参照は `request`、`awaitStart`、`awaitCompletion` などで使用します。
+Action references are used with `request`, `awaitStart`, `awaitCompletion` and so on.
 
 ```mana
 request(10, Enemy->think);
 ```
 
-`::` は namespace の名前修飾、`->` は Action 参照です。
+`::` qualifies a name with a namespace, and `->` is an Action reference.
 
-### 定義済みの値
+### Predefined values
 
-Mana には実行状況を参照するための定義済みシンボルがあります。
+Mana has predefined symbols for referring to the execution situation.
 
 ```text
 priority
@@ -807,67 +808,67 @@ this
 Nil
 ```
 
-それぞれの有効な位置と正確な意味は「定義済みシンボル」リファレンスで扱います。
+Where each one is valid and exactly what it means are covered in the "Predefined symbols" reference.
 
 ### `sizeof`
 
-`sizeof` 演算子が用意されています。
+A `sizeof` operator is provided.
 
-詳細な対象と結果は演算子リファレンスで扱います。
+What it applies to and what it gives are covered in detail in the operators reference.
 
-### 型チェック
+### Type checking
 
-式の演算や代入について、Compiler が型の整合性を確認します。
+The Compiler checks that types agree in operations and assignments within expressions.
 
-### 関連項目
+### Related topics
 
-- [型](#reference-types)
-- [変数](#reference-variables)
-- [演算子](#reference-operators)
-- [文](#reference-statements)
+- [Types](#reference-types)
+- [Variables](#reference-variables)
+- [Operators](#reference-operators)
+- [Statements](#reference-statements)
 
 <a id="reference-operators"></a>
 
-## 演算子
+## Operators
 
-Mana で使用できる主な演算子をまとめます。
+This page lists the main operators available in Mana.
 
-### 算術演算子
+### Arithmetic operators
 
-| 演算子 | 意味 |
+| Operator | Meaning |
 | --- | --- |
-| `+` | 加算 |
-| `-` | 減算 |
-| `*` | 乗算 |
-| `/` | 除算 |
-| `%` | 剰余 |
-| `**` | べき乗 |
+| `+` | Addition |
+| `-` | Subtraction |
+| `*` | Multiplication |
+| `/` | Division |
+| `%` | Remainder |
+| `**` | Power |
 
-例:
+Examples:
 
 ```mana
 int a = 10 + 2;
 int b = 10 % 3;
 ```
 
-### 比較演算子
+### Comparison operators
 
-| 演算子 | 意味 |
+| Operator | Meaning |
 | --- | --- |
-| `==` | 等しい |
-| `!=` | 等しくない |
-| `<` | より小さい |
-| `<=` | 以下 |
-| `>` | より大きい |
-| `>=` | 以上 |
+| `==` | Equal |
+| `!=` | Not equal |
+| `<` | Less than |
+| `<=` | Less than or equal |
+| `>` | Greater than |
+| `>=` | Greater than or equal |
 
-### 論理演算子
+### Logical operators
 
-| 演算子 | 意味 |
+| Operator | Meaning |
 | --- | --- |
-| `&&` | 論理 AND |
-| `||` | 論理 OR |
-| `!` | 論理 NOT |
+| `&&` | Logical AND |
+| `||` | Logical OR |
+| `!` | Logical NOT |
 
 ```mana
 if (enabled && visible)
@@ -875,18 +876,18 @@ if (enabled && visible)
 }
 ```
 
-### ビット演算子
+### Bitwise operators
 
-| 演算子 | 意味 |
+| Operator | Meaning |
 | --- | --- |
 | `&` | AND |
 | `|` | OR |
 | `^` | XOR |
 | `~` | NOT |
-| `<<` | 左シフト |
-| `>>` | 右シフト |
+| `<<` | Left shift |
+| `>>` | Right shift |
 
-### 代入演算子
+### Assignment operators
 
 ```text
 =
@@ -895,16 +896,16 @@ if (enabled && visible)
 <<= >>=
 ```
 
-例:
+Examples:
 
 ```mana
 count += 1;
 flags |= 0x10;
 ```
 
-### インクリメント / デクリメント
+### Increment / decrement
 
-現行文法では、前置形式と後置形式の両方を記述できます。
+The current grammar accepts both the prefix and the postfix forms.
 
 ```mana
 ++count;
@@ -913,13 +914,13 @@ count++;
 count--;
 ```
 
-### 条件演算子
+### The conditional operator
 
 ```mana
 condition ? trueValue : falseValue
 ```
 
-例:
+Example:
 
 ```mana
 int sign = value >= 0 ? 1 : -1;
@@ -927,18 +928,18 @@ int sign = value >= 0 ? 1 : -1;
 
 ### `sizeof`
 
-現行文法の `sizeof` は、型を括弧で指定します。
+In the current grammar, `sizeof` takes a type in brackets.
 
 ```mana
 sizeof(int)
 sizeof(Position)
 ```
 
-任意の式を渡す構文ではありません。
+It is not syntax that accepts an arbitrary expression.
 
-### Action 参照演算子 `->`
+### The Action reference operator `->`
 
-`->` は Actor の Action を参照するための Mana 固有の演算子です。
+`->` is a Mana-specific operator for referring to an Actor's Action.
 
 ```mana
 Enemy->think
@@ -948,25 +949,25 @@ Enemy->think
 request(10, Enemy->think);
 ```
 
-C/C++ のポインタメンバーアクセスとは意味が異なります。
+Its meaning differs from pointer member access in C/C++.
 
-### namespace 修飾 `::`
+### Namespace qualification `::`
 
-`::` は namespace を含む名前を修飾します。
+`::` qualifies a name that includes a namespace.
 
 ```mana
 Game::AI::Enemy
 ```
 
-Action まで指定する場合は組み合わせます。
+To go as far as an Action, combine the two.
 
 ```mana
 Game::AI::Enemy->think
 ```
 
-### 主な優先順位
+### Main precedence
 
-代入演算子を除く代表的な式について、現在の Parser では概ね次の順に結合が強くなります。
+For typical expressions other than assignment, the current Parser binds more tightly roughly in this order, from loosest to tightest:
 
 ```text
 ?:
@@ -981,13 +982,13 @@ Game::AI::Enemy->think
 **
 sizeof
 ! ~
-単項 + -
+Unary + -
 ++ --
 ```
 
-特に `&&` と `||` は現在の Parser では同じ優先順位として宣言されています。
+Note in particular that `&&` and `||` are declared with the same precedence in the current Parser.
 
-意図を明確にしたい場合は、優先順位だけに頼らず括弧を使用してください。
+When you want to make your intent clear, use brackets rather than relying on precedence alone.
 
 ```mana
 if ((a || b) && c)
@@ -995,27 +996,27 @@ if ((a || b) && c)
 }
 ```
 
-### 関連項目
+### Related topics
 
-- [式](#reference-expressions)
-- [文](#reference-statements)
+- [Expressions](#reference-expressions)
+- [Statements](#reference-statements)
 
 <a id="reference-statements"></a>
 
-## 文
+## Statements
 
-Mana で使用する基本的な文をまとめます。
+This page lists the basic statements used in Mana.
 
-### 式文
+### Expression statements
 
-式の後ろに `;` を付けます。
+Put `;` after an expression.
 
 ```mana
 count = count + 1;
 update();
 ```
 
-### ブロック
+### Blocks
 
 ```mana
 {
@@ -1067,7 +1068,7 @@ for (int i = 0; i < 10; ++i)
 
 ### loop
 
-終了条件を式として持たない繰り返しには `loop` を使用できます。
+For a loop with no exit condition written as an expression, use `loop`.
 
 ```mana
 loop
@@ -1078,7 +1079,7 @@ loop
 
 ### break
 
-現在の繰り返しや `switch` から抜けます。
+Leaves the current loop or `switch`.
 
 ```mana
 while (true)
@@ -1090,7 +1091,7 @@ while (true)
 
 ### continue
 
-現在の反復の残りを飛ばし、次の反復へ進みます。
+Skips the rest of the current iteration and moves on to the next.
 
 ```mana
 for (int i = 0; i < 10; ++i)
@@ -1123,7 +1124,7 @@ default:
 
 ### return
 
-Function では呼び出し元へ戻ります。
+In a Function, it returns to the caller.
 
 ```mana
 int add(int a, int b)
@@ -1132,7 +1133,7 @@ int add(int a, int b)
 }
 ```
 
-Action の中でも `return;` を使用できます。この場合は現在の Action を終了し、その Priority を解放します。下位 Priority に中断中の Action があれば、VM はそこへ復帰できます。
+`return;` can also be used inside an Action. In that case it ends the current Action and releases its Priority. If there is a suspended Action at a lower Priority, the VM can return to it.
 
 ```mana
 actor NPC
@@ -1147,11 +1148,11 @@ actor NPC
 }
 ```
 
-Action は戻り値を持たないため、Action では `return expression;` を使用しません。
+An Action has no return value, so `return expression;` is not used in an Action.
 
-### goto とラベル
+### goto and labels
 
-ラベルは `identifier:`、分岐は `goto identifier;` で記述できます。
+A label is written `identifier:`, and a jump `goto identifier;`.
 
 ```mana
 actor GotoExample
@@ -1167,9 +1168,9 @@ Done:
 }
 ```
 
-存在しないラベルへの `goto` はコンパイル時の名前解決エラーになります。
+A `goto` to a label that doesn't exist is a name resolution error at compile time.
 
-通常の条件分岐や繰り返しで表現できる場合は `if`、`switch`、`while`、`for` などの構造化された制御文を優先することを推奨します。
+Where ordinary branches and loops can express it, we recommend preferring structured control statements such as `if`, `switch`, `while` and `for`.
 
 ### print
 
@@ -1177,9 +1178,9 @@ Done:
 print("Hello\n");
 ```
 
-### Request 系
+### The Request family
 
-Actor の Action を依頼する構文です。
+Syntax for asking an Actor to run an Action.
 
 ```mana
 request(10, Enemy->think);
@@ -1187,11 +1188,11 @@ awaitStart(10, Enemy->think);
 awaitCompletion(10, Enemy->think);
 ```
 
-詳細な待機条件や Priority との関係は [Request](#reference-request) と [実行制御](#reference-execution-control) を参照してください。
+For the detailed waiting conditions and how they relate to Priority, see [Request](#reference-request) and [Execution control](#reference-execution-control).
 
-### Action の実行制御
+### Controlling how Actions run
 
-Action の進行、Priority の巻き戻し、Request の受付状態などを制御する文があります。
+There are statements that control how an Action progresses, winding Priority back, whether Requests are accepted, and so on.
 
 ```text
 yield
@@ -1203,26 +1204,26 @@ refuse
 comply
 ```
 
-正確な構文と動作は [実行制御](#reference-execution-control) にまとめています。
+The exact syntax and behaviour are gathered in [Execution control](#reference-execution-control).
 
-### 関連項目
+### Related topics
 
-- [式](#reference-expressions)
-- [演算子](#reference-operators)
+- [Expressions](#reference-expressions)
+- [Operators](#reference-operators)
 - [Request](#reference-request)
-- [実行制御](#reference-execution-control)
-- [Request と Priority](Concepts#concept-request-and-priority)
-- [Mana の実行モデル](Concepts#concept-execution-model)
+- [Execution control](#reference-execution-control)
+- [Request and Priority](Concepts#concept-request-and-priority)
+- [Mana's execution model](Concepts#concept-execution-model)
 
 <a id="reference-functions"></a>
 
 ## Function
 
-Function は、値を受け取り、処理をまとめ、必要に応じて値を返す通常のサブルーチンです。
+A Function is an ordinary subroutine that takes values, groups some work, and returns a value when needed.
 
-Action と違い、Function は Request の対象ではなく、呼び出した処理の流れの中で同期的に実行されます。
+Unlike an Action, a Function is not a Request target; it runs synchronously within the flow of the code that called it.
 
-### 構文
+### Syntax
 
 ```mana
 return_type functionName(arguments)
@@ -1231,7 +1232,7 @@ return_type functionName(arguments)
 }
 ```
 
-例:
+Example:
 
 ```mana
 int add(int a, int b)
@@ -1240,7 +1241,7 @@ int add(int a, int b)
 }
 ```
 
-Function は Action や別の Function から呼び出せます。
+A Function can be called from an Action or from another Function.
 
 ```mana
 actor FunctionExample
@@ -1253,9 +1254,9 @@ actor FunctionExample
 }
 ```
 
-### 引数
+### Arguments
 
-引数は型と名前を並べて宣言します。
+Arguments are declared as a type followed by a name.
 
 ```mana
 float distance(float x, float y)
@@ -1264,11 +1265,11 @@ float distance(float x, float y)
 }
 ```
 
-型には組み込み型、`actor`、ユーザー定義型を使用できます。
+The type can be a built-in type, `actor` or a user-defined type.
 
-### 戻り値
+### Return values
 
-戻り値がある Function は `return expression;` で値を返します。
+A Function with a return value returns it with `return expression;`.
 
 ```mana
 int getCount()
@@ -1277,7 +1278,7 @@ int getCount()
 }
 ```
 
-戻り値がない場合は `void` を使用します。
+If there is no return value, use `void`.
 
 ```mana
 void reset()
@@ -1286,11 +1287,11 @@ void reset()
 }
 ```
 
-`void` Function から値を返すこと、または値を返す Function で `return;` のみを書くことはコンパイルエラーです。
+Returning a value from a `void` Function, or writing a bare `return;` in a Function that returns a value, is a compile error.
 
-### Struct のメンバー Function
+### Struct member Functions
 
-Function は `struct` の中にも定義できます。
+A Function can also be defined inside a `struct`.
 
 ```mana
 struct Counter
@@ -1313,32 +1314,32 @@ actor CounterExample
 }
 ```
 
-呼び出しには `.` を使います。
+It is called with `.`.
 
-Struct のメンバー Function については [Struct](#reference-struct) を参照してください。
+For Struct member Functions, see [Struct](#reference-struct).
 
-### Action との違い
+### How it differs from an Action
 
 | Function | Action |
 | --- | --- |
-| 通常の関数呼び出しで実行 | Request で実行できる |
-| 引数を持てる | 現行構文では引数を持たない |
-| 戻り値を持てる | 現行構文では戻り値を持たない |
-| 呼び出し元の処理の一部 | Actor の実行単位 |
+| Runs through an ordinary function call | Can be run with a Request |
+| Can have arguments | Has no arguments in the current syntax |
+| Can have a return value | Has no return value in the current syntax |
+| Part of the caller's work | A unit of execution of an Actor |
 
-ゲーム内の独立した行動は Action、Action の内部で再利用する処理は Function、と分けると整理しやすくなります。
+It helps to use Actions for independent behaviour in the game, and Functions for work reused inside Actions.
 
-### Native Function
+### Native Functions
 
-C++ 側へ接続する Function は `native` で宣言します。
+A Function connected to the C++ side is declared with `native`.
 
 ```mana
 native void playSound(string name);
 ```
 
-詳細は [Native Function](#reference-native) を参照してください。
+For details, see [Native Function](#reference-native).
 
-### 関連項目
+### Related topics
 
 - [Struct](#reference-struct)
 - [Action](#reference-action)
@@ -1348,9 +1349,9 @@ native void playSound(string name);
 
 ## Struct
 
-`struct` は、複数の値と、それらを扱う Function を一つの型としてまとめるための機能です。
+A `struct` groups several values, and the Functions that work with them, into one type.
 
-### 構文
+### Syntax
 
 ```mana
 struct TypeName
@@ -1359,7 +1360,7 @@ struct TypeName
 }
 ```
 
-例:
+Example:
 
 ```mana
 struct Status
@@ -1369,7 +1370,7 @@ struct Status
 }
 ```
 
-変数として使います。
+It is used as a variable.
 
 ```mana
 actor StatusExample
@@ -1383,9 +1384,9 @@ actor StatusExample
 }
 ```
 
-### メンバー変数
+### Member variables
 
-Struct の中には変数を宣言できます。
+Variables can be declared inside a Struct.
 
 ```mana
 struct CharacterData
@@ -1397,7 +1398,7 @@ struct CharacterData
 }
 ```
 
-別の Struct をメンバーに持つこともできます。
+A Struct can also have another Struct as a member.
 
 ```mana
 struct Position
@@ -1423,11 +1424,11 @@ actor UnitExample
 }
 ```
 
-メンバー参照には `.` を使います。
+Members are referred to with `.`.
 
-### メンバー Function
+### Member Functions
 
-Struct 内には通常の Function を定義できます。
+Ordinary Functions can be defined inside a Struct.
 
 ```mana
 struct Counter
@@ -1450,7 +1451,7 @@ actor CounterExample
 }
 ```
 
-現行コンパイラでは、Struct のメンバー Function からも通常の Mana の処理を記述できます。例えば Actor を引数として受け取り、Request を送ることもできます。
+In the current compiler, a Struct's member Function can contain ordinary Mana code too. For example, it can take an Actor as an argument and send it a Request.
 
 ```mana
 struct Helper
@@ -1462,9 +1463,9 @@ struct Helper
 }
 ```
 
-### Native メンバー Function
+### Native member Functions
 
-Struct の中には `native` Function も宣言できます。
+`native` Functions can also be declared inside a Struct.
 
 ```mana
 struct Transform
@@ -1482,22 +1483,22 @@ actor TransformExample
 }
 ```
 
-呼び出し側の構文は通常のメンバー Function と同じです。
+The syntax on the calling side is the same as for an ordinary member Function.
 
-C++ 側との対応方法は [Native Function](#reference-native) と [Native Functions Integration](Integration#integration-native-functions) を参照してください。
+For how it maps to the C++ side, see [Native Function](#reference-native) and [Native Functions Integration](Integration#integration-native-functions).
 
-### Struct と Actor の違い
+### How Struct and Actor differ
 
-Struct は値をまとめるデータ型です。Actor のように独立した Action 実行主体にはなりません。
+A Struct is a data type that groups values. Unlike an Actor, it does not become an independent unit that runs Actions.
 
 | Struct | Actor |
 | --- | --- |
-| データ型 | 実行主体 |
-| Function を持てる | Action と状態を持てる |
-| Request の対象ではない | Request の対象になる |
-| 変数として保持する | VM が Actor インスタンスを管理する |
+| A data type | A unit of execution |
+| Can have Functions | Can have Actions and state |
+| Not a Request target | Is a Request target |
+| Held as a variable | The VM manages the Actor instance |
 
-### 関連項目
+### Related topics
 
 - [Function](#reference-functions)
 - [Actor](#reference-actor)
@@ -1507,11 +1508,11 @@ Struct は値をまとめるデータ型です。Actor のように独立した 
 
 ## Actor
 
-`actor` は、Mana で独立して Action を実行する基本的な実行単位です。
+An `actor` is Mana's basic unit of execution that runs Actions independently.
 
-Actor は状態を保持し、複数の Action を持ち、他の Actor から Request を受け取れます。
+An Actor holds state, has several Actions, and can receive Requests from other Actors.
 
-### 構文
+### Syntax
 
 ```mana
 actor ActorName
@@ -1520,7 +1521,7 @@ actor ActorName
 }
 ```
 
-例:
+Example:
 
 ```mana
 actor NPC
@@ -1535,16 +1536,16 @@ actor NPC
 }
 ```
 
-### Actor のメンバー
+### Actor members
 
-Actor の中には、主に次のものを書けます。
+Inside an Actor you mainly write:
 
-- Action
-- 変数
-- 定数
-- `extend` による Module の取り込み
+- Actions
+- Variables
+- Constants
+- Modules brought in with `extend`
 
-例:
+Example:
 
 ```mana
 actor Guard
@@ -1558,26 +1559,24 @@ actor Guard
 }
 ```
 
-Actor のメンバー変数は Actor の状態として保持され、Action が終了しても値は残ります。
+An Actor's member variables are kept as the Actor's state, and their values remain after an Action ends.
 
-### VM 起動時の生成
+### Creation when the VM starts
 
-通常の `actor` は Program Image のロード時に Mana VM がインスタンス化します。
+The Mana VM instantiates ordinary `actor`s when the Program Image is loaded.
 
-これは `phantom` との大きな違いです。Phantom はロード時にはインスタンス化されず、C++ 側から明示的に生成します。
+This is the big difference from `phantom`. A Phantom is not instantiated at load time; it is created explicitly from the C++ side.
 
-### `init` と `main`
+### `init` and `main`
 
-Mana VM はプログラムをロードした後、Actor に対して特別な Action を要求します。
+After loading the program, the Mana VM requests special Actions from the Actors.
 
-現行VMでは、
+The current VM sends every Actor, in this order:
 
-1. `init` を Priority 1 で Request
-2. `main` を Priority 0 で Request
+1. A Request for `init` at Priority 1
+2. A Request for `main` at Priority 0
 
-の順で全 Actor に送ります。
-
-Actor がその Action を定義していない場合、その Request は実行されません。
+If an Actor does not define that Action, the Request does not run.
 
 ```mana
 actor Example
@@ -1594,27 +1593,27 @@ actor Example
 }
 ```
 
-`init` は状態の初期化、`main` は通常の開始処理として使えます。
+`init` can be used to initialise state, and `main` for normal startup work.
 
-### Actor 型
+### The actor type
 
-`actor` は Actor への参照を保持する型としても使用できます。
+`actor` can also be used as a type that holds a reference to an Actor.
 
 ```mana
 actor target;
 ```
 
-Actor 参照に対して Action を指定できます。
+You can name an Action on an Actor reference.
 
 ```mana
 request(1, target->talk);
 ```
 
-Action 参照の詳細は [Request](#reference-request) を参照してください。
+For details on Action references, see [Request](#reference-request).
 
 ### Namespace
 
-Actor は namespace 内に定義できます。
+An Actor can be defined inside a namespace.
 
 ```mana
 namespace Game::NPC
@@ -1628,26 +1627,26 @@ namespace Game::NPC
 }
 ```
 
-完全修飾名では `Game::NPC::Shopkeeper` となります。
+Its fully qualified name is `Game::NPC::Shopkeeper`.
 
-### Actor はキャラクターに限定されない
+### Actors are not limited to characters
 
-Actor は実行主体であり、ゲームキャラクター専用の概念ではありません。
+An Actor is a unit of execution, not a concept only for game characters.
 
-例えば次のような役割にも使用できます。
+It can also be used for roles such as:
 
-- イベント進行
-- UI 制御
-- ギミック
-- シーン管理
-- バトル進行
-- エフェクト制御
+- Event flow
+- UI control
+- Gimmicks
+- Scene management
+- Battle flow
+- Effect control
 
-### 関連項目
+### Related topics
 
 - [Action](#reference-action)
 - [Request](#reference-request)
-- [実行制御](#reference-execution-control)
+- [Execution control](#reference-execution-control)
 - [Module](Concepts#concept-module)
 - [Phantom](Concepts#concept-phantom)
 
@@ -1655,11 +1654,11 @@ Actor は実行主体であり、ゲームキャラクター専用の概念で�
 
 ## Action
 
-`action` は Actor が実行する処理単位です。
+An `action` is a unit of work an Actor runs.
 
-Function と異なり、Action は Request の対象になり、Priority に従って開始・中断・再開されます。
+Unlike a Function, an Action is a Request target, and it is started, suspended and resumed according to Priority.
 
-### 構文
+### Syntax
 
 ```mana
 action actionName
@@ -1668,7 +1667,7 @@ action actionName
 }
 ```
 
-例:
+Example:
 
 ```mana
 actor NPC
@@ -1680,9 +1679,9 @@ actor NPC
 }
 ```
 
-### 引数と戻り値
+### Arguments and return values
 
-現行構文では Action は引数を持たず、戻り値も持ちません。
+In the current syntax, an Action has no arguments and no return value.
 
 ```mana
 action talk
@@ -1690,37 +1689,37 @@ action talk
 }
 ```
 
-Actor 間で値を共有したい場合は、Actor の状態、グローバルデータ、Struct、Native Function などを用途に応じて使います。
+To share values between Actors, use the Actor's state, global data, Structs, Native Functions and so on, as suits the purpose.
 
-### Action を実行する
+### Running an Action
 
-Action は `request`、`awaitStart`、`awaitCompletion` などから実行できます。
+An Action can be run with `request`, `awaitStart`, `awaitCompletion` and so on.
 
 ```mana
 request(1, NPC->talk);
 ```
 
-`NPC->talk` は Action 参照です。
+`NPC->talk` is an Action reference.
 
-### `->` と `::`
+### `->` and `::`
 
-Action 参照には `->` を使います。
+Action references use `->`.
 
 ```mana
 NPC->talk
 ```
 
-namespace の修飾には `::` を使います。
+Namespace qualification uses `::`.
 
 ```mana
 Game::NPC::Shopkeeper->talk
 ```
 
-旧形式の `Actor::action` はコンパイラに互換構文として残っていますが、deprecated warning が出ます。新しいコードでは `->` を使用してください。
+The old form `Actor::action` remains in the compiler as compatibility syntax, but it gives a deprecated warning. In new code, use `->`.
 
-### `init` と `main`
+### `init` and `main`
 
-`init` と `main` は VM 起動時に特別扱いされる Action 名です。
+`init` and `main` are Action names that get special treatment when the VM starts.
 
 ```mana
 actor Example
@@ -1735,17 +1734,17 @@ actor Example
 }
 ```
 
-現行VMは全 Actor に対して、`init` を Priority 1、`main` を Priority 0 で Request します。全 Actor の `init` 完了を待ってから `main` を開始する仕組みではありません。別 Actor から高い Priority の要求を受けると、`init` より先にその Action が実行される場合があります。
+The current VM Requests `init` at Priority 1 and `main` at Priority 0 for every Actor. It does not wait for every Actor's `init` to finish before starting `main`. If an Actor receives a higher-Priority request from another Actor, that Action may run before `init`.
 
-### Action 実行中の定義済み値
+### Predefined values while an Action runs
 
-Action では、現在の実行状態を表す定義済み値を利用できます。
+Inside an Action you can use predefined values that describe the current execution state.
 
-- `self` : 現在の Actor
-- `sender` : この Action を Request した Actor
-- `priority` : 現在実行中の Priority
+- `self` : the current Actor
+- `sender` : the Actor that Requested this Action
+- `priority` : the Priority currently running
 
-例:
+Example:
 
 ```mana
 actor NPC
@@ -1757,127 +1756,127 @@ actor NPC
 }
 ```
 
-`sender` は Request の送信元を保持するため、どの Actor から実行を依頼されたかを識別する用途に使えます。
+`sender` holds the Request's sender, so it can be used to tell which Actor asked for the Action to run.
 
-詳細は [定義済みシンボル](#reference-predefined-symbols) を参照してください。
+For details, see [Predefined symbols](#reference-predefined-symbols).
 
-### Priority と中断
+### Priority and suspension
 
-Actor が Action を実行中に別の Request を受けると、Priority によって実行順が決まります。
+When an Actor receives another Request while running an Action, Priority decides the order of execution.
 
-- より高い Priority: 現在の Action に割り込む
-- より低い Priority: 現在の Action が終わるまで保留される
-- 同じ Priority: 現行VMでは同じ Priority の Request がすでに存在すると新しい Request は受理されない
+- A higher Priority: interrupts the current Action
+- A lower Priority: held back until the current Action ends
+- The same Priority: in the current VM, if a Request at that Priority already exists, the new Request is not accepted
 
-Priority は数値が大きいほど高くなります。
+The larger the number, the higher the Priority.
 
-詳細は [Request](#reference-request) と [実行制御](#reference-execution-control) を参照してください。
+For details, see [Request](#reference-request) and [Execution control](#reference-execution-control).
 
-### Function との違い
+### How it differs from a Function
 
 | Action | Function |
 | --- | --- |
-| Actor の実行単位 | 通常のサブルーチン |
-| Request の対象 | 通常の関数呼び出し |
-| Priority を持つ | Priority を持たない |
-| 中断・再開され得る | 呼び出し元の処理として実行 |
-| 現行構文では引数・戻り値なし | 引数・戻り値を持てる |
+| A unit of execution of an Actor | An ordinary subroutine |
+| A Request target | An ordinary function call |
+| Has a Priority | Has no Priority |
+| Can be suspended and resumed | Runs as part of the caller's work |
+| No arguments or return value in the current syntax | Can have arguments and a return value |
 
-### 関連項目
+### Related topics
 
 - [Actor](#reference-actor)
 - [Function](#reference-functions)
 - [Request](#reference-request)
-- [実行制御](#reference-execution-control)
-- [定義済みシンボル](#reference-predefined-symbols)
+- [Execution control](#reference-execution-control)
+- [Predefined symbols](#reference-predefined-symbols)
 
 <a id="reference-request"></a>
 
 ## Request
 
-Request は、Actor に対して Action の実行を要求する仕組みです。
+A Request is the mechanism for asking an Actor to run an Action.
 
-Mana では、Actor 同士の協調を通常の Function 呼び出しだけで表すのではなく、Request と Priority を使って表現します。
+In Mana, cooperation between Actors is not expressed with ordinary Function calls alone, but with Request and Priority.
 
 ### `request`
 
-構文:
+Syntax:
 
 ```mana
 request(priority, actor_expression->actionName);
 ```
 
-例:
+Example:
 
 ```mana
 request(10, NPC->talk);
 ```
 
-第1引数は Priority、第2引数は Action 参照です。
+The first argument is the Priority, and the second is an Action reference.
 
-Priority は値が大きいほど高くなります。
+The larger the value, the higher the Priority.
 
-### Action 参照
+### Action references
 
-推奨構文は `->` です。
+The recommended syntax is `->`.
 
 ```mana
 NPC->talk
 ```
 
-namespace を含む場合:
+With a namespace:
 
 ```mana
 Game::NPC::Shopkeeper->talk
 ```
 
-Actor 型の式も使用できます。
+An expression of Actor type can also be used.
 
 ```mana
 actor target;
 request(1, target->talk);
 ```
 
-現行Parserは `expression->actionName` を Action 参照として受け付けます。
+The current Parser accepts `expression->actionName` as an Action reference.
 
-旧形式:
+The old form:
 
 ```mana
 NPC::talk
 ```
 
-も互換構文として認識されますが、deprecated warning が出ます。新しいコードでは使用しないでください。
+is also recognised as compatibility syntax, but it gives a deprecated warning. Don't use it in new code.
 
-### `request` の動作
+### How `request` behaves
 
-通常の `request` は Action の完了を待ちません。
+A plain `request` does not wait for the Action to complete.
 
 ```mana
 request(10, NPC->talk);
 print("continue\n");
 ```
 
-Request を送った Actor は、そのまま後続処理を続けます。
+The Actor that sent the Request carries on with the work that follows.
 
-対象 Actor 側では Priority によって処理されます。
+On the target Actor's side, it is handled according to Priority.
 
-- 要求 Priority が現在より高い: 現在の処理へ割り込む
-- 要求 Priority が現在より低い: 後で実行するため保持する
-- 要求 Priority が現在と同じ: その Priority の実行状態がすでに存在するため、新しい Request は受理されない
+- The requested Priority is higher than the current one: it interrupts the current work
+- The requested Priority is lower than the current one: it is kept to run later
+- The requested Priority is the same as the current one: an execution state at that Priority already exists, so the new Request is not accepted
 
-同じ Priority に複数の Action をキューとして積む仕組みではありません。
+It is not a mechanism that queues several Actions at the same Priority.
 
-### Request が受理されない条件
+### When a Request is not accepted
 
-現行VMの `Actor::Request` では、少なくとも次の場合に Request が失敗します。
+In the current VM's `Actor::Request`, a Request fails in at least these cases:
 
-- Priority が VM の最低割り込み Priority 以下
-- 対象 Actor が halt 状態
-- 対象 Actor が `refuse()` 状態
-- 同じ Priority の Request がすでに存在する
-- 指定した Action が存在しない
+- The Priority is at or below the VM's lowest interrupt Priority
+- The target Actor is halted
+- The target Actor is in the `refuse()` state
+- A Request at the same Priority already exists
+- The Action given does not exist
 
-スクリプトの `request` 文自体には成否を返す戻り値はありません。
+The `request` statement in a script has no return value that reports success or failure.
 
 ### `awaitStart`
 
@@ -1885,9 +1884,9 @@ Request を送った Actor は、そのまま後続処理を続けます。
 awaitStart(priority, actor_expression->actionName);
 ```
 
-Request を送り、対象 Actor がその Priority を開始できる状態になるまで呼び出し側を待機させます。
+Sends a Request and makes the caller wait until the target Actor is in a state where it can start that Priority.
 
-要求が受理された場合、対象 Actor の現在 Priority が要求 Priority 以下になった時点で待機を解除します。要求した Action の最初の文が実行済みであることまでは保証しません。
+If the request is accepted, the wait ends when the target Actor's current Priority becomes the requested Priority or lower. It does not guarantee that the first statement of the requested Action has already run.
 
 ```mana
 awaitStart(10, NPC->talk);
@@ -1899,75 +1898,75 @@ awaitStart(10, NPC->talk);
 awaitCompletion(priority, actor_expression->actionName);
 ```
 
-Request を送り、その Priority の処理が完了するまで待機します。
+Sends a Request and waits until the work at that Priority completes.
 
-要求が受理された場合、対象 Actor の現在 Priority が要求 Priority 未満になった時点で待機を解除します。要求ごとの完了通知を保持して待つ仕組みではありません。
+If the request is accepted, the wait ends when the target Actor's current Priority becomes lower than the requested Priority. It is not a mechanism that keeps a completion notice per request and waits for it.
 
 ```mana
 awaitCompletion(10, NPC->talk);
 ```
 
-### await の要求が受理されない場合
+### When an await request is not accepted
 
-`awaitStart` と `awaitCompletion` は、最初の Request が受理されなければ待たずに次へ進みます。同じ Priority が空くまで再要求する命令ではありません。待機から戻ったことだけでは、要求した Action が実行されたことや、その行動が成功したことを保証しません。
+If the initial Request is not accepted, `awaitStart` and `awaitCompletion` carry on without waiting. They do not keep requesting until the same Priority is free. Returning from the wait does not by itself guarantee that the requested Action ran, or that its behaviour succeeded.
 
-### 自分自身への await
+### Awaiting yourself
 
-`awaitStart` と `awaitCompletion` で `self` を対象にすると、現行VMはスクリプトエラーにします。
+If `awaitStart` or `awaitCompletion` targets `self`, the current VM raises a script error.
 
 ```mana
 awaitCompletion(10, self->talk); // error
 ```
 
-自分自身を待機対象にすると、待機中の Actor 自身が進まなければ完了できないためです。
+This is because if an Actor waits on itself, the wait can only finish if the waiting Actor itself makes progress.
 
-通常の `request` で自分自身へ Request することは可能です。
+Sending a Request to yourself with a plain `request` is possible.
 
 ### `sender`
 
-Request が受理されると、送信元 Actor は対象 Action の `sender` として記録されます。
+When a Request is accepted, the sending Actor is recorded as the `sender` of the target Action.
 
 ```mana
 actor NPC
 {
     action talk
     {
-        // sender はこの Action を Request した Actor
+        // sender is the Actor that Requested this Action
     }
 }
 ```
 
-VM 起動時のシステム Request など、送信元 Actor が存在しない場合もあります。
+In some cases, such as the system Requests made when the VM starts, there is no sending Actor.
 
-### `join` との違い
+### How it differs from `join`
 
-`join` は新しい Request を送りません。
+`join` does not send a new Request.
 
 ```mana
 join(0, NPC);
 ```
 
-対象 Actor がすでに実行している処理の Priority を監視し、指定 Priority 以下になるまで待ちます。
+It watches the Priority of the work the target Actor is already running, and waits until it is the given Priority or lower.
 
-| 命令 | 新しい Request | 待機 |
+| Instruction | New Request | Waits |
 | --- | --- | --- |
-| `request` | 送る | しない |
-| `awaitStart` | 送る | 開始可能になるまで |
-| `awaitCompletion` | 送る | 完了まで |
-| `join` | 送らない | 既存 Priority が指定値以下になるまで |
+| `request` | Sends one | No |
+| `awaitStart` | Sends one | Until it can start |
+| `awaitCompletion` | Sends one | Until it completes |
+| `join` | Doesn't send one | Until the existing Priority is the given value or lower |
 
-### 関連項目
+### Related topics
 
 - [Actor](#reference-actor)
 - [Action](#reference-action)
-- [実行制御](#reference-execution-control)
-- [Request と Priority](Concepts#concept-request-and-priority)
+- [Execution control](#reference-execution-control)
+- [Request and Priority](Concepts#concept-request-and-priority)
 
 <a id="reference-execution-control"></a>
 
-## 実行制御
+## Execution control
 
-このページでは、Action の待機・中断・再開や Request の受付状態を制御する文をまとめます。
+This page gathers the statements that control waiting, suspending and resuming Actions, and whether Requests are accepted.
 
 ### `yield()`
 
@@ -1975,9 +1974,9 @@ join(0, NPC);
 yield();
 ```
 
-現在の Action を終了せず、その時点の実行をいったん中断して Mana VM に制御を返します。
+Without ending the current Action, it suspends execution at that point and hands control back to the Mana VM.
 
-次に実行機会が来たとき、`yield()` の後から再開します。
+The next time it gets a chance to run, it resumes after the `yield()`.
 
 ```mana
 print("step 1\n");
@@ -1985,7 +1984,7 @@ yield();
 print("step 2\n");
 ```
 
-`yield()` は時間指定の待機ではありません。「1フレーム待つ」「1秒待つ」とは保証されず、再実行のタイミングはホスト側が VM をどのように更新するかにも依存します。
+`yield()` is not a timed wait. It is not guaranteed to mean "wait one frame" or "wait one second", and when it runs again also depends on how the host updates the VM.
 
 ### `join`
 
@@ -1993,15 +1992,15 @@ print("step 2\n");
 join(priority, actorExpression);
 ```
 
-新しい Request は送らず、既に動作している対象 Actor を待ちます。
+Does not send a new Request; it waits for a target Actor that is already running.
 
 ```mana
 join(0, NPC);
 ```
 
-現行VMでは、対象 Actor の現在 Priority が指定 Priority 以下になるまで待機します。
+In the current VM, it waits until the target Actor's current Priority is the given Priority or lower.
 
-`awaitCompletion` が「Request を送ってその完了を待つ」のに対し、`join` は「既存の実行状態を待つ」ための命令です。
+Whereas `awaitCompletion` "sends a Request and waits for it to complete", `join` is an instruction for "waiting on an existing execution state".
 
 ### `rollback`
 
@@ -2009,19 +2008,19 @@ join(0, NPC);
 rollback priorityExpression;
 ```
 
-例:
+Example:
 
 ```mana
 rollback 1;
 ```
 
-`rollback` は現在の Action 実行を終了し、Actor に保存されている Priority の実行状態を指定値の方向へ巻き戻します。
+`rollback` ends the current Action's execution and winds the Priority execution states saved in the Actor back towards the given value.
 
-現行VMの `Actor::Rollback` は、現在の Priority を解放し、必要に応じて指定値より上側に残っている実行状態を取り除いた後、再開可能な保存済み Action を復元します。再開できる Action がなければ Actor は停止状態へ戻ります。
+The current VM's `Actor::Rollback` releases the current Priority, removes any execution states left above the given value as needed, and then restores a saved Action that can resume. If no Action can resume, the Actor goes back to the stopped state.
 
-通常の Action 終了時にも VM 内部では同じ Rollback 機構が使われています。
+The VM also uses the same Rollback mechanism internally when an Action ends normally.
 
-`rollback` は制御フローへの影響が大きいため、通常の順次処理よりも Priority の実行状態を明示的に戻したい場合に使用します。
+`rollback` has a large effect on control flow, so use it when you want to explicitly roll back Priority execution states, rather than for ordinary sequential work.
 
 ### `halt()`
 
@@ -2029,11 +2028,11 @@ rollback 1;
 halt();
 ```
 
-現在の Actor の実行を停止します。
+Stops execution of the current Actor.
 
-現行VMでは Actor を halt 状態にし、保持している割り込み実行状態をクリアします。halt 状態の Actor に対する新しい Request は `Actor::Request` で受理されません。
+The current VM puts the Actor into the halt state and clears the interrupt execution states it holds. `Actor::Request` does not accept new Requests to a halted Actor.
 
-VM 側で Actor を Restart すると halt 状態は解除されます。
+Restarting the Actor on the VM side clears the halt state.
 
 ### `refuse()`
 
@@ -2041,11 +2040,11 @@ VM 側で Actor を Restart すると halt 状態は解除されます。
 refuse();
 ```
 
-Actor を Request 拒否状態にします。
+Puts the Actor into the state of refusing Requests.
 
-現行VMでは Actor の `Refused` フラグを立て、それ以降に届く新しい Request を受理しなくします。
+The current VM sets the Actor's `Refused` flag, and from then on does not accept new Requests that arrive.
 
-既に登録済みの実行状態をクリアする命令ではありません。
+It is not an instruction that clears execution states already registered.
 
 ### `comply()`
 
@@ -2053,25 +2052,25 @@ Actor を Request 拒否状態にします。
 comply();
 ```
 
-`refuse()` による Request 拒否状態を解除します。
+Clears the state of refusing Requests set by `refuse()`.
 
-現行VMでは `Refused` フラグをクリアします。
+The current VM clears the `Refused` flag.
 
 ```mana
 refuse();
-// 新しい Request を拒否する区間
+// A section in which new Requests are refused
 comply();
 ```
 
 ### `lock`
 
-構文:
+Syntax:
 
 ```mana
 lock statement
 ```
 
-通常はブロックと組み合わせます。
+It is normally combined with a block.
 
 ```mana
 lock
@@ -2080,15 +2079,15 @@ lock
 }
 ```
 
-現行コンパイラは `lock` の開始時に `NonPreEmptive`、終了時に `PreEmptive` 命令を生成します。現行VMでは、これらは現在の Priority 実行状態にある `Synchronized` フラグを ON / OFF します。
+The current compiler generates a `NonPreEmptive` instruction at the start of a `lock` and a `PreEmptive` instruction at its end. In the current VM, these turn on and off the `Synchronized` flag in the current Priority execution state.
 
-重要な点として、現在の `Actor::Request` 実装はこの `Synchronized` フラグを Request の受付判定や Priority の割り込み判定には直接参照していません。
+Importantly, the current `Actor::Request` implementation does not refer to this `Synchronized` flag directly when deciding whether to accept a Request or whether a Priority interrupts.
 
-そのため、現行実装の `lock` を C++ の mutex や「必ず割り込まれない atomic 区間」と同じ意味として扱わないでください。リファレンス上は、**現在の実装では同期実行フラグを切り替える構文**として扱います。
+So don't treat `lock` in the current implementation as meaning the same as a C++ mutex or "an atomic section that is never interrupted". In this reference, it is treated as **syntax that, in the current implementation, switches a synchronised execution flag**.
 
 ### `request` / `awaitStart` / `awaitCompletion`
 
-これらは Action の実行要求と待機を組み合わせた命令です。
+These instructions combine asking for an Action to run with waiting.
 
 ```mana
 request(10, NPC->talk);
@@ -2096,32 +2095,32 @@ awaitStart(10, NPC->talk);
 awaitCompletion(10, NPC->talk);
 ```
 
-詳細は [Request](#reference-request) を参照してください。
+For details, see [Request](#reference-request).
 
-### Priority の取得
+### Getting the Priority
 
-現在実行中の Priority は定義済み値 `priority` で取得できます。
+The Priority currently running is available through the predefined value `priority`.
 
 ```mana
 print("%d\n", priority);
 ```
 
-### 関連項目
+### Related topics
 
 - [Action](#reference-action)
 - [Request](#reference-request)
 - [Actor](#reference-actor)
-- [Mana の実行モデル](Concepts#concept-execution-model)
+- [Mana's execution model](Concepts#concept-execution-model)
 
 <a id="reference-module"></a>
 
 ## Module
 
-`module` は、複数の Actor で再利用する Action やメンバー定義をまとめるための仕組みです。
+A `module` groups Actions and member definitions reused by several Actors.
 
-Module 自体は実行主体ではありません。`actor` から `extend` することで、Module に含まれる定義を Actor 側で利用します。
+A Module is not itself a unit of execution. An `actor` uses the definitions a Module contains by `extend`ing it.
 
-### 構文
+### Syntax
 
 ```mana
 module CommonActions
@@ -2138,21 +2137,21 @@ actor Villager
 }
 ```
 
-`extend` の基本形は次の通りです。
+The basic form of `extend` is:
 
 ```mana
 extend ModuleName;
 ```
 
-### Module に書けるもの
+### What a Module can contain
 
-現行文法では、Module の本体は Actor と同じ `actions` 文法を使用します。
+In the current grammar, a Module's body uses the same `actions` grammar as an Actor.
 
-そのため、Module には次のような定義を書けます。
+So a Module can contain definitions such as:
 
-- Action
-- メンバー変数
-- 定数
+- Actions
+- Member variables
+- Constants
 - `extend`
 
 ```mana
@@ -2169,9 +2168,9 @@ module Talkable
 }
 ```
 
-### namespace 内の Module
+### Modules inside a namespace
 
-Module は namespace 内に定義できます。
+A Module can be defined inside a namespace.
 
 ```mana
 namespace Game::NPC
@@ -2185,7 +2184,7 @@ namespace Game::NPC
 }
 ```
 
-完全修飾名で指定できます。
+It can be named by its fully qualified name.
 
 ```mana
 actor Villager
@@ -2194,7 +2193,7 @@ actor Villager
 }
 ```
 
-`using` で namespace を探索対象へ追加した場合は、短い名前でも参照できます。
+If the namespace is added to the places searched with `using`, the short name also works.
 
 ```mana
 using Game::NPC;
@@ -2205,19 +2204,19 @@ actor Villager
 }
 ```
 
-### Module は Actor ではない
+### A Module is not an Actor
 
-Module は Program Image に定義情報として含まれますが、通常の Actor のように VM ロード時に実行主体として生成されません。
+A Module is included in the Program Image as definition information, but it is not created as a unit of execution when the VM loads, the way an ordinary Actor is.
 
-そのため、Module 自体へ `request` を送って独立実行させる用途ではなく、Actor へ共通定義を追加するために使用します。
+So it is not for sending a `request` to the Module itself and running it independently; it is used to add shared definitions to Actors.
 
-### 名前の衝突
+### Name clashes
 
-`extend` によって取り込まれる定義と Actor 側の定義で同名シンボルが発生した場合、コンパイラのシンボル解決規則の対象になります。
+If a definition brought in by `extend` and a definition on the Actor side have the same name, the compiler's symbol resolution rules apply.
 
-再利用用 Module では、同名定義による上書きを前提にせず、役割が明確に分かれる名前を使用することを推奨します。
+For Modules meant for reuse, we recommend not relying on overriding by same-named definitions, and using names that clearly separate the roles.
 
-### 関連項目
+### Related topics
 
 - [Actor](#reference-actor)
 - [Action](#reference-action)
@@ -2227,9 +2226,9 @@ Module は Program Image に定義情報として含まれますが、通常の 
 
 ## Phantom
 
-`phantom` は、VM 起動時にはインスタンスを作らず、C++ 側から必要なタイミングで Actor を生成するためのテンプレートです。
+A `phantom` is a template that creates no instance when the VM starts, from which the C++ side creates Actors when it needs them.
 
-### 構文
+### Syntax
 
 ```mana
 phantom EnemyTemplate
@@ -2246,63 +2245,63 @@ phantom EnemyTemplate
 }
 ```
 
-文法上の本体は `actor` と同じ形式で、Action やメンバーを定義できます。
+Grammatically its body has the same form as an `actor`, and can define Actions and members.
 
-### Actor との違い
+### How it differs from an Actor
 
-通常の `actor` は Program Image のロード時に VM がインスタンスを生成し、Actor 一覧へ登録します。
+For an ordinary `actor`, the VM creates an instance when the Program Image is loaded and registers it in the list of Actors.
 
-`phantom` はロード時には Actor 一覧へ生成されません。VM は Phantom の定義情報を保持し、C++ 側から明示的に生成されたときに Actor インスタンスを作ります。
+A `phantom` is not created in the list of Actors at load time. The VM keeps the Phantom's definition information and creates an Actor instance when the C++ side explicitly asks for one.
 
 | | `actor` | `phantom` |
 | --- | --- | --- |
-| VMロード時に生成 | される | されない |
-| Actionを定義 | できる | できる |
-| Actor変数を持つ | できる | できる |
-| 主な用途 | 常駐する実行主体 | 動的生成用テンプレート |
+| Created when the VM loads | Yes | No |
+| Defines Actions | Can | Can |
+| Has Actor variables | Can | Can |
+| Main use | A resident unit of execution | A template for dynamic creation |
 
-### C++ から生成する
+### Creating it from C++
 
-現行 VM API では `CreateActorFromPhantom` を使用します。
+The current VM API uses `CreateActorFromPhantom`.
 
 ```cpp
 std::shared_ptr<mana::Actor> enemy =
     vm->CreateActorFromPhantom("EnemyTemplate", "Enemy01");
 ```
 
-第1引数は Phantom の定義名、第2引数は生成する Actor の名前です。
+The first argument is the Phantom's definition name, and the second is the name of the Actor to create.
 
-生成された Actor は VM の Actor 一覧へ登録され、Phantom に定義されていた Action と Actor 変数領域を持ちます。
+The created Actor is registered in the VM's list of Actors, and has the Actions and Actor variable area defined in the Phantom.
 
-### 自動起動との違い
+### How it differs from automatic startup
 
-VM が Program Image をロードすると、通常の Actor に対して `init` と `main` の Request を行います。
+When the VM loads a Program Image, it sends `init` and `main` Requests to the ordinary Actors.
 
-Phantom はその時点では Actor として生成されていないため、このロード時の一括 Request の対象にはなりません。
+A Phantom has not been created as an Actor at that point, so it is not part of these Requests made all at once at load time.
 
-動的生成した Actor をどのように初期化・開始するかは、生成側の C++ コードと VM API の利用方法を含めて設計してください。
+How a dynamically created Actor is initialised and started should be designed together with the C++ code that creates it and the way it uses the VM API.
 
-### スクリプトからの生成
+### Creating one from a script
 
-現行言語には、Mana スクリプトから Phantom を直接インスタンス化する構文はありません。
+The current language has no syntax for instantiating a Phantom directly from a Mana script.
 
-Phantom の生成はホスト側 C++ API の責務です。
+Creating Phantoms is the responsibility of the host's C++ API.
 
-### エラー
+### Errors
 
-存在しない Phantom 名を `CreateActorFromPhantom` に渡すと、VM は `Phantom not found` の実行時エラーを発生させます。
+If a Phantom name that doesn't exist is passed to `CreateActorFromPhantom`, the VM raises a `Phantom not found` runtime error.
 
-### 関連項目
+### Related topics
 
 - [Actor](#reference-actor)
 - [Module](#reference-module)
-- [Compiler と VM](Concepts#concept-compiler-and-vm)
+- [Compiler and VM](Concepts#concept-compiler-and-vm)
 
 <a id="reference-namespace"></a>
 
-## Namespace と using
+## Namespace and using
 
-`namespace` は、Actor、Module、Struct、Function、変数、定数などの名前を階層化して整理するための仕組みです。
+A `namespace` organises the names of Actors, Modules, Structs, Functions, variables, constants and so on into a hierarchy.
 
 ### namespace
 
@@ -2318,19 +2317,19 @@ namespace Game::AI
 }
 ```
 
-完全修飾名は `::` で区切ります。
+The parts of a fully qualified name are separated with `::`.
 
 ```mana
 Game::AI::Enemy
 ```
 
-`::` は namespace の名前を修飾する演算子です。Action 参照で使う `->` とは役割が異なります。
+`::` is the operator that qualifies a name with a namespace. Its role differs from `->`, used in Action references.
 
 ```mana
 request(1, Game::AI::Enemy->think);
 ```
 
-### using で namespace を探索対象へ追加する
+### Adding a namespace to the search with using
 
 ```mana
 using Game::AI;
@@ -2344,11 +2343,11 @@ actor Controller
 }
 ```
 
-`using Game::AI;` により、未修飾名 `Enemy` の解決候補として `Game::AI::Enemy` が追加されます。
+`using Game::AI;` adds `Game::AI::Enemy` as a candidate when the unqualified name `Enemy` is resolved.
 
-### Actor / Module を using する
+### using an Actor / Module
 
-現行実装では `using` の対象として namespace だけでなく Actor / Module も解決できます。
+In the current implementation, `using` can resolve not only a namespace but also an Actor / Module.
 
 ```mana
 namespace Game::AI
@@ -2364,19 +2363,19 @@ namespace Game::AI
 using Game::AI::Enemy;
 ```
 
-この場合、最後の名前 `Enemy` がエイリアスとして現在のスコープへ追加されます。
+In this case the last name, `Enemy`, is added to the current scope as an alias.
 
-`using` のシンボル対象は現行実装では Actor / Module に限定されています。Struct や通常Functionなどを同じ方式で `using` する構文としては扱いません。
+In the current implementation, the symbols `using` can target are limited to Actors / Modules. It is not treated as syntax for `using` Structs, ordinary Functions and so on in the same way.
 
-### スコープ
+### Scope
 
-`using` は、その宣言が属する namespace スコープの名前解決へ影響します。
+`using` affects name resolution in the namespace scope its declaration belongs to.
 
-namespace を抜けると、その内側で追加した `using` スコープも終了します。
+When you leave the namespace, the `using` scope added inside it also ends.
 
-### 前方参照
+### Forward references
 
-Mana はパース後に全体のシンボルと namespace を解析するため、後方で定義される namespace や Actor / Module を `using` から参照できます。
+Mana analyses all symbols and namespaces after parsing, so a `using` can refer to namespaces and Actors / Modules defined later.
 
 ```mana
 using Game::AI;
@@ -2400,11 +2399,11 @@ namespace Game::AI
 }
 ```
 
-### 曖昧な名前
+### Ambiguous names
 
-複数の候補が同じ未修飾名として見つかる場合、コンパイラは曖昧な参照としてエラーにします。
+If several candidates are found for the same unqualified name, the compiler reports an ambiguous reference as an error.
 
-代表的な診断には次があります。
+Typical diagnostics include:
 
 - `ambiguous using`
 - `ambiguous symbol reference`
@@ -2412,20 +2411,20 @@ namespace Game::AI
 - `ambiguous actor reference`
 - `unresolved using`
 
-曖昧になる場合は完全修飾名を使用してください。
+When a name is ambiguous, use the fully qualified name.
 
-### ファイルと namespace は別の概念
+### Files and namespaces are different concepts
 
-ソースファイルを分けても、自動的に namespace が作られるわけではありません。
+Splitting source into files does not create namespaces automatically.
 
-- ファイル: ソースコードを物理的に整理する単位
-- namespace: 名前を論理的に整理する単位
+- File: a unit for organising source code physically
+- namespace: a unit for organising names logically
 
-複数ファイルを一つの Program Image へまとめながら、namespace で名前の衝突を避けられます。
+You can combine several files into one Program Image and still avoid name clashes with namespaces.
 
-### 関連項目
+### Related topics
 
-- [ソースファイルと import / include](#reference-source-files)
+- [Source files and import / include](#reference-source-files)
 - [Module](#reference-module)
 - [Request](#reference-request)
 
@@ -2433,15 +2432,15 @@ namespace Game::AI
 
 ## Native Function
 
-`native` は、Mana スクリプトから C++ 側に登録された外部関数を呼び出すための宣言です。
+`native` is a declaration for calling, from a Mana script, an external function registered on the C++ side.
 
-### グローバル native 関数
+### Global native functions
 
 ```mana
 native int nativeAdd(int a, int b);
 ```
 
-`native` 関数は宣言だけを持ち、Mana 側に本文を書きません。
+A `native` function has only a declaration; you don't write a body on the Mana side.
 
 ```mana
 actor Main
@@ -2454,17 +2453,17 @@ actor Main
 }
 ```
 
-実行時には VM が関数名から C++ 側の登録済み関数を検索して呼び出します。
+At run time, the VM looks up the registered C++ function by the function's name and calls it.
 
-C++ 側では、例えば `RegisterFunction` で登録できます。
+On the C++ side it can be registered with, for example, `RegisterFunction`.
 
 ```cpp
 vm->RegisterFunction("nativeAdd", &OnNativeAdd);
 ```
 
-### Struct の native メソッド
+### Native methods on Structs
 
-`native` は Struct メンバーとしても宣言できます。
+`native` can also be declared as a Struct member.
 
 ```mana
 struct Vec
@@ -2481,71 +2480,71 @@ void update(Vec value)
 }
 ```
 
-Struct の native メソッドは、外部関数名として `Struct名::メソッド名` の形式で解決されます。
+A Struct's native method is resolved as an external function named in the form `StructName::methodName`.
 
 ```text
 Vec::normalize
 ```
 
-VM の外部関数コールバックには、実行中 Actor に加えて Struct インスタンスを指すポインタが渡されます。
+The VM's external function callback receives a pointer to the Struct instance, in addition to the running Actor.
 
-### 宣言構文
+### Declaration syntax
 
 ```mana
-native 戻り値型 関数名(引数...);
+native return-type functionName(arguments...);
 ```
 
-Struct 内では次の形式です。
+Inside a Struct, the form is:
 
 ```mana
 struct TypeName
 {
-    native 戻り値型 メソッド名(引数...);
+    native return-type methodName(arguments...);
 }
 ```
 
-### 通常Functionとの違い
+### How it differs from an ordinary Function
 
-通常の Mana Function は Mana Compiler が生成した命令列へ分岐して実行されます。
+An ordinary Mana Function runs by branching to the instructions the Mana Compiler generated.
 
-`native` Function は Mana 側に本文を持たず、実行時に名前で登録済み外部関数を検索します。
+A `native` Function has no body on the Mana side; at run time a registered external function is looked up by name.
 
-### C++ 側の登録型
+### The registration type on the C++ side
 
-現行 VM の基本コールバック型は次の形式です。
+The current VM's basic callback type has this form:
 
 ```cpp
 std::function<void(const std::shared_ptr<mana::Actor>& actor,
                    void* structPointer)>
 ```
 
-引数と戻り値の受け渡しは Actor の外部関数向け API と VM スタックを通して行われます。詳細は Integration の Native Functions で扱います。
+Arguments and return values are passed through the Actor's API for external functions and the VM stack. The details are covered in Native Functions in Integration.
 
-### 外部関数が見つからない場合
+### When the external function cannot be found
 
-VM に同名の外部関数が登録されていない場合、VM は外部関数が見つからないことをエラーとして報告します。
+If no external function with that name is registered with the VM, the VM reports that the external function cannot be found as an error.
 
-Script側の宣言とC++側の登録名を一致させてください。
+Make the declaration on the script side match the name registered on the C++ side.
 
-### 注意点
+### Points to note
 
-`native` は C++ と Mana の境界です。Mana 側の宣言と C++ 側の引数・戻り値の扱いを一致させる必要があります。
+`native` is the boundary between C++ and Mana. The declaration on the Mana side and the way the C++ side handles arguments and return values must match.
 
-特に Struct native メソッドでは、通常のグローバル native 関数と異なり Struct インスタンスへのポインタが渡されます。
+In particular, a Struct native method receives a pointer to the Struct instance, unlike an ordinary global native function.
 
-### 関連項目
+### Related topics
 
 - [Function](#reference-functions)
 - [Struct](#reference-struct)
-- [定義済みシンボル](#reference-predefined-symbols)
+- [Predefined symbols](#reference-predefined-symbols)
 
 <a id="reference-source-files"></a>
 
-## ソースファイルと import / include
+## Source files and import / include
 
-Mana のソースファイルは通常 `.mn` 拡張子を使用します。
+Mana source files normally use the `.mn` extension.
 
-大きなプログラムでは、`import` または `include` を使って複数のソースファイルを一つのコンパイルへ取り込めます。
+In a large program, you can bring several source files into one compilation with `import` or `include`.
 
 ### import
 
@@ -2553,9 +2552,9 @@ Mana のソースファイルは通常 `.mn` 拡張子を使用します。
 import "npc.mn";
 ```
 
-`import` は指定したソースを読み込みます。同じ解決済みパスのソースがすでに読み込まれている場合、現行Lexerは2回目以降の読み込みを省略します。
+`import` reads the given source. If a source with the same resolved path has already been read, the current Lexer skips reading it a second time or more.
 
-そのため、通常のファイル分割には `import` を推奨します。
+So `import` is recommended for ordinary splitting into files.
 
 ```text
 main.mn
@@ -2563,7 +2562,7 @@ main.mn
  └─ import "event.mn"
 ```
 
-取り込まれた定義は同じコンパイル結果にまとめられ、一つの Program Image が生成されます。
+The definitions brought in are combined into the same compilation result, and one Program Image is produced.
 
 ### include
 
@@ -2571,17 +2570,17 @@ main.mn
 include "common.mn";
 ```
 
-`include` も指定したソースを読み込みますが、`import` と異なり重複読み込みの抑止を行いません。
+`include` also reads the given source, but unlike `import` it does not prevent reading the same file more than once.
 
-同じファイルを複数回 `include` すると、同じ宣言を複数回解析することになり、重複定義エラーの原因になる場合があります。
+If you `include` the same file several times, the same declarations are analysed several times, which can cause duplicate definition errors.
 
-通常は `import` を使用し、同じソースを意図的に再読込する必要がある場合だけ `include` を検討してください。
+Normally use `import`, and consider `include` only when you deliberately need to read the same source again.
 
-### パスの解決
+### Resolving paths
 
-読み込み対象のパスは SourceResolver によって解決されます。
+The path of the file to read is resolved by the SourceResolver.
 
-標準のファイルベースの利用では、現在読み込んでいるソースファイルの場所を基準に相対パスを解決できます。
+With the standard file-based use, relative paths can be resolved from the location of the source file currently being read.
 
 ```text
 project/
@@ -2594,13 +2593,13 @@ project/
 import "actors/npc.mn";
 ```
 
-組み込み時に独自 SourceResolver を使う場合、実際のパス解決規則はその実装に依存します。
+When a custom SourceResolver is used in an embedding, the actual path resolution rules depend on that implementation.
 
-### 前方参照
+### Forward references
 
-Mana は取り込まれたソースを含む構文木を作成した後、シンボルと namespace のセマンティック解析を行います。
+Mana builds the syntax tree including the sources brought in, and then performs semantic analysis of symbols and namespaces.
 
-そのため、Actor、Module、namespace などは別ファイルに分かれていても、解析可能な名前であれば定義順だけを理由に参照できなくなる設計ではありません。
+So even if Actors, Modules, namespaces and so on are split across files, the design does not stop you referring to a resolvable name just because of the order of definition.
 
 ```mana
 // main.mn
@@ -2625,49 +2624,51 @@ actor Enemy
 }
 ```
 
-### namespace とは独立している
+### Independent of namespaces
 
-ファイル名やディレクトリ構造から namespace が自動生成されることはありません。
+Namespaces are never generated automatically from file names or directory structure.
+
+Creating a file named
 
 ```text
 actors/enemy.mn
 ```
 
-というファイルを作っても、自動的に `actors::Enemy` になるわけではありません。
+does not automatically make it `actors::Enemy`.
 
-名前の論理的な整理には `namespace` を明示的に使用します。
+To organise names logically, use `namespace` explicitly.
 
-### CLI の強制インクルード
+### Forced includes in the CLI
 
-`mana` コマンドには `-I filename` があり、ソースコードを書き換えずにコンパイル対象へファイルを強制追加できます。
+The `mana` command has `-I filename`, which forces a file into the compilation without changing the source code.
 
 ```bash
 mana -I common.mn main.mn
 ```
 
-`-I` は複数回指定できます。
+`-I` can be given several times.
 
-### 関連項目
+### Related topics
 
-- [Namespace と using](#reference-namespace)
+- [Namespace and using](#reference-namespace)
 - [CLI](#reference-cli)
-- [ソースコードの構造](#reference-source-code)
+- [Source code structure](#reference-source-code)
 
 <a id="reference-predefined-symbols"></a>
 
-## 定義済みシンボル
+## Predefined symbols
 
-Mana には、実行中の Actor や Request の文脈を参照するための定義済みシンボルがあります。
+Mana has predefined symbols for referring to the context of the running Actor and Request.
 
-### 一覧
+### List
 
-| 名前 | 型 / 種類 | 意味 |
+| Name | Type / kind | Meaning |
 | --- | --- | --- |
-| `self` | `actor` | 現在実行している Actor |
-| `sender` | `actor` | 現在の Action を Request した Actor |
-| `priority` | `int` | 現在実行中の Action の Priority |
-| `this` | Struct の受信側 | Struct メンバーFunctionで現在の Struct インスタンスを参照するための予約語 |
-| `Nil` | `Nil` | 空の参照を表す特殊値 |
+| `self` | `actor` | The Actor currently running |
+| `sender` | `actor` | The Actor that Requested the current Action |
+| `priority` | `int` | The Priority of the Action currently running |
+| `this` | The Struct receiver | A reserved word for referring to the current Struct instance in a Struct member Function |
+| `Nil` | `Nil` | A special value that represents an empty reference |
 
 ### self
 
@@ -2685,9 +2686,9 @@ actor Worker
 }
 ```
 
-`self` は現在の Actor を表します。
+`self` represents the current Actor.
 
-Action や Actor 上で実行される Function から、自分自身へ Request を送る場合などに使用できます。
+It can be used, for example, to send a Request to yourself from an Action or from a Function running on the Actor.
 
 ### sender
 
@@ -2701,9 +2702,9 @@ actor Receiver
 }
 ```
 
-`sender` は、その Action を Request した Actor を表します。
+`sender` represents the Actor that Requested that Action.
 
-ただし VM 自身が起動時に送る `init` / `main` などのシステム Request では、送信元 Actor が存在しません。`sender` が常に有効な Actor を指すことを前提にしないでください。
+However, for system Requests the VM itself sends at startup, such as `init` / `main`, there is no sending Actor. Don't assume that `sender` always points to a valid Actor.
 
 ### priority
 
@@ -2717,40 +2718,40 @@ actor Worker
 }
 ```
 
-`priority` は現在実行している Action の Priority を `int` として取得します。
+`priority` gets the Priority of the Action currently running, as an `int`.
 
-Request に指定した Priority と、現在どの割り込みレベルで動いているかを調べたい場合に使用します。
+Use it when you want to check the Priority given in the Request, and which interrupt level the code is currently running at.
 
 ### this
 
-`this` は Struct のメンバーFunctionで、現在の Struct インスタンスを参照するための予約語です。
+`this` is a reserved word for referring to the current Struct instance in a Struct's member Function.
 
-コンパイラ内部では `this` という受信側識別子として解決されます。通常のグローバルFunctionやActionで一般的な Actor 自己参照として使うものではありません。Actor 自身を参照する場合は `self` を使用します。
+Inside the compiler it is resolved as the receiver identifier `this`. It is not for general self-reference to an Actor in ordinary global Functions or Actions. To refer to the Actor itself, use `self`.
 
 ### Nil
 
-`Nil` は空の参照を表す特殊値です。
+`Nil` is a special value that represents an empty reference.
 
 ```mana
 Nil
 ```
 
-**先頭の `N` は大文字です。** 現行Lexerは `Nil` を予約語として認識し、`nil` は同じトークンとして扱いません。
+**The leading `N` is upper case.** The current Lexer recognises `Nil` as a reserved word, and does not treat `nil` as the same token.
 
-`Nil` は通常の数値定数とは異なる専用型を持ち、定数式では使用できません。
+`Nil` has a type of its own, different from ordinary numeric constants, and cannot be used in constant expressions.
 
 ### true / false
 
-真偽値リテラルとして `true` と `false` も使用できます。
+`true` and `false` can also be used as Boolean literals.
 
 ```mana
 bool visible = true;
 bool finished = false;
 ```
 
-これらは `bool` 型のリテラルです。
+These are literals of type `bool`.
 
-### 関連項目
+### Related topics
 
 - [Actor](#reference-actor)
 - [Action](#reference-action)
@@ -2761,81 +2762,81 @@ bool finished = false;
 
 ## CLI
 
-`mana` は、Mana ソースのコンパイル、Program Image の出力、Program Image の実行を行うコマンドラインツールです。
+`mana` is the command-line tool that compiles Mana source, writes out Program Images, and runs Program Images.
 
-### 基本形
+### Basic form
 
 ```text
 mana [options] input
 ```
 
-### コンパイルして実行
+### Compile and run
 
 ```bash
 mana main.mn
 ```
 
-出力ファイルを指定しない場合、ソースをコンパイルした後、その Program Image をそのまま Mana VM で実行します。
+If no output file is given, it compiles the source and then runs that Program Image on the Mana VM straight away.
 
-### Program Image を保存
+### Save the Program Image
 
 ```bash
 mana main.mn -o game.mx
 ```
 
-`-o filename` を指定すると、コンパイル結果の Program Image をファイルへ保存し、自動実行は行いません。
+With `-o filename`, the compiled Program Image is saved to a file and is not run automatically.
 
-ファイル名の拡張子は任意です。
+The file extension can be anything.
 
-現行CLIでは、値を付けずに `-o` を指定した場合、入力ソースと同じベース名の `.mx` ファイル名を自動生成します。
+In the current CLI, if `-o` is given without a value, it generates a `.mx` file name with the same base name as the input source.
 
 ```bash
 mana main.mn -o
 ```
 
-この場合は `main.mx` が出力先になります。
+In this case the output is `main.mx`.
 
-### Program Image を実行
+### Run a Program Image
 
 ```bash
 mana --execute game.mx
 ```
 
-`--execute` を指定すると、入力を Mana ソースではなくコンパイル済み Program Image として読み込み、VM で実行します。
+With `--execute`, the input is read as a compiled Program Image rather than Mana source, and run on the VM.
 
-現行 `driver/Main.cpp` では短縮形 `-e` は実装されていません。
+The current `driver/Main.cpp` does not implement a short form `-e`.
 
-### C++ 型宣言ヘッダーを生成
+### Generate a C++ type declaration header
 
 ```bash
 mana main.mn -t public_types.h
 ```
 
-`-t filename` は、コンパイラが生成する公開型宣言をファイルへ出力します。
+`-t filename` writes the public type declarations the compiler generates to a file.
 
-値を付けずに `-t` を指定した場合、入力ソースと同じベース名の `.h` が出力先になります。
+If `-t` is given without a value, the output is a `.h` with the same base name as the input source.
 
 ```bash
 mana main.mn -t
 ```
 
-この場合は `main.h` が生成されます。
+In this case `main.h` is generated.
 
-### 強制インクルード
+### Forced includes
 
 ```bash
 mana -I common.mn main.mn
 ```
 
-`-I filename` は、指定ファイルをコンパイル対象へ強制追加します。
+`-I filename` forces the given file into the compilation.
 
-複数回指定できます。
+It can be given several times.
 
 ```bash
 mana -I common.mn -I platform.mn main.mn
 ```
 
-### 情報表示
+### Showing information
 
 ```bash
 mana --help
@@ -2843,31 +2844,31 @@ mana --version
 mana --copyright
 ```
 
-| オプション | 内容 |
+| Option | What it does |
 | --- | --- |
-| `--help` | 使用方法を表示 |
-| `--version` | Mana のバージョンを表示 |
-| `--copyright` | 著作権表示 |
+| `--help` | Shows how to use it |
+| `--version` | Shows Mana's version |
+| `--copyright` | Shows the copyright notice |
 
-### 公開オプション一覧
+### List of public options
 
-| オプション | 内容 |
+| Option | What it does |
 | --- | --- |
-| `-o filename` | Program Image の出力先 |
-| `-t filename` | C++ 型宣言ヘッダーの出力先 |
-| `-I filename` | 強制インクルード。複数指定可 |
-| `--execute` | 入力を Program Image として実行 |
-| `--help` | ヘルプ表示 |
-| `--version` | バージョン表示 |
-| `--copyright` | 著作権表示 |
+| `-o filename` | Where to write the Program Image |
+| `-t filename` | Where to write the C++ type declaration header |
+| `-I filename` | Forced include. Can be given several times |
+| `--execute` | Runs the input as a Program Image |
+| `--help` | Shows help |
+| `--version` | Shows the version |
+| `--copyright` | Shows the copyright notice |
 
-### 終了コード
+### Exit codes
 
-コンパイルに失敗した場合や出力ファイルを保存できない場合、CLI は失敗を表す終了コードを返します。
+If compilation fails or an output file cannot be saved, the CLI returns an exit code that signals failure.
 
-ビルドスクリプトやCIでは終了コードとコンパイラ診断を確認してください。
+In build scripts and CI, check the exit code and the compiler's diagnostics.
 
-### 関連項目
+### Related topics
 
-- [ソースファイルと import / include](#reference-source-files)
-- [Compiler と VM](Concepts#concept-compiler-and-vm)
+- [Source files and import / include](#reference-source-files)
+- [Compiler and VM](Concepts#concept-compiler-and-vm)

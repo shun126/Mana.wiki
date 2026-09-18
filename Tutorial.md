@@ -1,67 +1,67 @@
 # Tutorial
 
-🌐 **日本語** · [English](Tutorial-en)
+🌐 **English** · [日本語](Tutorial-ja)
 
-## 目次
+## Contents
 
-- [Mana チュートリアル](#tutorial)
-- [Actor と Action](#tutorial-actor-and-action)
-- [Action を Request する](#tutorial-request)
-- [会話して門を開ける](#tutorial-small-event)
-- [変数で状態を覚える](#tutorial-variables)
-- [条件によって処理を変える](#tutorial-conditions)
-- [処理を繰り返す](#tutorial-loops)
-- [関数で処理をまとめる](#tutorial-functions)
-- [Priority で割り込みと復帰を扱う](#tutorial-priority)
-- [待機と同期を使い分ける](#tutorial-wait-and-synchronization)
-- [プログラムを複数のファイルに分ける](#tutorial-multiple-files)
-- [namespace で名前を整理する](#tutorial-namespace)
+- [Mana Tutorial](#tutorial)
+- [Actor and Action](#tutorial-actor-and-action)
+- [Requesting an Action](#tutorial-request)
+- [Talk, then open the gate](#tutorial-small-event)
+- [Remembering state with variables](#tutorial-variables)
+- [Changing behaviour with conditions](#tutorial-conditions)
+- [Repeating work](#tutorial-loops)
+- [Grouping work into functions](#tutorial-functions)
+- [Interrupting and resuming with Priority](#tutorial-priority)
+- [Choosing between waiting and synchronisation](#tutorial-wait-and-synchronization)
+- [Splitting a program into several files](#tutorial-multiple-files)
+- [Organising names with namespace](#tutorial-namespace)
 
 <a id="tutorial"></a>
 
-## Mana チュートリアル
+## Mana Tutorial
 
-案内役が話し、門が開く小さなイベントを作ります。3章目で一度完成させ、その後で状態、条件、繰り返し、同期を学びます。最後に同じイベントを複数のファイルと名前空間へ整理します。
+You build a small event in which a guide talks and a gate opens. You finish a first version in the third chapter, then learn about state, conditions, loops and synchronisation. At the end you organise the same event into several files and namespaces.
 
-[はじめての Mana プログラム](Getting-Started#getting-started-first-program)を実行できたところから始めます。プログラミング経験は前提にしません。
+You start once you can run [your first Mana program](Getting-Started#getting-started-first-program). No programming experience is assumed.
 
-### 読む順番
+### Reading order
 
-1. [Actor と Action](#tutorial-actor-and-action)
-2. [Action を Request する](#tutorial-request)
-3. [会話して門を開ける](#tutorial-small-event)
-4. [変数で状態を覚える](#tutorial-variables)
-5. [条件によって処理を変える](#tutorial-conditions)
-6. [処理を繰り返す](#tutorial-loops)
-7. [関数で処理をまとめる](#tutorial-functions)
-8. [Priority で割り込みと復帰を扱う](#tutorial-priority)
-9. [待機と同期を使い分ける](#tutorial-wait-and-synchronization)
-10. [複数のファイルに分ける](#tutorial-multiple-files)
-11. [namespace で名前を整理する](#tutorial-namespace)
+1. [Actor and Action](#tutorial-actor-and-action)
+2. [Requesting an Action](#tutorial-request)
+3. [Talk, then open the gate](#tutorial-small-event)
+4. [Remembering state with variables](#tutorial-variables)
+5. [Changing behaviour with conditions](#tutorial-conditions)
+6. [Repeating work](#tutorial-loops)
+7. [Grouping work into functions](#tutorial-functions)
+8. [Interrupting and resuming with Priority](#tutorial-priority)
+9. [Choosing between waiting and synchronisation](#tutorial-wait-and-synchronization)
+10. [Splitting a program into several files](#tutorial-multiple-files)
+11. [Organising names with namespace](#tutorial-namespace)
 
-### この教材の使い方
+### How to use these lessons
 
-- 「ファイル全体」のコードは、そのまま保存して実行できます。前の章のコードへ追加せず、置き換えます。
-- 「抜粋」「置き換える例」などは、指定した場所へ入れるコードです。
-- 実行コマンドはターミナルへ、Mana のコードはエディタへ入力します。
-- 各章の期待する出力を確認してから、「一つ変えてみる」に進みます。
-- 数字の表示や `yield()` は、秒数を待つ機能とは限りません。教材では出力で処理の流れを観察します。
+- Code marked "whole file" can be saved and run as it is. Replace the previous chapter's code with it rather than adding to it.
+- Code marked "excerpt", "replacement" and so on goes into the place the lesson points to.
+- Commands go into the terminal, and Mana code goes into the editor.
+- Check each chapter's expected output before moving on to "Change one thing".
+- Printed numbers and `yield()` do not necessarily mean waiting a number of seconds. The lessons use the output to observe how the work flows.
 
-[完成コード一覧](https://github.com/shun126/Mana/blob/master/examples/tutorial/README.md)からも実行できます。各例は独立したプログラムです。全部をまとめて import する用途ではありません。
+You can also run the examples from the [list of finished code](https://github.com/shun126/Mana/blob/master/examples/tutorial/README.md). Each example is an independent program; they are not meant to be imported together.
 
-構文を調べたいときは [言語リファレンス](Language-Reference)、仕組みを整理したいときは [Mana の考え方](Concepts)を参照してください。
+To look up syntax, see the [Language Reference](Language-Reference). To get the ideas straight, see [Mana concepts](Concepts).
 
 <a id="tutorial-actor-and-action"></a>
 
-## Actor と Action
+## Actor and Action
 
-このページでは、「行動を定義すること」と「行動を実行すること」を区別します。
+This page separates two ideas: defining a behaviour, and running it.
 
-![Actor と Action の関係](assets/ja/diagrams/actor-action.svg)
+![How Actor and Action relate](assets/en/diagrams/actor-action.svg)
 
-### 動かして確かめる
+### Run it and see
 
-**ファイル全体**です。Mana フォルダーへ `lesson.mn` として保存し、準備ページで設定したターミナルから `mana lesson.mn` を実行してください。前の章のコードへ追加せず、ファイル全体を置き換えます。
+This is the **whole file**. Save it in the Mana folder as `lesson.mn` and run `mana lesson.mn` from the terminal you set up on the setup page. Replace the previous chapter's code with the whole file rather than adding to it.
 
 ```mana
 actor Guide
@@ -78,59 +78,59 @@ actor Guide
 }
 ```
 
-**期待する出力：**
+**Expected output:**
 
 ```text
 Guide: Ready.
 ```
 
-[同梱の完成コード](https://github.com/shun126/Mana/blob/master/examples/tutorial/02-actor.mn)は、Mana フォルダーから次のコマンドでも実行できます。
+You can also run the [finished code that comes with Mana](https://github.com/shun126/Mana/blob/master/examples/tutorial/02-actor.mn) from the Mana folder with this command.
 
 ```text
 mana examples/tutorial/02-actor.mn
 ```
 
 
-### なぜ Welcome! は出ないのか
+### Why doesn't Welcome! appear?
 
-`Guide` は一つの Actor で、`main` と `talk` という二つの Action を持ちます。`main` は起動時に VM から実行を依頼されますが、`talk` は定義しただけでは実行されません。
+`Guide` is one Actor with two Actions, `main` and `talk`. The VM asks for `main` to run at startup, but `talk` does not run just because it is defined.
 
 ```mermaid
 flowchart TD
-    A["Guide : 案内役"] --> B["main : 起動時の処理"]
-    A --> C["talk : 会話する処理"]
+    A["Guide : the guide"] --> B["main : runs at startup"]
+    A --> C["talk : talks"]
 ```
 
-`actor`、`action` は Mana が意味を決めている単語です。`Guide`、`talk` は作者が付けた名前です。`main` には起動時に使われる特別な意味があります。
+`actor` and `action` are words whose meaning Mana defines. `Guide` and `talk` are names the author chose. `main` has the special meaning of being used at startup.
 
-一つの Actor に複数の Action を定義できます。例えば門なら `open` と `close`、案内役なら `talk` と `warn` のように、目的に応じて分けます。
+One Actor can define several Actions. Split them by purpose: a gate might have `open` and `close`, and a guide `talk` and `warn`.
 
-### Actor はキャラクター以外にも使える
+### Actors are not only for characters
 
-次の章では、イベント全体の進行役も Actor にします。一つのソースファイルに複数の Actor を定義でき、それぞれが自分の処理を持ちます。
+In the next chapter, the controller that runs the whole event also becomes an Actor. A single source file can define several Actors, each with its own work.
 
-複数の Actor に `main` があれば、それぞれが起動時の実行対象です。ファイル全体で一つの `main` だけを選ぶ仕組みではありません。Actor 間の順番を決めたいときは、次の章から学ぶ依頼と待機を使います。
+If several Actors have a `main`, each of them runs at startup. There is no mechanism that picks a single `main` for the whole file. To decide the order between Actors, use the requests and waiting you learn from the next chapter on.
 
-### 一つ変えてみる
+### Change one thing
 
-`main` の文字を `Guide: Waiting.` に変えて保存・実行してください。`talk` の文字を変えても、この段階では出力に現れません。
+Change the text in `main` to `Guide: Waiting.`, then save and run. Changing the text in `talk` does not show up in the output yet.
 
-次は、その `talk` を実行させます。
-### 次に読む
+Next, you make that `talk` run.
+### Read next
 
-[Action を Request する](#tutorial-request)へ進みます。
+Continue with [Requesting an Action](#tutorial-request).
 
 <a id="tutorial-request"></a>
 
-## Action を Request する
+## Requesting an Action
 
-進行役の `Event` から、案内役の `Guide` に会話を依頼します。依頼するための命令が `request` です。
+The event controller `Event` asks the guide `Guide` to talk. The instruction for asking is `request`.
 
-![Request の流れ](assets/ja/diagrams/request-flow.svg)
+![How a request flows](assets/en/diagrams/request-flow.svg)
 
-### 動かして確かめる
+### Run it and see
 
-**ファイル全体**です。Mana フォルダーへ `lesson.mn` として保存し、準備ページで設定したターミナルから `mana lesson.mn` を実行してください。前の章のコードへ追加せず、ファイル全体を置き換えます。
+This is the **whole file**. Save it in the Mana folder as `lesson.mn` and run `mana lesson.mn` from the terminal you set up on the setup page. Replace the previous chapter's code with the whole file rather than adding to it.
 
 ```mana
 actor Event
@@ -151,68 +151,68 @@ actor Guide
 }
 ```
 
-**期待する出力：**
+**Expected output:**
 
 ```text
 Event: Request.
 Guide: Welcome!
 ```
 
-[同梱の完成コード](https://github.com/shun126/Mana/blob/master/examples/tutorial/03-request.mn)は、Mana フォルダーから次のコマンドでも実行できます。
+You can also run the [finished code that comes with Mana](https://github.com/shun126/Mana/blob/master/examples/tutorial/03-request.mn) from the Mana folder with this command.
 
 ```text
 mana examples/tutorial/03-request.mn
 ```
 
 
-### 依頼する相手と行動を指定する
+### Choose who to ask and what to do
 
-**上のコードからの抜粋：**
+**Excerpt from the code above:**
 
 ```mana
 request(10, Guide->talk);
 ```
 
-括弧の中で命令へ渡す値を **引数**と呼びます。複数の引数は `,` で区切ります。
+The values passed to an instruction inside the brackets are called **arguments**. Several arguments are separated by `,`.
 
-| 部分 | 意味 |
+| Part | Meaning |
 | --- | --- |
-| `10` | Priority（優先度）。数が大きい方が高い |
-| `Guide->talk` | `Guide` の `talk` という Action |
-| `->` | 左の Actor が持つ、右の Action を指し示す記号 |
+| `10` | The Priority. A larger number is higher |
+| `Guide->talk` | The Action `talk` of `Guide` |
+| `->` | Points from the Actor on the left to its Action on the right |
 
-`10` は秒数でも繰り返し回数でもありません。この教材ではまず `10` を使い、優先度による割り込みは後の章で学びます。
+`10` is neither a number of seconds nor a repeat count. These lessons use `10` to begin with, and interrupting by priority comes in a later chapter.
 
-`Guide` の定義が `Event` より後にあっても、この例はコンパイルできます。コンパイラはプログラム全体から名前を調べます。
+This example compiles even though `Guide` is defined after `Event`. The compiler looks up names across the whole program.
 
-### request は完了を待たない
+### request does not wait for completion
 
-`request` は相手へ依頼を出し、その完了を待たずに呼び出し側の処理を続けます。次の行へ進んだことは、相手の Action が終わった証明にはなりません。
+`request` sends a request to the other Actor and carries on with the caller's work without waiting for it to finish. Moving on to the next line does not prove that the other Action has finished.
 
-また、一つの Actor で同じ Priority が使用中・予約済みの場合、その Priority の新しい依頼は受理されません。**request を二つ並べても、二つの仕事が必ず順番に実行されるわけではありません。** 詳細は [Priority](#tutorial-priority)で確認します。
+Also, if the same Priority is already in use or reserved on an Actor, a new request at that Priority is not accepted. **Writing two requests one after the other does not guarantee that the two jobs run in order.** The details come in [Priority](#tutorial-priority).
 
-会話が終わってから門を開けるには、完了を待つ命令が必要です。次の章で使います。
+To open the gate after the conversation ends, you need an instruction that waits for completion. The next chapter uses it.
 
-### 一つ変えてみる
+### Change one thing
 
-`talk` の名前を `greet` に変更してください。定義の `action talk` と、依頼先の `Guide->talk` の両方を変更すると、同じ出力になります。
+Rename `talk` to `greet`. If you change both the definition `action talk` and the target `Guide->talk`, you get the same output.
 
-片方だけ変更すると、存在しない名前を参照することになります。コンパイラの診断を読み、名前をそろえて直してみてください。
-### 次に読む
+If you change only one of them, the code refers to a name that does not exist. Read the compiler's diagnostics and make the names match.
+### Read next
 
-[会話して門を開ける](#tutorial-small-event)へ進みます。
+Continue with [Talk, then open the gate](#tutorial-small-event).
 
 <a id="tutorial-small-event"></a>
 
-## 会話して門を開ける
+## Talk, then open the gate
 
-ここで最初のイベントを完成させます。案内役が話し、その処理が終わってから門を開け、最後に終了を表示します。
+Here you finish your first event. The guide talks, the gate opens once the talking is over, and finally the event reports that it has finished.
 
-画面上のキャラクターや門はまだ使いません。出力の順番で、イベントの進行を確かめます。
+There are no characters or gates on screen yet. You follow the event through the order of the output.
 
-### 動かして確かめる
+### Run it and see
 
-**ファイル全体**です。Mana フォルダーへ `lesson.mn` として保存し、準備ページで設定したターミナルから `mana lesson.mn` を実行してください。前の章のコードへ追加せず、ファイル全体を置き換えます。
+This is the **whole file**. Save it in the Mana folder as `lesson.mn` and run `mana lesson.mn` from the terminal you set up on the setup page. Replace the previous chapter's code with the whole file rather than adding to it.
 
 ```mana
 actor Event
@@ -242,7 +242,7 @@ actor Gate
 }
 ```
 
-**期待する出力：**
+**Expected output:**
 
 ```text
 Guide: Welcome!
@@ -250,66 +250,66 @@ Gate: Open.
 Event: Finished.
 ```
 
-[同梱の完成コード](https://github.com/shun126/Mana/blob/master/examples/tutorial/04-event.mn)は、Mana フォルダーから次のコマンドでも実行できます。
+You can also run the [finished code that comes with Mana](https://github.com/shun126/Mana/blob/master/examples/tutorial/04-event.mn) from the Mana folder with this command.
 
 ```text
 mana examples/tutorial/04-event.mn
 ```
 
 
-### awaitCompletion で順番を作る
+### Making an order with awaitCompletion
 
-`awaitCompletion(10, Guide->talk);` は会話を依頼し、完了を待ってから次へ進むために使います。書き方は `request` と同じく、優先度と Action を指定します。
+`awaitCompletion(10, Guide->talk);` requests the conversation and waits for it to complete before moving on. As with `request`, you give a priority and an Action.
 
-この例では、他の処理が同じ Actor へ依頼せず、使う Priority も空いているため、順番に処理を完了できます。
+In this example nothing else sends requests to the same Actors and the Priority used is free, so the work completes in order.
 
 ```mermaid
 sequenceDiagram
     participant E as Event
     participant G as Guide
     participant D as Gate
-    E->>G: talk を依頼
-    G->>G: Welcome! を表示
-    G-->>E: 完了後、Event が再開
-    E->>D: open を依頼
-    D->>D: Open. を表示
-    D-->>E: 完了後、Event が再開
-    E->>E: Finished. を表示
+    E->>G: Request talk
+    G->>G: Print Welcome!
+    G-->>E: When done, Event resumes
+    E->>D: Request open
+    D->>D: Print Open.
+    D-->>E: When done, Event resumes
+    E->>E: Print Finished.
 ```
 
-待っているのは `Event` です。Mana VM 全体を止めるわけではないので、待たれている `Guide` や `Gate` は処理を進められます。
+It is `Event` that waits. The whole Mana VM does not stop, so `Guide` and `Gate`, which it is waiting for, can get on with their work.
 
-| やりたいこと | 最初に使う命令 |
+| What you want | Instruction to start with |
 | --- | --- |
-| 依頼して、相手の終了を待たずに進む | `request` |
-| 依頼した処理の終了後に進む | `awaitCompletion` |
+| Ask, and carry on without waiting for the other side to finish | `request` |
+| Carry on after the requested work has finished | `awaitCompletion` |
 
-`awaitCompletion` は実際には対象 Actor の Priority を条件に待ちます。要求が受理されない場合は待たずに進みます。複数の依頼元や割り込みを導入するときは [待機と同期](#tutorial-wait-and-synchronization)の条件も確認してください。
+In fact, `awaitCompletion` waits on a condition about the target Actor's Priority. If the request is not accepted, it carries on without waiting. When you bring in several requesters or interrupts, also check the conditions in [Waiting and synchronisation](#tutorial-wait-and-synchronization).
 
-### 一つ変えてみる
+### Change one thing
 
-`Event` の二つの `awaitCompletion` の行を入れ替えます。保存して実行すると、門が先に開き、続いて案内役が話す順番になります。
+Swap the two `awaitCompletion` lines in `Event`. Save and run, and the gate opens first, then the guide talks.
 
-元に戻したら、会話の依頼をもう一度、門の後ろに追加してください。出力は「会話 → 門 → 会話 → 終了」になります。前の会話が終わってから再び依頼するので、同じ Priority を再使用できます。
+Once you have put them back, add another request for the conversation after the gate. The output becomes "talk → gate → talk → finished". The second request is made after the first conversation has finished, so the same Priority can be used again.
 
-自分自身の Actor を `awaitCompletion` の相手にはできません。Action を分けただけでは別 Actor にはならず、実行時にエラーになります。
+An Actor cannot use `awaitCompletion` on itself. Putting the work in a different Action does not make it a different Actor, and it fails with an error at run time.
 
-### ゲームとの接続は次の段階
+### Connecting to a game comes later
 
-`Gate->open` の中身は文字の表示なので、現時点では実際の扉の描画やアニメーションは起きません。ゲームへ接続するときは、その部分を C++ 側の処理につなぎます。まずはこのイベントに、回数や条件を加えていきましょう。
-### 次に読む
+What `Gate->open` does is print text, so no real door is drawn or animated yet. When you connect this to a game, you link that part to processing on the C++ side. First, let's add counts and conditions to this event.
+### Read next
 
-[変数で状態を覚える](#tutorial-variables)へ進みます。
+Continue with [Remembering state with variables](#tutorial-variables).
 
 <a id="tutorial-variables"></a>
 
-## 変数で状態を覚える
+## Remembering state with variables
 
-案内役へ2回話しかけ、会話回数を表示します。値を保存するために **変数**を使います。
+You talk to the guide twice and print how many times you have talked. A **variable** stores the value.
 
-### 動かして確かめる
+### Run it and see
 
-次は**ファイル全体**です。Mana フォルダーの `lesson.mn` を置き換えて保存し、`mana lesson.mn` で実行してください。
+This is the **whole file**. Replace `lesson.mn` in the Mana folder with it, save, and run it with `mana lesson.mn`.
 
 ```mana
 int gTalkCount = 0;
@@ -333,42 +333,42 @@ actor Guide
 }
 ```
 
-**期待する出力：**
+**Expected output:**
 
 ```text
 Talk count: 1
 Talk count: 2
 ```
 
-[同梱の完成コード](https://github.com/shun126/Mana/blob/master/examples/tutorial/05-variables.mn)は、`mana examples/tutorial/05-variables.mn` でも実行できます。
+You can also run the [finished code that comes with Mana](https://github.com/shun126/Mana/blob/master/examples/tutorial/05-variables.mn) with `mana examples/tutorial/05-variables.mn`.
 
-### 型、名前、値
+### Type, name and value
 
-`int gTalkCount = 0;` は、整数を保存する変数を宣言し、最初の値を0にしています。`int` は扱う値の種類である **型**、`gTalkCount` は変数名です。
+`int gTalkCount = 0;` declares a variable that holds an integer and sets its first value to 0. `int` is the **type**, the kind of value it holds, and `gTalkCount` is the variable's name.
 
-`gTalkCount = gTalkCount + 1;` は、現在の値に1を足してから保存する **代入**です。数学の等式とは違い、右側で計算した値を左側へ入れる操作です。1回目は0から1、2回目は1から2になります。
+`gTalkCount = gTalkCount + 1;` is an **assignment** that adds 1 to the current value and stores the result. Unlike an equation in maths, it computes the value on the right and puts it into the left. The first time it goes from 0 to 1, the second time from 1 to 2.
 
-### 値を表示する
+### Printing a value
 
-`print("Talk count: %d\n", gTalkCount);` の `%d` は、後ろに渡した整数値を表示する位置を表します。`\n` は改行です。
+In `print("Talk count: %d\n", gTalkCount);`, `%d` marks where the integer passed after it is printed. `\n` is a line break.
 
-変数の値を表示すると、どこまで処理が進み、値がどう変わったかを確認できます。
+Printing a variable shows how far the work has got and how the value has changed.
 
-### Action をまたいで値を覚える
+### Keeping a value across Actions
 
-今回の変数は、Actor の外に宣言した **グローバル変数**です。複数の Actor から参照できますが、この例では `Guide` だけが変更します。変更する担当を決めておくと、値の変化を追いやすくなります。
+This variable is declared outside any Actor, so it is a **global variable**. Several Actors can refer to it, but in this example only `Guide` changes it. Deciding who is responsible for changing a value makes its changes easier to follow.
 
-`g` で始める名前はグローバル変数だと分かりやすくする約束で、言語の必須条件ではありません。
+Starting the name with `g` is a convention that makes it easy to tell it is global; the language does not require it.
 
-この変数は会話の Action が終わっても残ります。ただし、プログラムを終了して起動し直すと、また0から始まります。ファイルにセーブデータを保存したわけではありません。
+The variable keeps its value after the conversation's Action ends. But if you quit the program and start it again, it starts from 0 again. Nothing has been saved to a file.
 
-Mana には Actor 内へ状態変数を宣言する仕組みもあります。ただし、今回確認した処理系には、その変数を Action 内で名前から参照できない問題があるため、実行する教材ではグローバル変数を使っています。詳しくは [変数リファレンス](Language-Reference#reference-variables)の現行制約を参照してください。
+Mana can also declare state variables inside an Actor. However, the implementation checked for these lessons has a problem: such a variable cannot be referred to by name inside an Action. So the runnable lessons use a global variable. For details, see the current limitations in the [variables reference](Language-Reference#reference-variables).
 
-### その処理の中で使うローカル変数
+### Local variables used inside one piece of work
 
-Action 内に宣言する変数は、その処理で使う **ローカル変数**です。
+A variable declared inside an Action is a **local variable** used by that work.
 
-**talk の中身を置き換える例：**
+**Example that replaces the body of talk:**
 
 ```mana
 int count = 0;
@@ -376,11 +376,11 @@ count = count + 1;
 print("Talk count: %d\n", count);
 ```
 
-この場合は、会話のたびに `count = 0` から始まるので、2回とも1を表示します。
+Here each conversation starts from `count = 0`, so both times it prints 1.
 
-### よく使う型
+### Common types
 
-以下は **Action 内に書く宣言の例**です。
+The following are **examples of declarations written inside an Action**.
 
 ```mana
 int count = 3;
@@ -389,30 +389,30 @@ bool hasKey = true;
 string message = "Welcome!";
 ```
 
-| 型 | 保存する値 |
+| Type | Value it stores |
 | --- | --- |
-| `int` | 整数 |
-| `float` | 小数を含む数 |
-| `bool` | `true` または `false` の二つの値 |
-| `string` | 文字列 |
+| `int` | An integer |
+| `float` | A number that can have a fractional part |
+| `bool` | One of two values, `true` or `false` |
+| `string` | A string of text |
 
-### 一つ変えてみる
+### Change one thing
 
-完成コードへ戻し、`Event` に3回目の会話を依頼する行を追加してください。`Talk count: 3` まで表示できれば、状態の保持を確認できています。
+Go back to the finished code and add a line to `Event` that requests a third conversation. If it prints up to `Talk count: 3`, you have confirmed that the state is kept.
 
-### 次に読む
+### Read next
 
-[条件によって処理を変える](#tutorial-conditions)で、値に応じた分岐を作ります。
+In [Changing behaviour with conditions](#tutorial-conditions), you branch on a value.
 
 <a id="tutorial-conditions"></a>
 
-## 条件によって処理を変える
+## Changing behaviour with conditions
 
-最初のイベントに「鍵があるときだけ門を開く」という条件を加えます。
+You add a condition to the first event: open the gate only if you have the key.
 
-### 動かして確かめる
+### Run it and see
 
-**ファイル全体**です。Mana フォルダーへ `lesson.mn` として保存し、準備ページで設定したターミナルから `mana lesson.mn` を実行してください。前の章のコードへ追加せず、ファイル全体を置き換えます。
+This is the **whole file**. Save it in the Mana folder as `lesson.mn` and run `mana lesson.mn` from the terminal you set up on the setup page. Replace the previous chapter's code with the whole file rather than adding to it.
 
 ```mana
 actor Event
@@ -450,60 +450,60 @@ actor Gate
 }
 ```
 
-**期待する出力：**
+**Expected output:**
 
 ```text
 Guide: Welcome!
 Gate: Open.
 ```
 
-[同梱の完成コード](https://github.com/shun126/Mana/blob/master/examples/tutorial/06-conditions.mn)は、Mana フォルダーから次のコマンドでも実行できます。
+You can also run the [finished code that comes with Mana](https://github.com/shun126/Mana/blob/master/examples/tutorial/06-conditions.mn) from the Mana folder with this command.
 
 ```text
 mana examples/tutorial/06-conditions.mn
 ```
 
 
-### if と else
+### if and else
 
-`bool hasKey = true;` は、鍵を持っている状態を表します。`true` は成立、`false` は不成立を表す値です。
+`bool hasKey = true;` represents having the key. `true` is the value for "holds" and `false` for "does not hold".
 
-`if (hasKey)` は、その値が成立しているときだけ最初のブロックを実行します。不成立なら `else` のブロックを実行します。両方を実行するわけではありません。
+`if (hasKey)` runs the first block only when that value holds. If it does not, the `else` block runs instead. Both never run.
 
 ```mermaid
 flowchart TD
-    A["会話が終わる"] --> B{"鍵を持っている？"}
-    B -->|true| C["門を開ける"]
-    B -->|false| D["鍵を探すよう表示する"]
+    A["The conversation ends"] --> B{"Do you have the key?"}
+    B -->|true| C["Open the gate"]
+    B -->|false| D["Say to find the key"]
 ```
 
-### 一つ変えてみる
+### Change one thing
 
-`hasKey` の初期値を `false` に変更して保存・実行してください。
+Change the initial value of `hasKey` to `false`, then save and run.
 
 ```text
 Guide: Welcome!
 Event: Find the key.
 ```
 
-今回の鍵の状態は、自分でコードに設定しています。プレイヤーの操作や持ち物を自動で読み取っているわけではありません。
+Here you set whether you have the key yourself, in the code. Nothing is reading the player's actions or inventory automatically.
 
-### 数を比べる
+### Comparing numbers
 
-前の章の会話回数なら、`gTalkCount == 0` と書くことで、0かどうかを調べられます。
+With the conversation count from the previous chapter, writing `gTalkCount == 0` checks whether it is 0.
 
-| 書き方 | 意味 |
+| Written as | Meaning |
 | --- | --- |
-| `a == b` | 等しい |
-| `a != b` | 等しくない |
-| `a < b` / `a <= b` | 小さい / 以下 |
-| `a > b` / `a >= b` | 大きい / 以上 |
+| `a == b` | Equal |
+| `a != b` | Not equal |
+| `a < b` / `a <= b` | Less than / less than or equal |
+| `a > b` / `a >= b` | Greater than / greater than or equal |
 
-`=` は代入、`==` は比較です。`hasKey = true` と書くと値を変更してしまいます。条件を調べる用途とは区別してください。
+`=` assigns and `==` compares. Writing `hasKey = true` changes the value, so keep it apart from checking a condition.
 
-### 条件を組み合わせる
+### Combining conditions
 
-**Action 内の例：**
+**Example inside an Action:**
 
 ```mana
 bool hasKey = true;
@@ -514,11 +514,11 @@ if (hasKey && !isOpen)
 }
 ```
 
-`&&` は両方が成立、`||` は少なくとも一方が成立、`!` は成立・不成立を逆にします。上の条件は「鍵があり、まだ開いていない」です。
+`&&` holds when both hold, `||` when at least one holds, and `!` flips whether it holds. The condition above means "you have the key and it is not open yet".
 
-### 会話を変える練習
+### Practice: changing what is said
 
-[前の章](#tutorial-variables)の完成コードに戻り、`talk` の中身を次に置き換えてください。
+Go back to the finished code of the [previous chapter](#tutorial-variables) and replace the body of `talk` with the following.
 
 ```mana
 if (gTalkCount == 0)
@@ -532,20 +532,20 @@ else
 gTalkCount = gTalkCount + 1;
 ```
 
-最初は `Welcome!`、2回目は `Welcome back!` になります。比較してから回数を増やしている点に注目してください。
-### 次に読む
+The first time it says `Welcome!`, the second time `Welcome back!`. Notice that it compares first and increases the count afterwards.
+### Read next
 
-[処理を繰り返す](#tutorial-loops)へ進みます。
+Continue with [Repeating work](#tutorial-loops).
 
 <a id="tutorial-loops"></a>
 
-## 処理を繰り返す
+## Repeating work
 
-3、2、1と表示してから門を開きます。同じ形の処理を繰り返すために `while` を使います。
+You print 3, 2, 1 and then open the gate. `while` repeats work of the same shape.
 
-### 動かして確かめる
+### Run it and see
 
-**ファイル全体**です。Mana フォルダーへ `lesson.mn` として保存し、準備ページで設定したターミナルから `mana lesson.mn` を実行してください。前の章のコードへ追加せず、ファイル全体を置き換えます。
+This is the **whole file**. Save it in the Mana folder as `lesson.mn` and run `mana lesson.mn` from the terminal you set up on the setup page. Replace the previous chapter's code with the whole file rather than adding to it.
 
 ```mana
 actor Event
@@ -571,7 +571,7 @@ actor Gate
 }
 ```
 
-**期待する出力：**
+**Expected output:**
 
 ```text
 Remaining: 3
@@ -580,33 +580,33 @@ Remaining: 1
 Gate: Open.
 ```
 
-[同梱の完成コード](https://github.com/shun126/Mana/blob/master/examples/tutorial/07-loops.mn)は、Mana フォルダーから次のコマンドでも実行できます。
+You can also run the [finished code that comes with Mana](https://github.com/shun126/Mana/blob/master/examples/tutorial/07-loops.mn) from the Mana folder with this command.
 
 ```text
 mana examples/tutorial/07-loops.mn
 ```
 
 
-### while は毎回、条件を先に調べる
+### while checks its condition first, every time
 
-`while (remaining > 0)` は、残りが0より大きい間、ブロックを繰り返します。毎回1を引くので、やがて0になり、繰り返しを抜けます。
+`while (remaining > 0)` repeats the block as long as what remains is greater than 0. It subtracts 1 each time, so it eventually reaches 0 and leaves the loop.
 
-| 条件を調べるときの値 | 行うこと |
+| Value when the condition is checked | What happens |
 | --- | --- |
-| 3 | 3を表示し、2へ変更 |
-| 2 | 2を表示し、1へ変更 |
-| 1 | 1を表示し、0へ変更 |
-| 0 | ブロックへ入らず、門を開ける処理へ進む |
+| 3 | Print 3, change it to 2 |
+| 2 | Print 2, change it to 1 |
+| 1 | Print 1, change it to 0 |
+| 0 | Skip the block and go on to opening the gate |
 
-これは秒数のカウントダウンではありません。繰り返し自体には、時間を待つ機能はありません。
+This is not a countdown in seconds. The loop itself has no way to wait for time to pass.
 
-### 一つ変えてみる
+### Change one thing
 
-最初の `remaining` を5にすると、5から1まで表示します。0にすると、数字を一度も表示せず門を開きます。実行前に結果を予想してください。
+If you set the initial `remaining` to 5, it prints from 5 down to 1. If you set it to 0, it opens the gate without printing a single number. Predict the result before you run it.
 
-### 回数を指定する for
+### for, when you know the count
 
-**完成コードの main 全体を置き換える例：**
+**Example that replaces the whole main of the finished code:**
 
 ```mana
 for (int i = 0; i < 3; i++)
@@ -616,32 +616,32 @@ for (int i = 0; i < 3; i++)
 awaitCompletion(10, Gate->open);
 ```
 
-`for` の括弧内は「最初に行う処理; 続ける条件; 1回終わるたびに行う処理」です。`i++` は値を1増やします。ここでは0、1、2を表示し、門を開きます。
+Inside the brackets of `for` come "what to do first; the condition for continuing; what to do after each round". `i++` increases the value by 1. Here it prints 0, 1 and 2, then opens the gate.
 
-### 終わらないときは止めて調べる
+### If it never ends, stop it and investigate
 
-完成コードから `remaining = remaining - 1;` を消すと、条件が変わらず、繰り返しが終わりません。このような状態を **無限ループ**と呼びます。試す必要はありませんが、誤って起きたらターミナルで Ctrl+C を押して止めてください。
+If you delete `remaining = remaining - 1;` from the finished code, the condition never changes and the loop never ends. This is called an **infinite loop**. You don't need to try it, but if it happens by mistake, press Ctrl+C in the terminal to stop it.
 
-「他の Actor がいつか変数を変えるだろう」と考えて待ち続けるだけのループにも注意が必要です。Mana では他の処理へ実行機会を渡す仕組みが関係します。[待機と同期](#tutorial-wait-and-synchronization)で `yield()` を学びます。
+Also be careful with a loop that just keeps waiting, assuming another Actor will change a variable eventually. In Mana this involves handing other work a chance to run. You learn `yield()` in [Waiting and synchronisation](#tutorial-wait-and-synchronization).
 
-### 必要になったら調べるもの
+### Things to look up when you need them
 
-`break` は繰り返しを途中で終了し、`continue` はその回の残りを飛ばします。`do-while` は少なくとも1回処理してから条件を調べます。
+`break` ends a loop partway through, and `continue` skips the rest of the current round. `do-while` runs the work at least once before checking the condition.
 
-専用の `loop` 構文も含め、詳しい使い方は [文リファレンス](Language-Reference#reference-statements)へ進んでください。まずは、終了条件を持つ `while` と `for` を使えれば十分です。
-### 次に読む
+For details, including the dedicated `loop` syntax, go to the [statements reference](Language-Reference#reference-statements). For now, being able to use `while` and `for` with an exit condition is enough.
+### Read next
 
-[関数で処理をまとめる](#tutorial-functions)へ進みます。
+Continue with [Grouping work into functions](#tutorial-functions).
 
 <a id="tutorial-functions"></a>
 
-## 関数で処理をまとめる
+## Grouping work into functions
 
-鍵があと何個必要かを計算する処理に、名前を付けて使います。入力を受け取り、結果を返す処理を **関数（Function）**として定義できます。
+You give a name to the calculation of how many more keys are needed, and use it by that name. Work that takes input and returns a result can be defined as a **function**.
 
-### 動かして確かめる
+### Run it and see
 
-**ファイル全体**です。Mana フォルダーへ `lesson.mn` として保存し、準備ページで設定したターミナルから `mana lesson.mn` を実行してください。前の章のコードへ追加せず、ファイル全体を置き換えます。
+This is the **whole file**. Save it in the Mana folder as `lesson.mn` and run `mana lesson.mn` from the terminal you set up on the setup page. Replace the previous chapter's code with the whole file rather than adding to it.
 
 ```mana
 int remainingKeys(int required, int owned)
@@ -663,52 +663,52 @@ actor Event
 }
 ```
 
-**期待する出力：**
+**Expected output:**
 
 ```text
 Missing keys: 2
 ```
 
-[同梱の完成コード](https://github.com/shun126/Mana/blob/master/examples/tutorial/08-functions.mn)は、Mana フォルダーから次のコマンドでも実行できます。
+You can also run the [finished code that comes with Mana](https://github.com/shun126/Mana/blob/master/examples/tutorial/08-functions.mn) from the Mana folder with this command.
 
 ```text
 mana examples/tutorial/08-functions.mn
 ```
 
 
-### 入力と結果を読む
+### Reading the input and the result
 
-`int remainingKeys(int required, int owned)` を分解すると、次の意味になります。
+Broken down, `int remainingKeys(int required, int owned)` means the following.
 
-| 部分 | 意味 |
+| Part | Meaning |
 | --- | --- |
-| 最初の `int` | 結果として整数を返す |
-| `remainingKeys` | 関数の名前 |
-| `int required` | 必要数を受け取る引数 |
-| `int owned` | 所持数を受け取る引数 |
+| The first `int` | Returns an integer as its result |
+| `remainingKeys` | The function's name |
+| `int required` | Argument that receives the number needed |
+| `int owned` | Argument that receives the number you have |
 
-`remainingKeys(3, 1)` と呼ぶと、`required` に3、`owned` に1を渡します。`return` は計算結果を返し、その呼び出しを終了します。今回は `3 - 1` の結果である2が返り、`missing` に入ります。
+Calling `remainingKeys(3, 1)` passes 3 to `required` and 1 to `owned`. `return` gives back the result and ends that call. Here it returns 2, the result of `3 - 1`, which goes into `missing`.
 
-必要数以上の鍵を持つ場合は、先に `return 0;` へ到達するので、下の引き算は実行しません。
+If you have at least as many keys as needed, it reaches `return 0;` first, so the subtraction below never runs.
 
-### 一つ変えてみる
+### Change one thing
 
-呼び出しを `remainingKeys(3, 5)` に変更してください。出力は `Missing keys: 0` です。
+Change the call to `remainingKeys(3, 5)`. The output is `Missing keys: 0`.
 
-前のイベントへこの関数を追加するなら、`remainingKeys(3, 5) == 0` を `if` の条件として使い、必要数を持っているときに門を開けられます。
+If you add this function to the earlier event, you can use `remainingKeys(3, 5) == 0` as the `if` condition and open the gate when you have enough keys.
 
-### 関数と Action を使い分ける
+### Functions and Actions have different jobs
 
-関数は、呼び出した処理の中で計算などを行い、結果を呼び出し元へ返します。Action は Actor の行動で、Request の対象になります。
+A function does a calculation or similar inside the work that called it, and returns the result to the caller. An Action is something an Actor does, and it is what a Request targets.
 
-| 目的 | この教材での書き方 |
+| Purpose | How these lessons write it |
 | --- | --- |
-| 必要な鍵の数を計算する | `remainingKeys(3, 1)` |
-| 門に開く行動を依頼する | `awaitCompletion(10, Gate->open)` |
+| Calculate how many keys are needed | `remainingKeys(3, 1)` |
+| Ask the gate to open | `awaitCompletion(10, Gate->open)` |
 
-### 値を返さない関数
+### Functions that return nothing
 
-**Actor の外へ追加する定義例：**
+**Example definition added outside the Actors:**
 
 ```mana
 void printSeparator()
@@ -717,24 +717,24 @@ void printSeparator()
 }
 ```
 
-`void` は結果の値を返さないことを表します。Action 内で `printSeparator();` と書くと呼び出せます。
+`void` means it returns no result. Write `printSeparator();` inside an Action to call it.
 
-C++ 側に実装する `native` 関数は、[組み込みガイド](Integration#integration-native-functions)で扱います。Mana で宣言するだけでは、対応するゲーム側の処理は作られません。
-### 次に読む
+`native` functions, implemented on the C++ side, are covered in the [integration guide](Integration#integration-native-functions). Declaring one in Mana does not create the matching processing in the game.
+### Read next
 
-[Priority で割り込みと復帰を扱う](#tutorial-priority)へ進みます。
+Continue with [Interrupting and resuming with Priority](#tutorial-priority).
 
 <a id="tutorial-priority"></a>
 
-## Priority で割り込みと復帰を扱う
+## Interrupting and resuming with Priority
 
-Priority（優先度）は、**同じ Actor の中で、どの Action を優先するか**を表します。数が大きいほど優先されます。今回は、案内役が会話の途中で警告を行い、その後で会話の続きへ戻ります。
+A Priority says **which Action comes first within the same Actor**. The larger the number, the higher the priority. In this chapter the guide gives a warning in the middle of a conversation, then goes back to the rest of the conversation.
 
-![Priority による割り込みと復帰](assets/ja/diagrams/priority.svg)
+![Interrupting and resuming with Priority](assets/en/diagrams/priority.svg)
 
-### 動かして確かめる
+### Run it and see
 
-次は**ファイル全体**です。Mana フォルダーの `lesson.mn` を置き換えて保存し、`mana lesson.mn` で実行してください。
+This is the **whole file**. Replace `lesson.mn` in the Mana folder with it, save, and run it with `mana lesson.mn`.
 
 ```mana
 const int kNormalPriority = 10;
@@ -765,7 +765,7 @@ actor Guide
 }
 ```
 
-**期待する出力：**
+**Expected output:**
 
 ```text
 Guide: Talk begins.
@@ -774,46 +774,46 @@ Guide: Talk resumes.
 Event: Finished.
 ```
 
-[同梱の完成コード](https://github.com/shun126/Mana/blob/master/examples/tutorial/09-priority.mn)は `mana examples/tutorial/09-priority.mn` でも実行できます。
+You can also run the [finished code that comes with Mana](https://github.com/shun126/Mana/blob/master/examples/tutorial/09-priority.mn) with `mana examples/tutorial/09-priority.mn`.
 
 
-### 数字に名前を付ける
+### Giving numbers a name
 
-`const int kNormalPriority = 10;` は、変更しない整数に名前を付ける **定数**の宣言です。`const` が変更しないことを表します。`k` で始めるのは教材の命名上の約束です。
+`const int kNormalPriority = 10;` declares a **constant**: a name for an integer that does not change. `const` says it does not change. Starting the name with `k` is a naming convention of these lessons.
 
-ここまでは直接10を書いてきました。複数の優先度が登場したので、通常処理の10と緊急処理の100を、名前で区別しています。
+Until now you wrote 10 directly. Now that there are several priorities, names tell apart 10 for normal work and 100 for emergencies.
 
-### 高い Priority が終わると、元の続きへ戻る
+### When the higher Priority ends, the earlier work carries on
 
-`self` は、その処理を実行している Actor 自身です。`Guide` の `talk` から、同じ `Guide` の `warn` を高い Priority で依頼しています。
+`self` is the Actor that is running the current work. From `Guide`'s `talk`, it requests the same `Guide`'s `warn` at a higher Priority.
 
 ```mermaid
 flowchart TD
-    A["talk / Priority 10 : 会話を開始"] --> B["warn / Priority 100 を依頼"]
-    B --> C["talk を中断して warn を実行"]
-    C --> D["warn が終了"]
-    D --> E["talk の続きへ復帰"]
+    A["talk / Priority 10 : the conversation starts"] --> B["Request warn / Priority 100"]
+    B --> C["talk is suspended and warn runs"]
+    C --> D["warn ends"]
+    D --> E["talk carries on where it stopped"]
 ```
 
-ここでは `request` を使います。自分自身を `awaitStart` や `awaitCompletion` で待つと、実行時エラーになります。
+This uses `request`. Waiting on your own Actor with `awaitStart` or `awaitCompletion` causes a runtime error.
 
-この例は同じ Actor 内の割り込みを観察するものです。別 Actor への Request が、OS の割り込みのように任意の瞬間に走ることを意味しません。Actor を進める仕組みは [実行モデル](Concepts#concept-execution-model)で説明します。
+This example is for watching an interrupt within one Actor. It does not mean that a Request to another Actor runs at an arbitrary moment, like an operating-system interrupt. How Actors are advanced is explained in the [execution model](Concepts#concept-execution-model).
 
-### 高い、低い、同じを区別する
+### Higher, lower, the same
 
-| 対象 Actor の状態に対する要求 | 基本的な扱い |
+| Request, compared with the target Actor's state | Basic handling |
 | --- | --- |
-| 現在より高い、未使用の Priority | 現在の Action より優先する |
-| 現在より低い、未使用の Priority | 実行できる状態になるまで保持する |
-| 使用中・予約済みと同じ Priority | 新しい要求は受理しない |
+| A higher Priority that is not in use | Runs ahead of the current Action |
+| A lower Priority that is not in use | Kept until it can run |
+| The same Priority as one in use or reserved | The new request is not accepted |
 
-受理されるには、対象 Action が存在し、Actor が要求を受け付けていることなども必要です。完全な条件は [Request リファレンス](Language-Reference#reference-request)を参照してください。
+To be accepted, the target Action must also exist and the Actor must be accepting requests, among other things. For the full conditions, see the [Request reference](Language-Reference#reference-request).
 
-一つの Actor で使用中の10と、別の Actor で使用中の10は別に管理されます。プログラム全体の実行順を、一つの番号表で決める仕組みではありません。
+A 10 in use on one Actor and a 10 in use on another Actor are managed separately. There is no single numbered table that decides the order of execution for the whole program.
 
-### 一つ変えてみる
+### Change one thing
 
-完成コードの `kEmergencyPriority` を100から10へ変えてください。`talk` がすでに10を使用しているため、`warn` は受理されず、警告の出力がなくなります。
+Change `kEmergencyPriority` in the finished code from 100 to 10. `talk` is already using 10, so `warn` is not accepted and the warning disappears from the output.
 
 ```text
 Guide: Talk begins.
@@ -821,65 +821,65 @@ Guide: Talk resumes.
 Event: Finished.
 ```
 
-試したら100へ戻してください。すべての Action に異なる Priority を付ける必要はありません。順番に完了させるなら同じ値を再利用し、割り込み関係が必要なところに優先度の段階を作ります。
+Change it back to 100 once you have tried it. You do not need a different Priority for every Action. To complete work in order, reuse the same value, and use different levels only where one Action needs to interrupt another.
 
-### 次に読む
+### Read next
 
-[待機と同期を使い分ける](#tutorial-wait-and-synchronization)で、ここまで使ってきた完了待ちの条件を詳しく確認します。
+In [Choosing between waiting and synchronisation](#tutorial-wait-and-synchronization), you look closely at the completion waits you have been using.
 
 <a id="tutorial-wait-and-synchronization"></a>
 
-## 待機と同期を使い分ける
+## Choosing between waiting and synchronisation
 
-[会話して門を開ける](#tutorial-small-event)では、`awaitCompletion` で順番を作りました。ここでは、開始可能になるのを待つ、すでに動いている Actor を待つ、自分の処理を一度譲る、という使い方を追加します。
+In [Talk, then open the gate](#tutorial-small-event), you made an order with `awaitCompletion`. This chapter adds more ways to wait: until the work can start, for an Actor that is already running, and handing over your own turn for a moment.
 
-![request / awaitStart / awaitCompletion の違い](assets/ja/diagrams/request-await.svg)
+![The difference between request, awaitStart and awaitCompletion](assets/en/diagrams/request-await.svg)
 
-### まずは完了待ちを振り返る
+### First, a look back at waiting for completion
 
-**イベントの main 内の抜粋：**
+**Excerpt from the event's main:**
 
 ```mana
 awaitCompletion(10, Guide->talk);
 awaitCompletion(10, Gate->open);
 ```
 
-この例は、要求が受理され、他の要求元による競合がない前提で、会話を終えてから門を開きます。
+Provided the requests are accepted and no other requester competes, this opens the gate after the conversation ends.
 
-`awaitCompletion` が直接調べるのは、**対象 Actor の現在の Priority が指定値より低くなったか**です。要求一件ごとの完了通知を記録して待っているわけではありません。
+What `awaitCompletion` actually checks is **whether the target Actor's current Priority has fallen below the given value**. It does not record a completion notice for each request and wait for it.
 
-### 三つの待機を区別する
+### Three kinds of waiting
 
-以下の条件は、await 系では要求が受理された場合のものです。
+For the await instructions, the conditions below apply when the request is accepted.
 
-| 命令 | 新しく要求するか | 呼び出し側が先へ進める条件 |
+| Instruction | Makes a new request? | When the caller can carry on |
 | --- | --- | --- |
-| `request(p, Actor->action)` | する | 待機しない |
-| `awaitStart(p, Actor->action)` | する | 対象 Actor の現在の Priority が `p` 以下 |
-| `awaitCompletion(p, Actor->action)` | する | 対象 Actor の現在の Priority が `p` 未満 |
-| `join(p, Actor)` | しない | 対象 Actor の現在の Priority が `p` 以下 |
+| `request(p, Actor->action)` | Yes | It does not wait |
+| `awaitStart(p, Actor->action)` | Yes | The target Actor's current Priority is `p` or lower |
+| `awaitCompletion(p, Actor->action)` | Yes | The target Actor's current Priority is lower than `p` |
+| `join(p, Actor)` | No | The target Actor's current Priority is `p` or lower |
 
-`p` は説明のための仮の名前です。実際には10などの整数や定数を指定します。
+`p` is a placeholder name for this explanation. In real code you give an integer such as 10, or a constant.
 
-`awaitStart` は、要求した Action が開始できる Priority まで進むのを待つ用途に使います。**その Action の最初の文が実行済みであることまでは保証しません。** 相手の処理結果が必要なら、開始可能になることと、その処理が終わることを区別してください。
+`awaitStart` is for waiting until the target has reached a Priority at which the requested Action can start. **It does not guarantee that the first statement of that Action has already run.** If you need the result of the other work, keep "it can start" and "it has finished" apart.
 
-`join(0, Guide);` は新しい会話を始めません。`Guide` の現在の Priority が0以下になるまで待ちます。`main` の Priority は0なので、これは Actor の全処理の終了を意味する条件でもありません。
+`join(0, Guide);` does not start a new conversation. It waits until `Guide`'s current Priority is 0 or lower. `main` runs at Priority 0, so this condition does not mean that all of the Actor's work has finished either.
 
-### 要求が受理されない場合
+### When a request is not accepted
 
-`awaitStart` と `awaitCompletion` は、最初の要求が受理されなければ待たずに次へ進みます。空くまで要求を繰り返す命令ではありません。
+If the initial request is not accepted, `awaitStart` and `awaitCompletion` carry on without waiting. They do not keep requesting until the Priority is free.
 
-例えば、対象 Actor の Priority 10 がすでに使用中なら、別の Action を10で依頼しても、その Action の実行は保証されません。待機から戻ったことだけを、その行動が成功した証拠として扱わないでください。
+For example, if Priority 10 is already in use on the target Actor, requesting a different Action at 10 does not guarantee that the Action runs. Don't treat returning from a wait on its own as proof that the behaviour succeeded.
 
-入門のイベントでは、一つの進行役が一つずつ要求し、終了を待ってから次を依頼することで、この競合を避けています。複数の Actor から同じ相手へ要求する設計では、依頼元と Priority の分担も決めます。
+The beginner's event avoids this conflict by having one controller make one request at a time, waiting for each to finish before asking for the next. In a design where several Actors send requests to the same Actor, also decide which requester uses which Priority.
 
-また、自分自身を対象とする `awaitStart` / `awaitCompletion` は、実行時エラーになります。
+Also, `awaitStart` / `awaitCompletion` targeting your own Actor causes a runtime error.
 
-### yield で自分の実行をいったん譲る
+### Handing over your turn with yield
 
-### 動かして確かめる
+### Run it and see
 
-次は**ファイル全体**です。Mana フォルダーの `lesson.mn` を置き換えて保存し、`mana lesson.mn` で実行してください。
+This is the **whole file**. Replace `lesson.mn` in the Mana folder with it, save, and run it with `mana lesson.mn`.
 
 ```mana
 actor Guide
@@ -893,46 +893,46 @@ actor Guide
 }
 ```
 
-**期待する出力：**
+**Expected output:**
 
 ```text
 Guide: Step 1.
 Guide: Step 2.
 ```
 
-[同梱の完成コード](https://github.com/shun126/Mana/blob/master/examples/tutorial/10-yield.mn)は `mana examples/tutorial/10-yield.mn` でも実行できます。
+You can also run the [finished code that comes with Mana](https://github.com/shun126/Mana/blob/master/examples/tutorial/10-yield.mn) with `mana examples/tutorial/10-yield.mn`.
 
 
-`yield()` は現在の Action を終了せず、実行をいったん VM に返します。再び実行機会が来ると、その続きから進みます。
+`yield()` hands execution back to the VM for a moment without ending the current Action. When it gets another chance to run, it carries on from where it left off.
 
-出力だけでは間隔は見えません。`yield()` は「1秒待つ」という命令ではなく、「1ゲームフレーム待つ」とも限りません。VM をいつ進めるかは、ホストアプリケーション側の呼び出し方によります。
+The output alone does not show the gap. `yield()` is not an instruction to "wait one second", and it does not necessarily mean "wait one game frame" either. When the VM advances depends on how the host application calls it.
 
-長い繰り返しでは、`yield()` を使って他の Actor に実行機会を渡せます。実時間やアニメーションの終了待ちは、ゲーム側の更新・完了条件と組み合わせて設計します。
+In a long loop, you can use `yield()` to give other Actors a chance to run. Waiting for real time or for an animation to finish is designed together with the game's updates and completion conditions.
 
-### 選び方を確かめる
+### Check your choices
 
-次の用途に合うものを考えてください。
+Think about which fits each purpose.
 
-- 会話の終了後に門を開く：`awaitCompletion`
-- 通知を依頼し、進行役はその完了を待たずに進む：`request`
-- 新しい行動を依頼せず、対象の Priority が指定値以下になるのを待つ：`join`
-- 自分の処理を終了せず、一度実行を譲る：`yield`
+- Open the gate after the conversation ends: `awaitCompletion`
+- Ask for a notification, and have the controller carry on without waiting for it: `request`
+- Wait for the target's Priority to drop to a given value or lower, without asking for anything new: `join`
+- Hand over your turn once without ending your own work: `yield`
 
-境界条件や関連する制御は [Request](Language-Reference#reference-request)と [実行制御](Language-Reference#reference-execution-control)で調べられます。
+Edge cases and related controls are covered in [Request](Language-Reference#reference-request) and [Execution control](Language-Reference#reference-execution-control).
 
-### 次に読む
+### Read next
 
-[複数のファイルに分ける](#tutorial-multiple-files)で、完成したイベントを整理します。
+In [Splitting a program into several files](#tutorial-multiple-files), you organise the finished event.
 
 <a id="tutorial-multiple-files"></a>
 
-## プログラムを複数のファイルに分ける
+## Splitting a program into several files
 
-[最初に作ったイベント](#tutorial-small-event)を、動きを保ったまま二つのファイルへ分けます。新しい機能を足す前に、進行役と町の Actor を別々に編集できるようにします。
+You split [the first event you built](#tutorial-small-event) into two files without changing what it does. Before adding new features, you make it possible to edit the controller and the town's Actors separately.
 
-### 二つのファイルを作る
+### Create two files
 
-Mana フォルダーに `lesson` フォルダーを作り、その中へ次の二つを保存してください。
+Create a `lesson` folder in the Mana folder and save the following two files in it.
 
 ```text
 lesson/
@@ -940,7 +940,7 @@ lesson/
 └─ town.mn
 ```
 
-**town.mn のファイル全体：**
+**Whole file town.mn:**
 
 ```mana
 actor Guide
@@ -960,7 +960,7 @@ actor Gate
 }
 ```
 
-**main.mn のファイル全体：**
+**Whole file main.mn:**
 
 ```mana
 import "town.mn";
@@ -976,15 +976,15 @@ actor Event
 }
 ```
 
-### 入口のファイルを実行する
+### Run the entry file
 
-Mana フォルダーのターミナルで実行します。
+Run it from the terminal in the Mana folder.
 
 ```text
 mana lesson/main.mn
 ```
 
-**期待する出力：**
+**Expected output:**
 
 ```text
 Guide: Welcome!
@@ -992,55 +992,55 @@ Gate: Open.
 Event: Finished.
 ```
 
-[同梱の main.mn](https://github.com/shun126/Mana/blob/master/examples/tutorial/11-files/main.mn)と [town.mn](https://github.com/shun126/Mana/blob/master/examples/tutorial/11-files/town.mn)も使えます。
+You can also use the [main.mn](https://github.com/shun126/Mana/blob/master/examples/tutorial/11-files/main.mn) and [town.mn](https://github.com/shun126/Mana/blob/master/examples/tutorial/11-files/town.mn) that come with Mana.
 
 ```text
 mana examples/tutorial/11-files/main.mn
 ```
 
-### import はソースを一緒に読み込む
+### import reads another source in as well
 
-`import "town.mn";` は、別のソースをコンパイル対象へ取り込みます。既定のファイル読み込みでは、相対パスの基準は **import を書いたファイルのあるフォルダー**です。
+`import "town.mn";` brings another source into what is compiled. With the default file loading, a relative path is resolved from **the folder of the file that contains the import**.
 
-この例では `main.mn` と同じ場所の `town.mn` を探します。ターミナルから指定する `lesson/main.mn` の基準が作業フォルダーであることと区別してください。
+In this example it looks for `town.mn` in the same place as `main.mn`. Keep this apart from `lesson/main.mn` given in the terminal, which is resolved from the working folder.
 
 ```mermaid
 flowchart LR
-    A["main.mn"] --> C["コンパイラ"]
+    A["main.mn"] --> C["Compiler"]
     B["town.mn"] --> C
-    C --> D["一つの Program Image"]
+    C --> D["One Program Image"]
     D --> E["Mana VM"]
 ```
 
-ファイルごとに別々の VM が動くわけではありません。`town.mn` の Actor も、同じプログラムの一部になります。
+Each file does not get its own VM. The Actors in `town.mn` become part of the same program.
 
-### 一つ変えてみる
+### Change one thing
 
-`town.mn` の案内役の文字を変更し、保存してから `mana lesson/main.mn` を再実行してください。入口のファイルを変更しなくても、読み込まれる側の変更が反映されます。
+Change the guide's text in `town.mn`, save, and run `mana lesson/main.mn` again. The change in the imported file shows up without touching the entry file.
 
-次に `town.mn` を `village.mn` へ名前変更するなら、`main.mn` の `import` も同じ名前へ変更する必要があります。
+If you then rename `town.mn` to `village.mn`, you also need to change the `import` in `main.mn` to the same name.
 
-### import と include
+### import and include
 
-通常のソース分割では `import` から始めてください。同じ解決先のソースを一度だけ取り込み、共通定義の重複読み込みを防ぎます。`include` は指定するたびに読み込みます。
+For ordinary splitting of source, start with `import`. It brings in a source that resolves to the same file only once, which prevents shared definitions from being read twice. `include` reads the file every time it is written.
 
-詳しい規則は [ソースファイルリファレンス](Language-Reference#reference-source-files)にあります。
+The detailed rules are in the [source files reference](Language-Reference#reference-source-files).
 
-### 次に読む
+### Read next
 
-ファイルを分けても、名前は自動でグループ化されません。[namespace で名前を整理する](#tutorial-namespace)で、名前の衝突を避ける方法を学びます。
+Splitting into files does not group names automatically. In [Organising names with namespace](#tutorial-namespace), you learn how to avoid names clashing.
 
 <a id="tutorial-namespace"></a>
 
-## namespace で名前を整理する
+## Organising names with namespace
 
-町にも別の場所にも `Guide` がいるとき、名前を区別する必要があります。**namespace（名前空間）**は、名前をグループに分ける仕組みです。
+When there is a `Guide` in the town and another somewhere else, you need to tell the names apart. A **namespace** is a way of putting names into groups.
 
-前の章の二つのファイルを、次の内容に置き換えます。
+Replace the two files from the previous chapter with the following.
 
-### 町の Actor を Town にまとめる
+### Put the town's Actors into Town
 
-**lesson/town.mn のファイル全体：**
+**Whole file lesson/town.mn:**
 
 ```mana
 namespace Town
@@ -1063,11 +1063,11 @@ namespace Town
 }
 ```
 
-`Guide` の完全な名前は `Town::Guide`、`Gate` は `Town::Gate` になりました。`::` は名前空間を含む名前の区切りです。
+The full name of `Guide` is now `Town::Guide`, and `Gate` is `Town::Gate`. `::` separates the parts of a name that includes a namespace.
 
-### 使う側で名前を指定する
+### Say which names you use
 
-**lesson/main.mn のファイル全体：**
+**Whole file lesson/main.mn:**
 
 ```mana
 import "town.mn";
@@ -1085,17 +1085,17 @@ actor Event
 }
 ```
 
-`using Town;` を書くと、`Town` 内の名前を短い形で参照できます。この例の `Guide` は `Town::Guide` を指します。
+With `using Town;`, you can refer to names inside `Town` in their short form. The `Guide` in this example means `Town::Guide`.
 
-### 実行する
+### Run it
 
-Mana フォルダーから実行します。
+Run it from the Mana folder.
 
 ```text
 mana lesson/main.mn
 ```
 
-**期待する出力：**
+**Expected output:**
 
 ```text
 Guide: Welcome!
@@ -1103,44 +1103,44 @@ Gate: Open.
 Event: Finished.
 ```
 
-[同梱の main.mn](https://github.com/shun126/Mana/blob/master/examples/tutorial/12-namespace/main.mn)と [town.mn](https://github.com/shun126/Mana/blob/master/examples/tutorial/12-namespace/town.mn)も使えます。
+You can also use the [main.mn](https://github.com/shun126/Mana/blob/master/examples/tutorial/12-namespace/main.mn) and [town.mn](https://github.com/shun126/Mana/blob/master/examples/tutorial/12-namespace/town.mn) that come with Mana.
 
 ```text
 mana examples/tutorial/12-namespace/main.mn
 ```
 
-### 一つ変えてみる
+### Change one thing
 
-`using Town;` を削除し、main の二つの依頼を次に置き換えてください。
+Delete `using Town;` and replace the two requests in main with the following.
 
 ```mana
 awaitCompletion(10, Town::Guide->talk);
 awaitCompletion(10, Town::Gate->open);
 ```
 
-同じ出力になれば、完全な名前で参照できています。
+If you get the same output, you are referring to them by their full names.
 
-| 記号 | たどるもの |
+| Symbol | What it follows |
 | --- | --- |
-| `::` | 名前空間。例：`Town::Guide` |
-| `->` | Actor が持つ Action。例：`Town::Guide->talk` |
+| `::` | A namespace. Example: `Town::Guide` |
+| `->` | An Action of an Actor. Example: `Town::Guide->talk` |
 
-別の名前空間にも `Guide` があり、複数の `using` によってどちらか分からなくなる場合は、完全な名前で指定します。
+If another namespace also has a `Guide` and several `using` declarations make it unclear which one is meant, give the full name.
 
-### ファイルと名前空間は別の整理
+### Files and namespaces organise different things
 
-`town.mn` というファイル名だけでは `Town` は作られません。逆に、一つの名前空間を複数ファイルへ分けることもできます。
+The file name `town.mn` alone does not create `Town`. The other way round, one namespace can be split across several files.
 
-まずは役割でファイルを分け、名前が衝突する、あるいは所属を明示したくなったときに名前空間を加えると扱いやすくなります。詳細は [Namespace リファレンス](Language-Reference#reference-namespace)を参照してください。
+It is easiest to split files by role first, then add namespaces when names clash or you want to make clear where something belongs. For details, see the [Namespace reference](Language-Reference#reference-namespace).
 
-### ここから自分のイベントへ
+### From here to your own event
 
-チュートリアルでは、文字を表示するところから始め、会話と門の順序、変数による記憶、条件、繰り返し、関数、割り込み、待機、ファイルと名前の整理を学びました。
+In the tutorial you started by printing text, then learned the order of the conversation and the gate, remembering with variables, conditions, loops, functions, interrupts, waiting, and organising files and names.
 
-復習するなら、この町の `Guide` に [会話回数](#tutorial-variables)を追加し、[条件分岐](#tutorial-conditions)で初回と2回目の会話を変えてみてください。進行役から会話を2回依頼し、それぞれの出力を確かめます。
+For a review, add the [conversation count](#tutorial-variables) to this town's `Guide` and use a [condition](#tutorial-conditions) to change what it says the first and second time. Have the controller request the conversation twice and check each output.
 
-目的に応じて次へ進んでください。
+Where to go next depends on what you want to do.
 
-- Actor がどのように進むか理解する：[Mana の考え方](Concepts)
-- 構文や制約を調べる：[言語リファレンス](Language-Reference)
-- 本物のゲームの処理につなぐ：[組み込みガイド](Integration)
+- Understand how Actors advance: [Mana concepts](Concepts)
+- Look up syntax and rules: [Language Reference](Language-Reference)
+- Connect to a real game: [integration guide](Integration)
