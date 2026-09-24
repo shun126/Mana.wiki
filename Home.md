@@ -33,4 +33,4 @@ The lessons print text to the terminal so you can follow the order in which thin
 
 ## About these documents
 
-The `document` directory of the repository is the original source. The Japanese manual is the reference version; this English manual is a translation of it.
+The `documents` directory of the repository is the original source. The Japanese manual is the reference version; this English manual is a translation of it.
