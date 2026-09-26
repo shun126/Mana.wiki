@@ -433,9 +433,7 @@ Global variables are initialised before the `init` of ordinary Actors runs.
 
 ### Actor variables
 
-There is syntax for declaring a variable inside an Actor, outside its Actions. However, with the implementation built from the current source on 2026-09-16, we have confirmed that referring to such a variable by name inside an Action, as below, fails to compile with `incomplete type name 'mOpened'`.
-
-The following example shows the current limitation; it is not a finished example you can run as it is.
+Declare an Actor variable inside an Actor and outside its Actions. Every Action belonging to that Actor can read and write the variable, and its value remains part of that Actor's state between Actions.
 
 ```mana
 actor Door
@@ -448,8 +446,6 @@ actor Door
     }
 }
 ```
-
-The design is for this to keep an Actor's state between Actions, but for now the runnable lessons use [an example in which one Actor manages a global variable](Tutorial#tutorial-variables).
 
 ### Local variables
 
@@ -1573,8 +1569,8 @@ After loading the program, the Mana VM requests special Actions from the Actors.
 
 The current VM sends every Actor, in this order:
 
-1. A Request for `init` at Priority 1
-2. A Request for `main` at Priority 0
+1. A Request for `main` at Priority 0
+2. A Request for `init` at the highest Priority (2147483647)
 
 If an Actor does not define that Action, the Request does not run.
 
@@ -1594,6 +1590,8 @@ actor Example
 ```
 
 `init` can be used to initialise state, and `main` for normal startup work.
+
+Startup does not wait for other Actors to initialize. Actors without `init` start with `main`. An `init` must not wait for a lower-Priority Action on the same Actor: that Action cannot run until `init` finishes.
 
 ### The actor type
 
@@ -1734,7 +1732,7 @@ actor Example
 }
 ```
 
-The current VM Requests `init` at Priority 1 and `main` at Priority 0 for every Actor. It does not wait for every Actor's `init` to finish before starting `main`. If an Actor receives a higher-Priority request from another Actor, that Action may run before `init`.
+The current VM Requests `init` at the highest Priority (2147483647) and `main` at Priority 0 for every Actor. It does not wait for every Actor's `init` to finish before starting `main`. Each Actor runs its queued Actions in Priority order after its own `init` finishes.
 
 ### Predefined values while an Action runs
 

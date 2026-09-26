@@ -432,9 +432,7 @@ int gScore = 0;
 
 ### Actor 変数
 
-Actor の中、Action の外側へ変数を宣言する構文があります。ただし、2026-09-16 に現行ソースからビルドした処理系では、以下のように Action 内から変数名を参照すると `incomplete type name 'mOpened'` でコンパイルに失敗することを確認しています。
-
-以下は現行制約を示す例で、そのまま実行できる完成例ではありません。
+Actor 変数は Actor の中、Action の外側へ宣言します。その Actor に属するすべての Action から読み書きでき、値は Action 間で Actor の状態として保持されます。
 
 ```mana
 actor Door
@@ -447,8 +445,6 @@ actor Door
     }
 }
 ```
-
-Actor の状態を Action 間で保持する設計ですが、現時点の実行教材では [グローバル変数を一つの Actor が管理する例](Tutorial-ja#tutorial-variables)を使っています。
 
 ### ローカル変数
 
@@ -1572,8 +1568,8 @@ Mana VM はプログラムをロードした後、Actor に対して特別な Ac
 
 現行VMでは、
 
-1. `init` を Priority 1 で Request
-2. `main` を Priority 0 で Request
+1. `main` を Priority 0 で予約
+2. `init` を最高優先度（2147483647）で Request
 
 の順で全 Actor に送ります。
 
@@ -1594,7 +1590,7 @@ actor Example
 }
 ```
 
-`init` は状態の初期化、`main` は通常の開始処理として使えます。
+`init` は状態の初期化、`main` は通常の開始処理として使えます。全 Actor の初期化完了は待ちません。init がない Actor は main から開始します。init 内で自 Actor の低優先度 Action の完了を待つと、その Action を実行できず待機が続きます。
 
 ### Actor 型
 
@@ -1735,7 +1731,7 @@ actor Example
 }
 ```
 
-現行VMは全 Actor に対して、`init` を Priority 1、`main` を Priority 0 で Request します。全 Actor の `init` 完了を待ってから `main` を開始する仕組みではありません。別 Actor から高い Priority の要求を受けると、`init` より先にその Action が実行される場合があります。
+現行VMは全 Actor に対して、`init` を最高優先度（2147483647）、`main` を Priority 0 で Request します。全 Actor の `init` 完了を待ってから `main` を開始する仕組みではありません。各 Actor は自分の `init` が終了すると、予約済みの Action を優先度順に実行します。
 
 ### Action 実行中の定義済み値
 

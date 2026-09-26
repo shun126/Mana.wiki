@@ -214,7 +214,7 @@ In this example, `Guard` is the Actor, and `watch` and `move` are Actions.
 
 ### An Actor holds state
 
-An Actor's member variables are designed to represent the state the Actor holds. However, we have confirmed that the current implementation gives a compile error when such a variable is referred to by name inside an Action, as in the example below. Read the code on this page that uses member variables as a conceptual explanation. For runnable examples, see the [variables tutorial](Tutorial#tutorial-variables), and for the limitation, the [variables reference](Language-Reference#reference-variables).
+An Actor's member variables represent the state the Actor holds. Actions belonging to that Actor can refer to those variables directly.
 
 ```mana
 actor Guide
@@ -802,14 +802,14 @@ Create the Actors
     ↓
 Global initialisation
     ↓
-Request each Actor's init at Priority 1
+Queue each Actor's main at Priority 0
     ↓
-Request each Actor's main at Priority 0
+Request each Actor's init at the highest Priority (2147483647)
     ↓
 Normal VM execution
 ```
 
-This lets an Actor describe its startup initialisation and its normal behaviour as Actions. However, there is no collective wait in which all Actors' `init` finish before any Actor's `main` starts. If another Actor's `main` makes a request at a higher Priority, that Action may run before the target's `init`. Where cooperation needs initialisation to have happened, design the order explicitly.
+This lets an Actor describe its startup initialisation and its normal behaviour as Actions. However, there is no collective wait in which all Actors' `init` finish before any Actor's `main` starts. Each Actor runs its queued Actions in Priority order after its own `init` finishes. Where cooperation needs initialisation to have happened, design the order explicitly.
 
 ### Mana's execution model in a nutshell
 
