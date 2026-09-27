@@ -229,7 +229,7 @@ Game::AI::Enemy
 `->` is used for Action references.
 
 ```mana
-Enemy->think
+Enemy->think()
 ```
 
 The two have different roles.
@@ -303,12 +303,12 @@ string message = "Hello";
 
 String literals are enclosed in `"`.
 
-### The `actor` type
+### The `Actor` type
 
-To pass a reference to an Actor as an argument of a Function or native Function, you can use the `actor` type.
+To pass a reference to an Actor as an argument of a Function or native Function, use the `Actor` type. Lowercase `actor` is reserved for Actor declarations.
 
 ```mana
-void notify(actor target)
+void notify(Actor target)
 {
 }
 ```
@@ -332,7 +332,7 @@ As with Structs, their members are referred to with `.`.
 ```mana
 actor BuiltInTypeExample
 {
-    action main
+    action main()
     {
         vec3 position;
         position.x = 10.0;
@@ -370,7 +370,7 @@ Structs are covered in detail in [Struct](#reference-struct).
 
 `pointer` is a type used mainly for low-level purposes, such as the boundary between the VM and native Functions.
 
-For ordinary game event scripting, we recommend using mainly `int`, `float`, `bool`, `string`, `actor`, the predefined compound types and Struct types.
+For ordinary game event scripting, we recommend using mainly `int`, `float`, `bool`, `string`, `Actor`, the predefined compound types and Struct types.
 
 ### Type checking
 
@@ -440,7 +440,7 @@ actor Door
 {
     bool mOpened;
 
-    action init
+    action init()
     {
         mOpened = false;
     }
@@ -454,7 +454,7 @@ Declared inside the block of an Action or Function.
 ```mana
 actor Counter
 {
-    action main
+    action main()
     {
         int count = 0;
         count = count + 1;
@@ -475,7 +475,7 @@ struct Position
 
 actor PositionExample
 {
-    action main
+    action main()
     {
         Position p;
         p.x = 10.0;
@@ -491,7 +491,7 @@ Variable declarations can use fixed-length arrays.
 ```mana
 actor ArrayExample
 {
-    action main
+    action main()
     {
         int values[4];
         values[0] = 10;
@@ -507,7 +507,7 @@ const int kValueCount = 4;
 
 actor ArrayWithConstant
 {
-    action main
+    action main()
     {
         int values[kValueCount];
     }
@@ -644,7 +644,7 @@ const int kMovePriority = 5;
 ```
 
 ```mana
-request(kTalkPriority, NPC->talk);
+request(kTalkPriority, NPC->talk());
 ```
 
 The purpose is easier to see than with a number written directly.
@@ -658,7 +658,7 @@ const int kValueCount = 4;
 
 actor ArrayExample
 {
-    action main
+    action main()
     {
         int values[kValueCount];
     }
@@ -780,14 +780,14 @@ values[index]
 An Actor's Action is referred to with `->`.
 
 ```mana
-Enemy->think
-Game::AI::Enemy->think
+Enemy->think()
+Game::AI::Enemy->think()
 ```
 
 Action references are used with `request`, `awaitStart`, `awaitCompletion` and so on.
 
 ```mana
-request(10, Enemy->think);
+request(10, Enemy->think());
 ```
 
 `::` qualifies a name with a namespace, and `->` is an Action reference.
@@ -938,11 +938,11 @@ It is not syntax that accepts an arbitrary expression.
 `->` is a Mana-specific operator for referring to an Actor's Action.
 
 ```mana
-Enemy->think
+Enemy->think()
 ```
 
 ```mana
-request(10, Enemy->think);
+request(10, Enemy->think());
 ```
 
 Its meaning differs from pointer member access in C/C++.
@@ -958,7 +958,7 @@ Game::AI::Enemy
 To go as far as an Action, combine the two.
 
 ```mana
-Game::AI::Enemy->think
+Game::AI::Enemy->think()
 ```
 
 ### Main precedence
@@ -1134,7 +1134,7 @@ int add(int a, int b)
 ```mana
 actor NPC
 {
-    action talk
+    action talk()
     {
         if (sender == Nil)
             return;
@@ -1153,7 +1153,7 @@ A label is written `identifier:`, and a jump `goto identifier;`.
 ```mana
 actor GotoExample
 {
-    action main
+    action main()
     {
         goto Done;
         print("skip\n");
@@ -1179,9 +1179,9 @@ print("Hello\n");
 Syntax for asking an Actor to run an Action.
 
 ```mana
-request(10, Enemy->think);
-awaitStart(10, Enemy->think);
-awaitCompletion(10, Enemy->think);
+request(10, Enemy->think());
+awaitStart(10, Enemy->think());
+awaitCompletion(10, Enemy->think());
 ```
 
 For the detailed waiting conditions and how they relate to Priority, see [Request](#reference-request) and [Execution control](#reference-execution-control).
@@ -1228,6 +1228,13 @@ return_type functionName(arguments)
 }
 ```
 
+Global and Struct member Function definitions with no arguments may omit empty
+`()` as shorthand; definitions with arguments require parentheses. Calls always
+require `()`, such as `functionName()` or `counter.reset()`.
+
+For example, `Actor current() { ... }` and `Actor current { ... }` define a global
+Function returning an Actor, while `actor current { ... }` declares an Actor.
+
 Example:
 
 ```mana
@@ -1242,7 +1249,7 @@ A Function can be called from an Action or from another Function.
 ```mana
 actor FunctionExample
 {
-    action main
+    action main()
     {
         int value = add(2, 3);
         print("%d\n", value);
@@ -1261,7 +1268,7 @@ float distance(float x, float y)
 }
 ```
 
-The type can be a built-in type, `actor` or a user-defined type.
+The type can be a built-in type, including `Actor`, or a user-defined type.
 
 ### Return values
 
@@ -1302,7 +1309,7 @@ struct Counter
 
 actor CounterExample
 {
-    action main
+    action main()
     {
         Counter counter;
         counter.reset();
@@ -1371,7 +1378,7 @@ It is used as a variable.
 ```mana
 actor StatusExample
 {
-    action main
+    action main()
     {
         Status status;
         status.hp = 100;
@@ -1390,7 +1397,7 @@ struct CharacterData
     string name;
     int level;
     float speed;
-    actor owner;
+    Actor owner;
 }
 ```
 
@@ -1411,7 +1418,7 @@ struct Unit
 
 actor UnitExample
 {
-    action main
+    action main()
     {
         Unit unit;
         unit.position.x = 10.0;
@@ -1439,7 +1446,7 @@ struct Counter
 
 actor CounterExample
 {
-    action main
+    action main()
     {
         Counter counter;
         counter.reset();
@@ -1452,9 +1459,9 @@ In the current compiler, a Struct's member Function can contain ordinary Mana co
 ```mana
 struct Helper
 {
-    void call(actor target)
+    void call(Actor target)
     {
-        request(1, target->talk);
+        request(1, target->talk());
     }
 }
 ```
@@ -1471,7 +1478,7 @@ struct Transform
 
 actor TransformExample
 {
-    action main
+    action main()
     {
         Transform transform;
         transform.reset();
@@ -1524,7 +1531,7 @@ actor NPC
 {
     int mTalkCount;
 
-    action talk
+    action talk()
     {
         mTalkCount++;
         print("Hello\n");
@@ -1549,7 +1556,7 @@ actor Guard
     int mAlertLevel;
     const int kMaxAlert = 3;
 
-    action patrol
+    action patrol()
     {
     }
 }
@@ -1577,12 +1584,12 @@ If an Actor does not define that Action, the Request does not run.
 ```mana
 actor Example
 {
-    action init
+    action init()
     {
         print("init\n");
     }
 
-    action main
+    action main()
     {
         print("main\n");
     }
@@ -1593,18 +1600,18 @@ actor Example
 
 Startup does not wait for other Actors to initialize. Actors without `init` start with `main`. An `init` must not wait for a lower-Priority Action on the same Actor: that Action cannot run until `init` finishes.
 
-### The actor type
+### The `Actor` type
 
-`actor` can also be used as a type that holds a reference to an Actor.
+`Actor` is the type that holds a reference to an Actor. The lowercase `actor` keyword is only used to declare an Actor. `Actor` is reserved and cannot be used as a user-defined name.
 
 ```mana
-actor target;
+Actor target;
 ```
 
 You can name an Action on an Actor reference.
 
 ```mana
-request(1, target->talk);
+request(1, target->talk());
 ```
 
 For details on Action references, see [Request](#reference-request).
@@ -1618,7 +1625,7 @@ namespace Game::NPC
 {
     actor Shopkeeper
     {
-        action talk
+        action talk()
         {
         }
     }
@@ -1659,7 +1666,7 @@ Unlike a Function, an Action is a Request target, and it is started, suspended a
 ### Syntax
 
 ```mana
-action actionName
+action actionName()
 {
     statements
 }
@@ -1670,7 +1677,7 @@ Example:
 ```mana
 actor NPC
 {
-    action talk
+    action talk()
     {
         print("Hello\n");
     }
@@ -1679,10 +1686,12 @@ actor NPC
 
 ### Arguments and return values
 
-In the current syntax, an Action has no arguments and no return value.
+An Action currently has no arguments and no return value. The form with `()`
+is canonical; omitting it is shorthand. `action talk` and `action talk()`
+define the same Action.
 
 ```mana
-action talk
+action talk()
 {
 }
 ```
@@ -1694,26 +1703,26 @@ To share values between Actors, use the Actor's state, global data, Structs, Nat
 An Action can be run with `request`, `awaitStart`, `awaitCompletion` and so on.
 
 ```mana
-request(1, NPC->talk);
+request(1, NPC->talk());
 ```
 
-`NPC->talk` is an Action reference.
+`NPC->talk()` is an Action reference.
 
 ### `->` and `::`
 
 Action references use `->`.
 
 ```mana
-NPC->talk
+NPC->talk()
 ```
 
 Namespace qualification uses `::`.
 
 ```mana
-Game::NPC::Shopkeeper->talk
+Game::NPC::Shopkeeper->talk()
 ```
 
-The old form `Actor::action` remains in the compiler as compatibility syntax, but it gives a deprecated warning. In new code, use `->`.
+The old form `Actor::action()` remains in the compiler as compatibility syntax, but it gives a deprecated warning. In new code, use `Actor->action()`.
 
 ### `init` and `main`
 
@@ -1722,11 +1731,11 @@ The old form `Actor::action` remains in the compiler as compatibility syntax, bu
 ```mana
 actor Example
 {
-    action init
+    action init()
     {
     }
 
-    action main
+    action main()
     {
     }
 }
@@ -1747,7 +1756,7 @@ Example:
 ```mana
 actor NPC
 {
-    action talk
+    action talk()
     {
         print("priority = %d\n", priority);
     }
@@ -1801,16 +1810,20 @@ In Mana, cooperation between Actors is not expressed with ordinary Function call
 Syntax:
 
 ```mana
-request(priority, actor_expression->actionName);
+request(priority, actor_expression->actionName());
 ```
 
 Example:
 
 ```mana
-request(10, NPC->talk);
+request(10, NPC->talk());
 ```
 
 The first argument is the Priority, and the second is an Action reference.
+The form with `()` is canonical, and the empty `()` may be omitted as shorthand:
+`Actor->action` and `Actor->action()` both refer
+to an Action with no arguments. Neither form runs the Action directly; `request`
+sends the execution request. Action arguments are not supported yet.
 
 The larger the value, the higher the Priority.
 
@@ -1819,28 +1832,28 @@ The larger the value, the higher the Priority.
 The recommended syntax is `->`.
 
 ```mana
-NPC->talk
+NPC->talk()
 ```
 
 With a namespace:
 
 ```mana
-Game::NPC::Shopkeeper->talk
+Game::NPC::Shopkeeper->talk()
 ```
 
 An expression of Actor type can also be used.
 
 ```mana
-actor target;
-request(1, target->talk);
+Actor target;
+request(1, target->talk());
 ```
 
-The current Parser accepts `expression->actionName` as an Action reference.
+The Parser accepts `expression->actionName()` as an Action reference.
 
 The old form:
 
 ```mana
-NPC::talk
+NPC::talk()
 ```
 
 is also recognised as compatibility syntax, but it gives a deprecated warning. Don't use it in new code.
@@ -1850,7 +1863,7 @@ is also recognised as compatibility syntax, but it gives a deprecated warning. D
 A plain `request` does not wait for the Action to complete.
 
 ```mana
-request(10, NPC->talk);
+request(10, NPC->talk());
 print("continue\n");
 ```
 
@@ -1879,7 +1892,7 @@ The `request` statement in a script has no return value that reports success or 
 ### `awaitStart`
 
 ```mana
-awaitStart(priority, actor_expression->actionName);
+awaitStart(priority, actor_expression->actionName());
 ```
 
 Sends a Request and makes the caller wait until the target Actor is in a state where it can start that Priority.
@@ -1887,13 +1900,13 @@ Sends a Request and makes the caller wait until the target Actor is in a state w
 If the request is accepted, the wait ends when the target Actor's current Priority becomes the requested Priority or lower. It does not guarantee that the first statement of the requested Action has already run.
 
 ```mana
-awaitStart(10, NPC->talk);
+awaitStart(10, NPC->talk());
 ```
 
 ### `awaitCompletion`
 
 ```mana
-awaitCompletion(priority, actor_expression->actionName);
+awaitCompletion(priority, actor_expression->actionName());
 ```
 
 Sends a Request and waits until the work at that Priority completes.
@@ -1901,7 +1914,7 @@ Sends a Request and waits until the work at that Priority completes.
 If the request is accepted, the wait ends when the target Actor's current Priority becomes lower than the requested Priority. It is not a mechanism that keeps a completion notice per request and waits for it.
 
 ```mana
-awaitCompletion(10, NPC->talk);
+awaitCompletion(10, NPC->talk());
 ```
 
 ### When an await request is not accepted
@@ -1913,7 +1926,7 @@ If the initial Request is not accepted, `awaitStart` and `awaitCompletion` carry
 If `awaitStart` or `awaitCompletion` targets `self`, the current VM raises a script error.
 
 ```mana
-awaitCompletion(10, self->talk); // error
+awaitCompletion(10, self->talk()); // error
 ```
 
 This is because if an Actor waits on itself, the wait can only finish if the waiting Actor itself makes progress.
@@ -1927,7 +1940,7 @@ When a Request is accepted, the sending Actor is recorded as the `sender` of the
 ```mana
 actor NPC
 {
-    action talk
+    action talk()
     {
         // sender is the Actor that Requested this Action
     }
@@ -2088,9 +2101,9 @@ So don't treat `lock` in the current implementation as meaning the same as a C++
 These instructions combine asking for an Action to run with waiting.
 
 ```mana
-request(10, NPC->talk);
-awaitStart(10, NPC->talk);
-awaitCompletion(10, NPC->talk);
+request(10, NPC->talk());
+awaitStart(10, NPC->talk());
+awaitCompletion(10, NPC->talk());
 ```
 
 For details, see [Request](#reference-request).
@@ -2123,7 +2136,7 @@ A Module is not itself a unit of execution. An `actor` uses the definitions a Mo
 ```mana
 module CommonActions
 {
-    action greet
+    action greet()
     {
         print("Hello\n");
     }
@@ -2159,7 +2172,7 @@ module Talkable
 
     const int kTalkPriority = 10;
 
-    action talk
+    action talk()
     {
         mTalkCount = mTalkCount + 1;
     }
@@ -2175,7 +2188,7 @@ namespace Game::NPC
 {
     module Talkable
     {
-        action talk
+        action talk()
         {
         }
     }
@@ -2233,11 +2246,11 @@ phantom EnemyTemplate
 {
     int mHp;
 
-    action main
+    action main()
     {
     }
 
-    action damage
+    action damage()
     {
     }
 }
@@ -2308,7 +2321,7 @@ namespace Game::AI
 {
     actor Enemy
     {
-        action think
+        action think()
         {
         }
     }
@@ -2324,7 +2337,7 @@ Game::AI::Enemy
 `::` is the operator that qualifies a name with a namespace. Its role differs from `->`, used in Action references.
 
 ```mana
-request(1, Game::AI::Enemy->think);
+request(1, Game::AI::Enemy->think());
 ```
 
 ### Adding a namespace to the search with using
@@ -2334,9 +2347,9 @@ using Game::AI;
 
 actor Controller
 {
-    action main
+    action main()
     {
-        request(1, Enemy->think);
+        request(1, Enemy->think());
     }
 }
 ```
@@ -2352,7 +2365,7 @@ namespace Game::AI
 {
     actor Enemy
     {
-        action think
+        action think()
         {
         }
     }
@@ -2380,9 +2393,9 @@ using Game::AI;
 
 actor Controller
 {
-    action main
+    action main()
     {
-        request(1, Enemy->think);
+        request(1, Enemy->think());
     }
 }
 
@@ -2390,7 +2403,7 @@ namespace Game::AI
 {
     actor Enemy
     {
-        action think
+        action think()
         {
         }
     }
@@ -2443,7 +2456,7 @@ A `native` function has only a declaration; you don't write a body on the Mana s
 ```mana
 actor Main
 {
-    action main
+    action main()
     {
         int value = nativeAdd(10, 20);
         print("%d\n", value);
@@ -2605,9 +2618,9 @@ import "enemy.mn";
 
 actor Controller
 {
-    action main
+    action main()
     {
-        request(1, Enemy->think);
+        request(1, Enemy->think());
     }
 }
 ```
@@ -2616,7 +2629,7 @@ actor Controller
 // enemy.mn
 actor Enemy
 {
-    action think
+    action think()
     {
     }
 }
@@ -2662,8 +2675,8 @@ Mana has predefined symbols for referring to the context of the running Actor an
 
 | Name | Type / kind | Meaning |
 | --- | --- | --- |
-| `self` | `actor` | The Actor currently running |
-| `sender` | `actor` | The Actor that Requested the current Action |
+| `self` | `Actor` | The Actor currently running |
+| `sender` | `Actor` | The Actor that Requested the current Action |
 | `priority` | `int` | The Priority of the Action currently running |
 | `this` | The Struct receiver | A reserved word for referring to the current Struct instance in a Struct member Function |
 | `Nil` | `Nil` | A special value that represents an empty reference |
@@ -2673,12 +2686,12 @@ Mana has predefined symbols for referring to the context of the running Actor an
 ```mana
 actor Worker
 {
-    action main
+    action main()
     {
-        request(1, self->update);
+        request(1, self->update());
     }
 
-    action update
+    action update()
     {
     }
 }
@@ -2693,9 +2706,9 @@ It can be used, for example, to send a Request to yourself from an Action or fro
 ```mana
 actor Receiver
 {
-    action receive
+    action receive()
     {
-        request(1, sender->reply);
+        request(1, sender->reply());
     }
 }
 ```
@@ -2709,7 +2722,7 @@ However, for system Requests the VM itself sends at startup, such as `init` / `m
 ```mana
 actor Worker
 {
-    action work
+    action work()
     {
         print("%d\n", priority);
     }

@@ -66,12 +66,12 @@ This is the **whole file**. Save it in the Mana folder as `lesson.mn` and run `m
 ```mana
 actor Guide
 {
-    action main
+    action main()
     {
         print("Guide: Ready.\n");
     }
 
-    action talk
+    action talk()
     {
         print("Guide: Welcome!\n");
     }
@@ -135,16 +135,16 @@ This is the **whole file**. Save it in the Mana folder as `lesson.mn` and run `m
 ```mana
 actor Event
 {
-    action main
+    action main()
     {
         print("Event: Request.\n");
-        request(10, Guide->talk);
+        request(10, Guide->talk());
     }
 }
 
 actor Guide
 {
-    action talk
+    action talk()
     {
         print("Guide: Welcome!\n");
     }
@@ -170,7 +170,7 @@ mana examples/tutorial/03-request.mn
 **Excerpt from the code above:**
 
 ```mana
-request(10, Guide->talk);
+request(10, Guide->talk());
 ```
 
 The values passed to an instruction inside the brackets are called **arguments**. Several arguments are separated by `,`.
@@ -178,7 +178,7 @@ The values passed to an instruction inside the brackets are called **arguments**
 | Part | Meaning |
 | --- | --- |
 | `10` | The Priority. A larger number is higher |
-| `Guide->talk` | The Action `talk` of `Guide` |
+| `Guide->talk()` | The Action `talk` of `Guide` |
 | `->` | Points from the Actor on the left to its Action on the right |
 
 `10` is neither a number of seconds nor a repeat count. These lessons use `10` to begin with, and interrupting by priority comes in a later chapter.
@@ -195,7 +195,7 @@ To open the gate after the conversation ends, you need an instruction that waits
 
 ### Change one thing
 
-Rename `talk` to `greet`. If you change both the definition `action talk` and the target `Guide->talk`, you get the same output.
+Rename `talk` to `greet`. If you change both the definition `action talk()` and the target `Guide->talk()`, you get the same output.
 
 If you change only one of them, the code refers to a name that does not exist. Read the compiler's diagnostics and make the names match.
 ### Read next
@@ -217,17 +217,17 @@ This is the **whole file**. Save it in the Mana folder as `lesson.mn` and run `m
 ```mana
 actor Event
 {
-    action main
+    action main()
     {
-        awaitCompletion(10, Guide->talk);
-        awaitCompletion(10, Gate->open);
+        awaitCompletion(10, Guide->talk());
+        awaitCompletion(10, Gate->open());
         print("Event: Finished.\n");
     }
 }
 
 actor Guide
 {
-    action talk
+    action talk()
     {
         print("Guide: Welcome!\n");
     }
@@ -235,7 +235,7 @@ actor Guide
 
 actor Gate
 {
-    action open
+    action open()
     {
         print("Gate: Open.\n");
     }
@@ -259,7 +259,7 @@ mana examples/tutorial/04-event.mn
 
 ### Making an order with awaitCompletion
 
-`awaitCompletion(10, Guide->talk);` requests the conversation and waits for it to complete before moving on. As with `request`, you give a priority and an Action.
+`awaitCompletion(10, Guide->talk());` requests the conversation and waits for it to complete before moving on. As with `request`, you give a priority and an Action.
 
 In this example nothing else sends requests to the same Actors and the Priority used is free, so the work completes in order.
 
@@ -296,7 +296,7 @@ An Actor cannot use `awaitCompletion` on itself. Putting the work in a different
 
 ### Connecting to a game comes later
 
-What `Gate->open` does is print text, so no real door is drawn or animated yet. When you connect this to a game, you link that part to processing on the C++ side. First, let's add counts and conditions to this event.
+What `Gate->open()` does is print text, so no real door is drawn or animated yet. When you connect this to a game, you link that part to processing on the C++ side. First, let's add counts and conditions to this event.
 ### Read next
 
 Continue with [Remembering state with variables](#tutorial-variables).
@@ -314,10 +314,10 @@ This is the **whole file**. Replace `lesson.mn` in the Mana folder with it, save
 ```mana
 actor Event
 {
-    action main
+    action main()
     {
-        awaitCompletion(10, Guide->talk);
-        awaitCompletion(10, Guide->talk);
+        awaitCompletion(10, Guide->talk());
+        awaitCompletion(10, Guide->talk());
     }
 }
 
@@ -325,12 +325,12 @@ actor Guide
 {
     int mTalkCount;
 
-    action init
+    action init()
     {
         mTalkCount = 0;
     }
 
-    action talk
+    action talk()
     {
         mTalkCount = mTalkCount + 1;
         print("Talk count: %d\n", mTalkCount);
@@ -422,14 +422,14 @@ This is the **whole file**. Save it in the Mana folder as `lesson.mn` and run `m
 ```mana
 actor Event
 {
-    action main
+    action main()
     {
         bool hasKey = true;
 
-        awaitCompletion(10, Guide->talk);
+        awaitCompletion(10, Guide->talk());
         if (hasKey)
         {
-            awaitCompletion(10, Gate->open);
+            awaitCompletion(10, Gate->open());
         }
         else
         {
@@ -440,7 +440,7 @@ actor Event
 
 actor Guide
 {
-    action talk
+    action talk()
     {
         print("Guide: Welcome!\n");
     }
@@ -448,7 +448,7 @@ actor Guide
 
 actor Gate
 {
-    action open
+    action open()
     {
         print("Gate: Open.\n");
     }
@@ -555,7 +555,7 @@ This is the **whole file**. Save it in the Mana folder as `lesson.mn` and run `m
 ```mana
 actor Event
 {
-    action main
+    action main()
     {
         int remaining = 3;
         while (remaining > 0)
@@ -563,13 +563,13 @@ actor Event
             print("Remaining: %d\n", remaining);
             remaining = remaining - 1;
         }
-        awaitCompletion(10, Gate->open);
+        awaitCompletion(10, Gate->open());
     }
 }
 
 actor Gate
 {
-    action open
+    action open()
     {
         print("Gate: Open.\n");
     }
@@ -618,7 +618,7 @@ for (int i = 0; i < 3; i++)
 {
     print("Step: %d\n", i);
 }
-awaitCompletion(10, Gate->open);
+awaitCompletion(10, Gate->open());
 ```
 
 Inside the brackets of `for` come "what to do first; the condition for continuing; what to do after each round". `i++` increases the value by 1. Here it prints 0, 1 and 2, then opens the gate.
@@ -660,7 +660,7 @@ int remainingKeys(int required, int owned)
 
 actor Event
 {
-    action main
+    action main()
     {
         int missing = remainingKeys(3, 1);
         print("Missing keys: %d\n", missing);
@@ -709,7 +709,7 @@ A function does a calculation or similar inside the work that called it, and ret
 | Purpose | How these lessons write it |
 | --- | --- |
 | Calculate how many keys are needed | `remainingKeys(3, 1)` |
-| Ask the gate to open | `awaitCompletion(10, Gate->open)` |
+| Ask the gate to open | `awaitCompletion(10, Gate->open())` |
 
 ### Functions that return nothing
 
@@ -747,23 +747,23 @@ const int kEmergencyPriority = 100;
 
 actor Event
 {
-    action main
+    action main()
     {
-        awaitCompletion(kNormalPriority, Guide->talk);
+        awaitCompletion(kNormalPriority, Guide->talk());
         print("Event: Finished.\n");
     }
 }
 
 actor Guide
 {
-    action talk
+    action talk()
     {
         print("Guide: Talk begins.\n");
-        request(kEmergencyPriority, self->warn);
+        request(kEmergencyPriority, self->warn());
         print("Guide: Talk resumes.\n");
     }
 
-    action warn
+    action warn()
     {
         print("Guide: Watch out!\n");
     }
@@ -845,8 +845,8 @@ In [Talk, then open the gate](#tutorial-small-event), you made an order with `aw
 **Excerpt from the event's main:**
 
 ```mana
-awaitCompletion(10, Guide->talk);
-awaitCompletion(10, Gate->open);
+awaitCompletion(10, Guide->talk());
+awaitCompletion(10, Gate->open());
 ```
 
 Provided the requests are accepted and no other requester competes, this opens the gate after the conversation ends.
@@ -859,9 +859,9 @@ For the await instructions, the conditions below apply when the request is accep
 
 | Instruction | Makes a new request? | When the caller can carry on |
 | --- | --- | --- |
-| `request(p, Actor->action)` | Yes | It does not wait |
-| `awaitStart(p, Actor->action)` | Yes | The target Actor's current Priority is `p` or lower |
-| `awaitCompletion(p, Actor->action)` | Yes | The target Actor's current Priority is lower than `p` |
+| `request(p, Actor->action())` | Yes | It does not wait |
+| `awaitStart(p, Actor->action())` | Yes | The target Actor's current Priority is `p` or lower |
+| `awaitCompletion(p, Actor->action())` | Yes | The target Actor's current Priority is lower than `p` |
 | `join(p, Actor)` | No | The target Actor's current Priority is `p` or lower |
 
 `p` is a placeholder name for this explanation. In real code you give an integer such as 10, or a constant.
@@ -889,7 +889,7 @@ This is the **whole file**. Replace `lesson.mn` in the Mana folder with it, save
 ```mana
 actor Guide
 {
-    action main
+    action main()
     {
         print("Guide: Step 1.\n");
         yield();
@@ -950,7 +950,7 @@ lesson/
 ```mana
 actor Guide
 {
-    action talk
+    action talk()
     {
         print("Guide: Welcome!\n");
     }
@@ -958,7 +958,7 @@ actor Guide
 
 actor Gate
 {
-    action open
+    action open()
     {
         print("Gate: Open.\n");
     }
@@ -972,10 +972,10 @@ import "town.mn";
 
 actor Event
 {
-    action main
+    action main()
     {
-        awaitCompletion(10, Guide->talk);
-        awaitCompletion(10, Gate->open);
+        awaitCompletion(10, Guide->talk());
+        awaitCompletion(10, Gate->open());
         print("Event: Finished.\n");
     }
 }
@@ -1052,7 +1052,7 @@ namespace Town
 {
     actor Guide
     {
-        action talk
+        action talk()
         {
             print("Guide: Welcome!\n");
         }
@@ -1060,7 +1060,7 @@ namespace Town
 
     actor Gate
     {
-        action open
+        action open()
         {
             print("Gate: Open.\n");
         }
@@ -1081,10 +1081,10 @@ using Town;
 
 actor Event
 {
-    action main
+    action main()
     {
-        awaitCompletion(10, Guide->talk);
-        awaitCompletion(10, Gate->open);
+        awaitCompletion(10, Guide->talk());
+        awaitCompletion(10, Gate->open());
         print("Event: Finished.\n");
     }
 }
@@ -1119,8 +1119,8 @@ mana examples/tutorial/12-namespace/main.mn
 Delete `using Town;` and replace the two requests in main with the following.
 
 ```mana
-awaitCompletion(10, Town::Guide->talk);
-awaitCompletion(10, Town::Gate->open);
+awaitCompletion(10, Town::Guide->talk());
+awaitCompletion(10, Town::Gate->open());
 ```
 
 If you get the same output, you are referring to them by their full names.
@@ -1128,7 +1128,7 @@ If you get the same output, you are referring to them by their full names.
 | Symbol | What it follows |
 | --- | --- |
 | `::` | A namespace. Example: `Town::Guide` |
-| `->` | An Action of an Actor. Example: `Town::Guide->talk` |
+| `->` | An Action of an Actor. Example: `Town::Guide->talk()` |
 
 If another namespace also has a `Guide` and several `using` declarations make it unclear which one is meant, give the full name.
 

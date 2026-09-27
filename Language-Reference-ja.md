@@ -228,7 +228,7 @@ Game::AI::Enemy
 Action 参照には `->` を使います。
 
 ```mana
-Enemy->think
+Enemy->think()
 ```
 
 この2つは役割が異なります。
@@ -302,12 +302,12 @@ string message = "Hello";
 
 文字列リテラルは `"` で囲みます。
 
-### `actor` 型
+### `Actor` 型
 
-Actor への参照を Function や native Function の引数として扱う場合、`actor` 型を使用できます。
+Actor への参照を Function や native Function の引数として扱う場合、`Actor` 型を使用します。小文字の `actor` は Actor 宣言専用です。
 
 ```mana
-void notify(actor target)
+void notify(Actor target)
 {
 }
 ```
@@ -331,7 +331,7 @@ void notify(actor target)
 ```mana
 actor BuiltInTypeExample
 {
-    action main
+    action main()
     {
         vec3 position;
         position.x = 10.0;
@@ -369,7 +369,7 @@ Struct の詳細は [Struct](#reference-struct) で扱います。
 
 `pointer` は主に VM と native Function の境界など、低レベルな用途で使用する型です。
 
-通常のゲームイベント記述では、まず `int`、`float`、`bool`、`string`、`actor`、定義済み複合型、Struct 型を中心に使用することを推奨します。
+通常のゲームイベント記述では、まず `int`、`float`、`bool`、`string`、`Actor`、定義済み複合型、Struct 型を中心に使用することを推奨します。
 
 ### 型チェック
 
@@ -439,7 +439,7 @@ actor Door
 {
     bool mOpened;
 
-    action init
+    action init()
     {
         mOpened = false;
     }
@@ -453,7 +453,7 @@ Action や Function のブロック内で宣言します。
 ```mana
 actor Counter
 {
-    action main
+    action main()
     {
         int count = 0;
         count = count + 1;
@@ -474,7 +474,7 @@ struct Position
 
 actor PositionExample
 {
-    action main
+    action main()
     {
         Position p;
         p.x = 10.0;
@@ -490,7 +490,7 @@ actor PositionExample
 ```mana
 actor ArrayExample
 {
-    action main
+    action main()
     {
         int values[4];
         values[0] = 10;
@@ -506,7 +506,7 @@ const int kValueCount = 4;
 
 actor ArrayWithConstant
 {
-    action main
+    action main()
     {
         int values[kValueCount];
     }
@@ -643,7 +643,7 @@ const int kMovePriority = 5;
 ```
 
 ```mana
-request(kTalkPriority, NPC->talk);
+request(kTalkPriority, NPC->talk());
 ```
 
 数値を直接書くより、用途が分かりやすくなります。
@@ -657,7 +657,7 @@ const int kValueCount = 4;
 
 actor ArrayExample
 {
-    action main
+    action main()
     {
         int values[kValueCount];
     }
@@ -779,14 +779,14 @@ values[index]
 Actor の Action は `->` で参照します。
 
 ```mana
-Enemy->think
-Game::AI::Enemy->think
+Enemy->think()
+Game::AI::Enemy->think()
 ```
 
 Action 参照は `request`、`awaitStart`、`awaitCompletion` などで使用します。
 
 ```mana
-request(10, Enemy->think);
+request(10, Enemy->think());
 ```
 
 `::` は namespace の名前修飾、`->` は Action 参照です。
@@ -937,11 +937,11 @@ sizeof(Position)
 `->` は Actor の Action を参照するための Mana 固有の演算子です。
 
 ```mana
-Enemy->think
+Enemy->think()
 ```
 
 ```mana
-request(10, Enemy->think);
+request(10, Enemy->think());
 ```
 
 C/C++ のポインタメンバーアクセスとは意味が異なります。
@@ -957,7 +957,7 @@ Game::AI::Enemy
 Action まで指定する場合は組み合わせます。
 
 ```mana
-Game::AI::Enemy->think
+Game::AI::Enemy->think()
 ```
 
 ### 主な優先順位
@@ -1133,7 +1133,7 @@ Action の中でも `return;` を使用できます。この場合は現在の A
 ```mana
 actor NPC
 {
-    action talk
+    action talk()
     {
         if (sender == Nil)
             return;
@@ -1152,7 +1152,7 @@ Action は戻り値を持たないため、Action では `return expression;` �
 ```mana
 actor GotoExample
 {
-    action main
+    action main()
     {
         goto Done;
         print("skip\n");
@@ -1178,9 +1178,9 @@ print("Hello\n");
 Actor の Action を依頼する構文です。
 
 ```mana
-request(10, Enemy->think);
-awaitStart(10, Enemy->think);
-awaitCompletion(10, Enemy->think);
+request(10, Enemy->think());
+awaitStart(10, Enemy->think());
+awaitCompletion(10, Enemy->think());
 ```
 
 詳細な待機条件や Priority との関係は [Request](#reference-request) と [実行制御](#reference-execution-control) を参照してください。
@@ -1227,6 +1227,10 @@ return_type functionName(arguments)
 }
 ```
 
+グローバル Function と Struct のメンバー Function は、引数がない場合に限り空の `()` を糖衣構文として省略できます。引数がある定義には `()` が必要です。呼び出し時は `functionName()` や `counter.reset()` のように常に `()` が必要です。
+
+たとえば `Actor current() { ... }` と `Actor current { ... }` は Actor を返すグローバル Function の定義で、`actor current { ... }` は Actor 宣言です。
+
 例:
 
 ```mana
@@ -1241,7 +1245,7 @@ Function は Action や別の Function から呼び出せます。
 ```mana
 actor FunctionExample
 {
-    action main
+    action main()
     {
         int value = add(2, 3);
         print("%d\n", value);
@@ -1260,7 +1264,7 @@ float distance(float x, float y)
 }
 ```
 
-型には組み込み型、`actor`、ユーザー定義型を使用できます。
+型には `Actor` を含む組み込み型やユーザー定義型を使用できます。
 
 ### 戻り値
 
@@ -1301,7 +1305,7 @@ struct Counter
 
 actor CounterExample
 {
-    action main
+    action main()
     {
         Counter counter;
         counter.reset();
@@ -1370,7 +1374,7 @@ struct Status
 ```mana
 actor StatusExample
 {
-    action main
+    action main()
     {
         Status status;
         status.hp = 100;
@@ -1389,7 +1393,7 @@ struct CharacterData
     string name;
     int level;
     float speed;
-    actor owner;
+    Actor owner;
 }
 ```
 
@@ -1410,7 +1414,7 @@ struct Unit
 
 actor UnitExample
 {
-    action main
+    action main()
     {
         Unit unit;
         unit.position.x = 10.0;
@@ -1438,7 +1442,7 @@ struct Counter
 
 actor CounterExample
 {
-    action main
+    action main()
     {
         Counter counter;
         counter.reset();
@@ -1451,9 +1455,9 @@ actor CounterExample
 ```mana
 struct Helper
 {
-    void call(actor target)
+    void call(Actor target)
     {
-        request(1, target->talk);
+        request(1, target->talk());
     }
 }
 ```
@@ -1470,7 +1474,7 @@ struct Transform
 
 actor TransformExample
 {
-    action main
+    action main()
     {
         Transform transform;
         transform.reset();
@@ -1523,7 +1527,7 @@ actor NPC
 {
     int mTalkCount;
 
-    action talk
+    action talk()
     {
         mTalkCount++;
         print("Hello\n");
@@ -1548,7 +1552,7 @@ actor Guard
     int mAlertLevel;
     const int kMaxAlert = 3;
 
-    action patrol
+    action patrol()
     {
     }
 }
@@ -1578,12 +1582,12 @@ Actor がその Action を定義していない場合、その Request は実行
 ```mana
 actor Example
 {
-    action init
+    action init()
     {
         print("init\n");
     }
 
-    action main
+    action main()
     {
         print("main\n");
     }
@@ -1594,16 +1598,16 @@ actor Example
 
 ### Actor 型
 
-`actor` は Actor への参照を保持する型としても使用できます。
+Actor への参照を保持する型は `Actor` です。小文字の `actor` は Actor 宣言専用のキーワードです。`Actor` は予約語のため、ユーザー定義名には使用できません。
 
 ```mana
-actor target;
+Actor target;
 ```
 
 Actor 参照に対して Action を指定できます。
 
 ```mana
-request(1, target->talk);
+request(1, target->talk());
 ```
 
 Action 参照の詳細は [Request](#reference-request) を参照してください。
@@ -1617,7 +1621,7 @@ namespace Game::NPC
 {
     actor Shopkeeper
     {
-        action talk
+        action talk()
         {
         }
     }
@@ -1658,7 +1662,7 @@ Function と異なり、Action は Request の対象になり、Priority に従�
 ### 構文
 
 ```mana
-action actionName
+action actionName()
 {
     statements
 }
@@ -1669,7 +1673,7 @@ action actionName
 ```mana
 actor NPC
 {
-    action talk
+    action talk()
     {
         print("Hello\n");
     }
@@ -1678,10 +1682,10 @@ actor NPC
 
 ### 引数と戻り値
 
-現行構文では Action は引数を持たず、戻り値も持ちません。
+現在、Action は引数も戻り値も持ちません。`()` を付けた形が正式な構文で、省略形は糖衣構文です。`action talk` と `action talk()` は同じ Action を定義します。
 
 ```mana
-action talk
+action talk()
 {
 }
 ```
@@ -1693,26 +1697,26 @@ Actor 間で値を共有したい場合は、Actor の状態、グローバル�
 Action は `request`、`awaitStart`、`awaitCompletion` などから実行できます。
 
 ```mana
-request(1, NPC->talk);
+request(1, NPC->talk());
 ```
 
-`NPC->talk` は Action 参照です。
+`NPC->talk()` は Action 参照です。
 
 ### `->` と `::`
 
 Action 参照には `->` を使います。
 
 ```mana
-NPC->talk
+NPC->talk()
 ```
 
 namespace の修飾には `::` を使います。
 
 ```mana
-Game::NPC::Shopkeeper->talk
+Game::NPC::Shopkeeper->talk()
 ```
 
-旧形式の `Actor::action` はコンパイラに互換構文として残っていますが、deprecated warning が出ます。新しいコードでは `->` を使用してください。
+旧形式の `Actor::action()` はコンパイラに互換構文として残っていますが、deprecated warning が出ます。新しいコードでは `Actor->action()` を使用してください。
 
 ### `init` と `main`
 
@@ -1721,11 +1725,11 @@ Game::NPC::Shopkeeper->talk
 ```mana
 actor Example
 {
-    action init
+    action init()
     {
     }
 
-    action main
+    action main()
     {
     }
 }
@@ -1746,7 +1750,7 @@ Action では、現在の実行状態を表す定義済み値を利用できま�
 ```mana
 actor NPC
 {
-    action talk
+    action talk()
     {
         print("priority = %d\n", priority);
     }
@@ -1800,16 +1804,17 @@ Mana では、Actor 同士の協調を通常の Function 呼び出しだけで�
 構文:
 
 ```mana
-request(priority, actor_expression->actionName);
+request(priority, actor_expression->actionName());
 ```
 
 例:
 
 ```mana
-request(10, NPC->talk);
+request(10, NPC->talk());
 ```
 
 第1引数は Priority、第2引数は Action 参照です。
+`()` を付けた形が正式な構文で、空の `()` は糖衣構文として省略できます。`Actor->action` と `Actor->action()` はどちらも引数なしの Action を参照します。これ自体が Action を実行するのではなく、`request` が実行を要求します。Action の引数はまだ使用できません。
 
 Priority は値が大きいほど高くなります。
 
@@ -1818,28 +1823,28 @@ Priority は値が大きいほど高くなります。
 推奨構文は `->` です。
 
 ```mana
-NPC->talk
+NPC->talk()
 ```
 
 namespace を含む場合:
 
 ```mana
-Game::NPC::Shopkeeper->talk
+Game::NPC::Shopkeeper->talk()
 ```
 
 Actor 型の式も使用できます。
 
 ```mana
-actor target;
-request(1, target->talk);
+Actor target;
+request(1, target->talk());
 ```
 
-現行Parserは `expression->actionName` を Action 参照として受け付けます。
+Parser は `expression->actionName()` を Action 参照として受け付けます。
 
 旧形式:
 
 ```mana
-NPC::talk
+NPC::talk()
 ```
 
 も互換構文として認識されますが、deprecated warning が出ます。新しいコードでは使用しないでください。
@@ -1849,7 +1854,7 @@ NPC::talk
 通常の `request` は Action の完了を待ちません。
 
 ```mana
-request(10, NPC->talk);
+request(10, NPC->talk());
 print("continue\n");
 ```
 
@@ -1878,7 +1883,7 @@ Request を送った Actor は、そのまま後続処理を続けます。
 ### `awaitStart`
 
 ```mana
-awaitStart(priority, actor_expression->actionName);
+awaitStart(priority, actor_expression->actionName());
 ```
 
 Request を送り、対象 Actor がその Priority を開始できる状態になるまで呼び出し側を待機させます。
@@ -1886,13 +1891,13 @@ Request を送り、対象 Actor がその Priority を開始できる状態に�
 要求が受理された場合、対象 Actor の現在 Priority が要求 Priority 以下になった時点で待機を解除します。要求した Action の最初の文が実行済みであることまでは保証しません。
 
 ```mana
-awaitStart(10, NPC->talk);
+awaitStart(10, NPC->talk());
 ```
 
 ### `awaitCompletion`
 
 ```mana
-awaitCompletion(priority, actor_expression->actionName);
+awaitCompletion(priority, actor_expression->actionName());
 ```
 
 Request を送り、その Priority の処理が完了するまで待機します。
@@ -1900,7 +1905,7 @@ Request を送り、その Priority の処理が完了するまで待機しま�
 要求が受理された場合、対象 Actor の現在 Priority が要求 Priority 未満になった時点で待機を解除します。要求ごとの完了通知を保持して待つ仕組みではありません。
 
 ```mana
-awaitCompletion(10, NPC->talk);
+awaitCompletion(10, NPC->talk());
 ```
 
 ### await の要求が受理されない場合
@@ -1912,7 +1917,7 @@ awaitCompletion(10, NPC->talk);
 `awaitStart` と `awaitCompletion` で `self` を対象にすると、現行VMはスクリプトエラーにします。
 
 ```mana
-awaitCompletion(10, self->talk); // error
+awaitCompletion(10, self->talk()); // error
 ```
 
 自分自身を待機対象にすると、待機中の Actor 自身が進まなければ完了できないためです。
@@ -1926,7 +1931,7 @@ Request が受理されると、送信元 Actor は対象 Action の `sender` �
 ```mana
 actor NPC
 {
-    action talk
+    action talk()
     {
         // sender はこの Action を Request した Actor
     }
@@ -2087,9 +2092,9 @@ lock
 これらは Action の実行要求と待機を組み合わせた命令です。
 
 ```mana
-request(10, NPC->talk);
-awaitStart(10, NPC->talk);
-awaitCompletion(10, NPC->talk);
+request(10, NPC->talk());
+awaitStart(10, NPC->talk());
+awaitCompletion(10, NPC->talk());
 ```
 
 詳細は [Request](#reference-request) を参照してください。
@@ -2122,7 +2127,7 @@ Module 自体は実行主体ではありません。`actor` から `extend` す�
 ```mana
 module CommonActions
 {
-    action greet
+    action greet()
     {
         print("Hello\n");
     }
@@ -2158,7 +2163,7 @@ module Talkable
 
     const int kTalkPriority = 10;
 
-    action talk
+    action talk()
     {
         mTalkCount = mTalkCount + 1;
     }
@@ -2174,7 +2179,7 @@ namespace Game::NPC
 {
     module Talkable
     {
-        action talk
+        action talk()
         {
         }
     }
@@ -2232,11 +2237,11 @@ phantom EnemyTemplate
 {
     int mHp;
 
-    action main
+    action main()
     {
     }
 
-    action damage
+    action damage()
     {
     }
 }
@@ -2307,7 +2312,7 @@ namespace Game::AI
 {
     actor Enemy
     {
-        action think
+        action think()
         {
         }
     }
@@ -2323,7 +2328,7 @@ Game::AI::Enemy
 `::` は namespace の名前を修飾する演算子です。Action 参照で使う `->` とは役割が異なります。
 
 ```mana
-request(1, Game::AI::Enemy->think);
+request(1, Game::AI::Enemy->think());
 ```
 
 ### using で namespace を探索対象へ追加する
@@ -2333,9 +2338,9 @@ using Game::AI;
 
 actor Controller
 {
-    action main
+    action main()
     {
-        request(1, Enemy->think);
+        request(1, Enemy->think());
     }
 }
 ```
@@ -2351,7 +2356,7 @@ namespace Game::AI
 {
     actor Enemy
     {
-        action think
+        action think()
         {
         }
     }
@@ -2379,9 +2384,9 @@ using Game::AI;
 
 actor Controller
 {
-    action main
+    action main()
     {
-        request(1, Enemy->think);
+        request(1, Enemy->think());
     }
 }
 
@@ -2389,7 +2394,7 @@ namespace Game::AI
 {
     actor Enemy
     {
-        action think
+        action think()
         {
         }
     }
@@ -2442,7 +2447,7 @@ native int nativeAdd(int a, int b);
 ```mana
 actor Main
 {
-    action main
+    action main()
     {
         int value = nativeAdd(10, 20);
         print("%d\n", value);
@@ -2604,9 +2609,9 @@ import "enemy.mn";
 
 actor Controller
 {
-    action main
+    action main()
     {
-        request(1, Enemy->think);
+        request(1, Enemy->think());
     }
 }
 ```
@@ -2615,7 +2620,7 @@ actor Controller
 // enemy.mn
 actor Enemy
 {
-    action think
+    action think()
     {
     }
 }
@@ -2659,8 +2664,8 @@ Mana には、実行中の Actor や Request の文脈を参照するための�
 
 | 名前 | 型 / 種類 | 意味 |
 | --- | --- | --- |
-| `self` | `actor` | 現在実行している Actor |
-| `sender` | `actor` | 現在の Action を Request した Actor |
+| `self` | `Actor` | 現在実行している Actor |
+| `sender` | `Actor` | 現在の Action を Request した Actor |
 | `priority` | `int` | 現在実行中の Action の Priority |
 | `this` | Struct の受信側 | Struct メンバーFunctionで現在の Struct インスタンスを参照するための予約語 |
 | `Nil` | `Nil` | 空の参照を表す特殊値 |
@@ -2670,12 +2675,12 @@ Mana には、実行中の Actor や Request の文脈を参照するための�
 ```mana
 actor Worker
 {
-    action main
+    action main()
     {
-        request(1, self->update);
+        request(1, self->update());
     }
 
-    action update
+    action update()
     {
     }
 }
@@ -2690,9 +2695,9 @@ Action や Actor 上で実行される Function から、自分自身へ Request
 ```mana
 actor Receiver
 {
-    action receive
+    action receive()
     {
-        request(1, sender->reply);
+        request(1, sender->reply());
     }
 }
 ```
@@ -2706,7 +2711,7 @@ actor Receiver
 ```mana
 actor Worker
 {
-    action work
+    action work()
     {
         print("%d\n", priority);
     }

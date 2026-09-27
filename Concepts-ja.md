@@ -97,7 +97,7 @@ Actor という名前から、ゲームキャラクターだけを表すよう�
 Actor が別の Actor に何かをしてほしい場合、Mana では Action を直接関数呼び出しするのではなく Request します。
 
 ```mana
-request(3, Guard->move);
+request(3, Guard->move());
 ```
 
 この形にすることで、依頼する側は Guard の内部処理を細かく知る必要がありません。
@@ -202,11 +202,11 @@ actor Guard
 {
     bool mAlert;
 
-    action watch
+    action watch()
     {
     }
 
-    action move
+    action move()
     {
     }
 }
@@ -223,7 +223,7 @@ actor Guide
 {
     int mTalkCount;
 
-    action init
+    action init()
     {
         mTalkCount = 0;
     }
@@ -244,10 +244,10 @@ Action が終わっても Actor 自体は残るため、次に別の Action が�
 Action は Request の対象になります。
 
 ```mana
-request(3, Guard->move);
+request(3, Guard->move());
 ```
 
-ここで `Guard->move` は Action への参照です。
+ここで `Guard->move()` は Action への参照です。
 
 Action を Actor の中へ置くことで、「その行動は誰の責任か」がコード上でも明確になります。
 
@@ -276,7 +276,7 @@ int clampHp(int hp)
 一方 Action は Actor の実行モデルに参加し、Request と Priority の影響を受けます。
 
 ```mana
-request(5, Enemy->damage);
+request(5, Enemy->damage());
 ```
 
 大まかには次のように分けられます。
@@ -318,12 +318,12 @@ actor Door
 {
     bool mOpened;
 
-    action init
+    action init()
     {
         mOpened = false;
     }
 
-    action open
+    action open()
     {
         if (mOpened)
             return;
@@ -347,12 +347,12 @@ actor NPC
 {
     int mState;
 
-    action init
+    action init()
     {
         mState = 0;
     }
 
-    action main
+    action main()
     {
         print("NPC started\n");
     }
@@ -380,9 +380,9 @@ EventController.main
 
 ```text
 EventController
-    ├─ Guide->talk を Request
-    ├─ Gate->open を Request
-    └─ Guard->move を Request
+    ├─ Guide->talk() を Request
+    ├─ Gate->open() を Request
+    └─ Guard->move() を Request
 ```
 
 と責務を分ける方が Mana の設計に合っています。
@@ -423,7 +423,7 @@ Actor に Action を実行してもらう仕組みが Request です。次は Pr
 Mana では、Actor に Action を実行してもらうときに Request を使います。
 
 ```mana
-request(3, Guard->move);
+request(3, Guard->move());
 ```
 
 この式は、`Guard` Actor に対して `move` Action を Priority 3 で依頼します。
@@ -437,7 +437,7 @@ Request はそれとは異なり、対象 Actor の実行状態へ Action を登
 ```text
 EventController
       │
-      │ request(3, Guard->move)
+      │ request(3, Guard->move())
       ▼
     Guard
       │
@@ -489,7 +489,7 @@ priority 2 : talk
 Guard
 priority 3 : talk
 
-request(3, Guard->move)
+request(3, Guard->move())
         ↓
 同じPriorityが使用中なので受け付けられない
 ```
@@ -532,7 +532,7 @@ Request を受けた Action では、誰がその Request を送ったかを `se
 ```mana
 actor Guard
 {
-    action talk
+    action talk()
     {
         if (sender == Guide)
         {
@@ -730,7 +730,7 @@ flowchart TD
 `request` は単なるジャンプ命令ではありません。
 
 ```mana
-request(5, Enemy->damage);
+request(5, Enemy->damage());
 ```
 
 これは対象 Actor に新しい Priority の Action 実行状態を追加する操作です。
@@ -762,7 +762,7 @@ Guide           : 別のActionを進行可能
 長い処理を一度に進め切らず、次の VM の進行へ処理を渡したい場合に使います。
 
 ```mana
-action update
+action update()
 {
     // 何らかの処理
     yield();
@@ -870,7 +870,7 @@ Mana では、Actor ごとに似た Action を何度も書くより、共通部�
 ```mana
 module CommonActions
 {
-    action greet
+    action greet()
     {
         print("Hello\n");
     }
@@ -932,7 +932,7 @@ namespace Game::NPC
 {
     module Talkable
     {
-        action talk
+        action talk()
         {
             print("Hello\n");
         }
@@ -1009,7 +1009,7 @@ Actor 自身と Module の両方に同じ名前の Action やメンバーを定�
 ```mana
 phantom EnemyTemplate
 {
-    action appear
+    action appear()
     {
         print("Enemy appeared\n");
     }
@@ -1025,7 +1025,7 @@ phantom EnemyTemplate
 ```mana
 actor Guide
 {
-    action main
+    action main()
     {
     }
 }
@@ -1185,7 +1185,7 @@ Game::Dungeon::Guard
 Mana では `::` を Namespace の修飾に使います。
 
 ```mana
-request(10, Game::Town::Guard->talk);
+request(10, Game::Town::Guard->talk());
 ```
 
 一方、`->` は Actor と Action の関係を表します。
@@ -1207,9 +1207,9 @@ using Game::Town;
 
 actor EventController
 {
-    action main
+    action main()
     {
-        request(10, Guard->talk);
+        request(10, Guard->talk());
     }
 }
 ```
@@ -1235,9 +1235,9 @@ using Game::Town;
 
 actor Controller
 {
-    action main
+    action main()
     {
-        request(1, Guard->talk);
+        request(1, Guard->talk());
     }
 }
 
@@ -1245,7 +1245,7 @@ namespace Game::Town
 {
     actor Guard
     {
-        action talk
+        action talk()
         {
         }
     }
@@ -1276,7 +1276,7 @@ event.mn      -> Game::Event
 その場合は完全修飾名で意図を明示します。
 
 ```mana
-request(10, Game::Town::Guard->talk);
+request(10, Game::Town::Guard->talk());
 ```
 
 短さよりも、どの Actor を参照しているかが明確であることを優先してください。

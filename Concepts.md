@@ -95,7 +95,7 @@ What matters is not whether it is a visible object, but **whether you want to gi
 When an Actor wants another Actor to do something, in Mana it does not call the Action directly like a function; it Requests it.
 
 ```mana
-request(3, Guard->move);
+request(3, Guard->move());
 ```
 
 This way, the side that asks does not need to know the details of how Guard works inside.
@@ -200,11 +200,11 @@ actor Guard
 {
     bool mAlert;
 
-    action watch
+    action watch()
     {
     }
 
-    action move
+    action move()
     {
     }
 }
@@ -221,7 +221,7 @@ actor Guide
 {
     int mTalkCount;
 
-    action init
+    action init()
     {
         mTalkCount = 0;
     }
@@ -242,10 +242,10 @@ This lets you represent, for example:
 An Action is what a Request targets.
 
 ```mana
-request(3, Guard->move);
+request(3, Guard->move());
 ```
 
-Here `Guard->move` is a reference to an Action.
+Here `Guard->move()` is a reference to an Action.
 
 Putting the Action inside the Actor makes it clear in the code whose responsibility that behaviour is.
 
@@ -274,7 +274,7 @@ int clampHp(int hp)
 An Action, on the other hand, takes part in the Actor's execution model and is affected by Request and Priority.
 
 ```mana
-request(5, Enemy->damage);
+request(5, Enemy->damage());
 ```
 
 Roughly, they divide like this:
@@ -316,12 +316,12 @@ actor Door
 {
     bool mOpened;
 
-    action init
+    action init()
     {
         mOpened = false;
     }
 
-    action open
+    action open()
     {
         if (mOpened)
             return;
@@ -345,12 +345,12 @@ actor NPC
 {
     int mState;
 
-    action init
+    action init()
     {
         mState = 0;
     }
 
-    action main
+    action main()
     {
         print("NPC started\n");
     }
@@ -378,9 +378,9 @@ splitting the responsibilities like this suits Mana's design better:
 
 ```text
 EventController
-    ├─ Request Guide->talk
-    ├─ Request Gate->open
-    └─ Request Guard->move
+    ├─ Request Guide->talk()
+    ├─ Request Gate->open()
+    └─ Request Guard->move()
 ```
 
 ### How to think when designing Actors and Actions
@@ -419,7 +419,7 @@ The mechanism for having an Actor run an Action is the Request. Next, we sort ou
 In Mana, you use a Request when you want an Actor to run an Action.
 
 ```mana
-request(3, Guard->move);
+request(3, Guard->move());
 ```
 
 This expression asks the `Guard` Actor to run its `move` Action at Priority 3.
@@ -433,7 +433,7 @@ A Request is different: it registers the Action in the target Actor's execution 
 ```text
 EventController
       │
-      │ request(3, Guard->move)
+      │ request(3, Guard->move())
       ▼
     Guard
       │
@@ -485,7 +485,7 @@ If a Request at Priority 3 is already registered and you Request a different Act
 Guard
 priority 3 : talk
 
-request(3, Guard->move)
+request(3, Guard->move())
         ↓
 Not accepted, because the same Priority is in use
 ```
@@ -526,7 +526,7 @@ In an Action that received a Request, `sender` refers to who sent that Request.
 ```mana
 actor Guard
 {
-    action talk
+    action talk()
     {
         if (sender == Guide)
         {
@@ -722,7 +722,7 @@ If, on the other hand, no Action is left to return to, that Actor has nothing to
 `request` is not just a jump instruction.
 
 ```mana
-request(5, Enemy->damage);
+request(5, Enemy->damage());
 ```
 
 This is an operation that adds an execution state for an Action at a new Priority to the target Actor.
@@ -754,7 +754,7 @@ This property suits event flow and synchronising several characters.
 Use it when you don't want to push a long piece of work through all at once, and want to pass it on to the VM's next step.
 
 ```mana
-action update
+action update()
 {
     // Some work
     yield();
@@ -858,7 +858,7 @@ In Mana, rather than writing similar Actions over and over in each Actor, you ca
 ```mana
 module CommonActions
 {
-    action greet
+    action greet()
     {
         print("Hello\n");
     }
@@ -918,7 +918,7 @@ namespace Game::NPC
 {
     module Talkable
     {
-        action talk
+        action talk()
         {
             print("Hello\n");
         }
@@ -995,7 +995,7 @@ Its syntax is very similar to an Actor's.
 ```mana
 phantom EnemyTemplate
 {
-    action appear
+    action appear()
     {
         print("Enemy appeared\n");
     }
@@ -1011,7 +1011,7 @@ An ordinary `actor` is instantiated when the Program Image is loaded into the VM
 ```mana
 actor Guide
 {
-    action main
+    action main()
     {
     }
 }
@@ -1171,7 +1171,7 @@ This way, you can safely use the same role name in different contexts.
 Mana uses `::` to qualify with a namespace.
 
 ```mana
-request(10, Game::Town::Guard->talk);
+request(10, Game::Town::Guard->talk());
 ```
 
 `->`, on the other hand, expresses the relationship between an Actor and an Action.
@@ -1193,9 +1193,9 @@ using Game::Town;
 
 actor EventController
 {
-    action main
+    action main()
     {
-        request(10, Guard->talk);
+        request(10, Guard->talk());
     }
 }
 ```
@@ -1221,9 +1221,9 @@ using Game::Town;
 
 actor Controller
 {
-    action main
+    action main()
     {
-        request(1, Guard->talk);
+        request(1, Guard->talk());
     }
 }
 
@@ -1231,7 +1231,7 @@ namespace Game::Town
 {
     actor Guard
     {
-        action talk
+        action talk()
         {
         }
     }
@@ -1262,7 +1262,7 @@ Making the file layout resemble the namespace layout can make things easier to f
 In that case, make your intent explicit with the fully qualified name.
 
 ```mana
-request(10, Game::Town::Guard->talk);
+request(10, Game::Town::Guard->talk());
 ```
 
 Prefer making it clear which Actor you refer to over keeping it short.

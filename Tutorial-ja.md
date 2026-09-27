@@ -66,12 +66,12 @@
 ```mana
 actor Guide
 {
-    action main
+    action main()
     {
         print("Guide: Ready.\n");
     }
 
-    action talk
+    action talk()
     {
         print("Guide: Welcome!\n");
     }
@@ -135,16 +135,16 @@ flowchart TD
 ```mana
 actor Event
 {
-    action main
+    action main()
     {
         print("Event: Request.\n");
-        request(10, Guide->talk);
+        request(10, Guide->talk());
     }
 }
 
 actor Guide
 {
-    action talk
+    action talk()
     {
         print("Guide: Welcome!\n");
     }
@@ -170,7 +170,7 @@ mana examples/tutorial/03-request.mn
 **上のコードからの抜粋：**
 
 ```mana
-request(10, Guide->talk);
+request(10, Guide->talk());
 ```
 
 括弧の中で命令へ渡す値を **引数**と呼びます。複数の引数は `,` で区切ります。
@@ -178,7 +178,7 @@ request(10, Guide->talk);
 | 部分 | 意味 |
 | --- | --- |
 | `10` | Priority（優先度）。数が大きい方が高い |
-| `Guide->talk` | `Guide` の `talk` という Action |
+| `Guide->talk()` | `Guide` の `talk` という Action |
 | `->` | 左の Actor が持つ、右の Action を指し示す記号 |
 
 `10` は秒数でも繰り返し回数でもありません。この教材ではまず `10` を使い、優先度による割り込みは後の章で学びます。
@@ -195,7 +195,7 @@ request(10, Guide->talk);
 
 ### 一つ変えてみる
 
-`talk` の名前を `greet` に変更してください。定義の `action talk` と、依頼先の `Guide->talk` の両方を変更すると、同じ出力になります。
+`talk` の名前を `greet` に変更してください。定義の `action talk()` と、依頼先の `Guide->talk()` の両方を変更すると、同じ出力になります。
 
 片方だけ変更すると、存在しない名前を参照することになります。コンパイラの診断を読み、名前をそろえて直してみてください。
 ### 次に読む
@@ -217,17 +217,17 @@ request(10, Guide->talk);
 ```mana
 actor Event
 {
-    action main
+    action main()
     {
-        awaitCompletion(10, Guide->talk);
-        awaitCompletion(10, Gate->open);
+        awaitCompletion(10, Guide->talk());
+        awaitCompletion(10, Gate->open());
         print("Event: Finished.\n");
     }
 }
 
 actor Guide
 {
-    action talk
+    action talk()
     {
         print("Guide: Welcome!\n");
     }
@@ -235,7 +235,7 @@ actor Guide
 
 actor Gate
 {
-    action open
+    action open()
     {
         print("Gate: Open.\n");
     }
@@ -259,7 +259,7 @@ mana examples/tutorial/04-event.mn
 
 ### awaitCompletion で順番を作る
 
-`awaitCompletion(10, Guide->talk);` は会話を依頼し、完了を待ってから次へ進むために使います。書き方は `request` と同じく、優先度と Action を指定します。
+`awaitCompletion(10, Guide->talk());` は会話を依頼し、完了を待ってから次へ進むために使います。書き方は `request` と同じく、優先度と Action を指定します。
 
 この例では、他の処理が同じ Actor へ依頼せず、使う Priority も空いているため、順番に処理を完了できます。
 
@@ -296,7 +296,7 @@ sequenceDiagram
 
 ### ゲームとの接続は次の段階
 
-`Gate->open` の中身は文字の表示なので、現時点では実際の扉の描画やアニメーションは起きません。ゲームへ接続するときは、その部分を C++ 側の処理につなぎます。まずはこのイベントに、回数や条件を加えていきましょう。
+`Gate->open()` の中身は文字の表示なので、現時点では実際の扉の描画やアニメーションは起きません。ゲームへ接続するときは、その部分を C++ 側の処理につなぎます。まずはこのイベントに、回数や条件を加えていきましょう。
 ### 次に読む
 
 [変数で状態を覚える](#tutorial-variables)へ進みます。
@@ -314,10 +314,10 @@ sequenceDiagram
 ```mana
 actor Event
 {
-    action main
+    action main()
     {
-        awaitCompletion(10, Guide->talk);
-        awaitCompletion(10, Guide->talk);
+        awaitCompletion(10, Guide->talk());
+        awaitCompletion(10, Guide->talk());
     }
 }
 
@@ -325,12 +325,12 @@ actor Guide
 {
     int mTalkCount;
 
-    action init
+    action init()
     {
         mTalkCount = 0;
     }
 
-    action talk
+    action talk()
     {
         mTalkCount = mTalkCount + 1;
         print("Talk count: %d\n", mTalkCount);
@@ -422,14 +422,14 @@ string message = "Welcome!";
 ```mana
 actor Event
 {
-    action main
+    action main()
     {
         bool hasKey = true;
 
-        awaitCompletion(10, Guide->talk);
+        awaitCompletion(10, Guide->talk());
         if (hasKey)
         {
-            awaitCompletion(10, Gate->open);
+            awaitCompletion(10, Gate->open());
         }
         else
         {
@@ -440,7 +440,7 @@ actor Event
 
 actor Guide
 {
-    action talk
+    action talk()
     {
         print("Guide: Welcome!\n");
     }
@@ -448,7 +448,7 @@ actor Guide
 
 actor Gate
 {
-    action open
+    action open()
     {
         print("Gate: Open.\n");
     }
@@ -555,7 +555,7 @@ mTalkCount = mTalkCount + 1;
 ```mana
 actor Event
 {
-    action main
+    action main()
     {
         int remaining = 3;
         while (remaining > 0)
@@ -563,13 +563,13 @@ actor Event
             print("Remaining: %d\n", remaining);
             remaining = remaining - 1;
         }
-        awaitCompletion(10, Gate->open);
+        awaitCompletion(10, Gate->open());
     }
 }
 
 actor Gate
 {
-    action open
+    action open()
     {
         print("Gate: Open.\n");
     }
@@ -618,7 +618,7 @@ for (int i = 0; i < 3; i++)
 {
     print("Step: %d\n", i);
 }
-awaitCompletion(10, Gate->open);
+awaitCompletion(10, Gate->open());
 ```
 
 `for` の括弧内は「最初に行う処理; 続ける条件; 1回終わるたびに行う処理」です。`i++` は値を1増やします。ここでは0、1、2を表示し、門を開きます。
@@ -660,7 +660,7 @@ int remainingKeys(int required, int owned)
 
 actor Event
 {
-    action main
+    action main()
     {
         int missing = remainingKeys(3, 1);
         print("Missing keys: %d\n", missing);
@@ -709,7 +709,7 @@ mana examples/tutorial/08-functions.mn
 | 目的 | この教材での書き方 |
 | --- | --- |
 | 必要な鍵の数を計算する | `remainingKeys(3, 1)` |
-| 門に開く行動を依頼する | `awaitCompletion(10, Gate->open)` |
+| 門に開く行動を依頼する | `awaitCompletion(10, Gate->open())` |
 
 ### 値を返さない関数
 
@@ -747,23 +747,23 @@ const int kEmergencyPriority = 100;
 
 actor Event
 {
-    action main
+    action main()
     {
-        awaitCompletion(kNormalPriority, Guide->talk);
+        awaitCompletion(kNormalPriority, Guide->talk());
         print("Event: Finished.\n");
     }
 }
 
 actor Guide
 {
-    action talk
+    action talk()
     {
         print("Guide: Talk begins.\n");
-        request(kEmergencyPriority, self->warn);
+        request(kEmergencyPriority, self->warn());
         print("Guide: Talk resumes.\n");
     }
 
-    action warn
+    action warn()
     {
         print("Guide: Watch out!\n");
     }
@@ -845,8 +845,8 @@ Event: Finished.
 **イベントの main 内の抜粋：**
 
 ```mana
-awaitCompletion(10, Guide->talk);
-awaitCompletion(10, Gate->open);
+awaitCompletion(10, Guide->talk());
+awaitCompletion(10, Gate->open());
 ```
 
 この例は、要求が受理され、他の要求元による競合がない前提で、会話を終えてから門を開きます。
@@ -859,9 +859,9 @@ awaitCompletion(10, Gate->open);
 
 | 命令 | 新しく要求するか | 呼び出し側が先へ進める条件 |
 | --- | --- | --- |
-| `request(p, Actor->action)` | する | 待機しない |
-| `awaitStart(p, Actor->action)` | する | 対象 Actor の現在の Priority が `p` 以下 |
-| `awaitCompletion(p, Actor->action)` | する | 対象 Actor の現在の Priority が `p` 未満 |
+| `request(p, Actor->action())` | する | 待機しない |
+| `awaitStart(p, Actor->action())` | する | 対象 Actor の現在の Priority が `p` 以下 |
+| `awaitCompletion(p, Actor->action())` | する | 対象 Actor の現在の Priority が `p` 未満 |
 | `join(p, Actor)` | しない | 対象 Actor の現在の Priority が `p` 以下 |
 
 `p` は説明のための仮の名前です。実際には10などの整数や定数を指定します。
@@ -891,7 +891,7 @@ native void delay(float seconds);
 
 actor Guide
 {
-    action main
+    action main()
     {
         print("Guide: Step 1.\n");
         yield();
@@ -962,7 +962,7 @@ lesson/
 ```mana
 actor Guide
 {
-    action talk
+    action talk()
     {
         print("Guide: Welcome!\n");
     }
@@ -970,7 +970,7 @@ actor Guide
 
 actor Gate
 {
-    action open
+    action open()
     {
         print("Gate: Open.\n");
     }
@@ -984,10 +984,10 @@ import "town.mn";
 
 actor Event
 {
-    action main
+    action main()
     {
-        awaitCompletion(10, Guide->talk);
-        awaitCompletion(10, Gate->open);
+        awaitCompletion(10, Guide->talk());
+        awaitCompletion(10, Gate->open());
         print("Event: Finished.\n");
     }
 }
@@ -1064,7 +1064,7 @@ namespace Town
 {
     actor Guide
     {
-        action talk
+        action talk()
         {
             print("Guide: Welcome!\n");
         }
@@ -1072,7 +1072,7 @@ namespace Town
 
     actor Gate
     {
-        action open
+        action open()
         {
             print("Gate: Open.\n");
         }
@@ -1093,10 +1093,10 @@ using Town;
 
 actor Event
 {
-    action main
+    action main()
     {
-        awaitCompletion(10, Guide->talk);
-        awaitCompletion(10, Gate->open);
+        awaitCompletion(10, Guide->talk());
+        awaitCompletion(10, Gate->open());
         print("Event: Finished.\n");
     }
 }
@@ -1131,8 +1131,8 @@ mana examples/tutorial/12-namespace/main.mn
 `using Town;` を削除し、main の二つの依頼を次に置き換えてください。
 
 ```mana
-awaitCompletion(10, Town::Guide->talk);
-awaitCompletion(10, Town::Gate->open);
+awaitCompletion(10, Town::Guide->talk());
+awaitCompletion(10, Town::Gate->open());
 ```
 
 同じ出力になれば、完全な名前で参照できています。
@@ -1140,7 +1140,7 @@ awaitCompletion(10, Town::Gate->open);
 | 記号 | たどるもの |
 | --- | --- |
 | `::` | 名前空間。例：`Town::Guide` |
-| `->` | Actor が持つ Action。例：`Town::Guide->talk` |
+| `->` | Actor が持つ Action。例：`Town::Guide->talk()` |
 
 別の名前空間にも `Guide` があり、複数の `using` によってどちらか分からなくなる場合は、完全な名前で指定します。
 
