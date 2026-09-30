@@ -783,7 +783,7 @@ Enemy->think()
 Game::AI::Enemy->think()
 ```
 
-Action 参照は `request`、`awaitStart`、`awaitCompletion` などで使用します。
+Action 参照は `request`、`awaitStart`、`await` などで使用します。
 
 ```mana
 request(10, Enemy->think());
@@ -1180,7 +1180,7 @@ Actor の Action を依頼する構文です。
 ```mana
 request(10, Enemy->think());
 awaitStart(10, Enemy->think());
-awaitCompletion(10, Enemy->think());
+await(10, Enemy->think());
 ```
 
 詳細な待機条件や Priority との関係は [Request](#reference-request) と [実行制御](#reference-execution-control) を参照してください。
@@ -1694,7 +1694,7 @@ Actor 間で値を共有したい場合は、Actor の状態、グローバル�
 
 ### Action を実行する
 
-Action は `request`、`awaitStart`、`awaitCompletion` などから実行できます。
+Action は `request`、`awaitStart`、`await` などから実行できます。
 
 ```mana
 request(1, NPC->talk());
@@ -1894,10 +1894,10 @@ Request を送り、対象 Actor がその Priority を開始できる状態に�
 awaitStart(10, NPC->talk());
 ```
 
-### `awaitCompletion`
+### `await`
 
 ```mana
-awaitCompletion(priority, actor_expression->actionName());
+await(priority, actor_expression->actionName());
 ```
 
 Request を送り、その Priority の処理が完了するまで待機します。
@@ -1905,19 +1905,19 @@ Request を送り、その Priority の処理が完了するまで待機しま�
 要求が受理された場合、対象 Actor の現在 Priority が要求 Priority 未満になった時点で待機を解除します。要求ごとの完了通知を保持して待つ仕組みではありません。
 
 ```mana
-awaitCompletion(10, NPC->talk());
+await(10, NPC->talk());
 ```
 
 ### await の要求が受理されない場合
 
-`awaitStart` と `awaitCompletion` は、最初の Request が受理されなければ待たずに次へ進みます。同じ Priority が空くまで再要求する命令ではありません。待機から戻ったことだけでは、要求した Action が実行されたことや、その行動が成功したことを保証しません。
+`awaitStart` と `await` は、最初の Request が受理されなければ待たずに次へ進みます。同じ Priority が空くまで再要求する命令ではありません。待機から戻ったことだけでは、要求した Action が実行されたことや、その行動が成功したことを保証しません。
 
 ### 自分自身への await
 
-`awaitStart` と `awaitCompletion` で `self` を対象にすると、現行VMはスクリプトエラーにします。
+`awaitStart` と `await` で `self` を対象にすると、現行VMはスクリプトエラーにします。
 
 ```mana
-awaitCompletion(10, self->talk()); // error
+await(10, self->talk()); // error
 ```
 
 自分自身を待機対象にすると、待機中の Actor 自身が進まなければ完了できないためです。
@@ -1954,7 +1954,7 @@ join(0, NPC);
 | --- | --- | --- |
 | `request` | 送る | しない |
 | `awaitStart` | 送る | 開始可能になるまで |
-| `awaitCompletion` | 送る | 完了まで |
+| `await` | 送る | 完了まで |
 | `join` | 送らない | 既存 Priority が指定値以下になるまで |
 
 ### 関連項目
@@ -2002,7 +2002,7 @@ join(0, NPC);
 
 現行VMでは、対象 Actor の現在 Priority が指定 Priority 以下になるまで待機します。
 
-`awaitCompletion` が「Request を送ってその完了を待つ」のに対し、`join` は「既存の実行状態を待つ」ための命令です。
+`await` が「Request を送ってその完了を待つ」のに対し、`join` は「既存の実行状態を待つ」ための命令です。
 
 ### `rollback`
 
@@ -2087,14 +2087,14 @@ lock
 
 そのため、現行実装の `lock` を C++ の mutex や「必ず割り込まれない atomic 区間」と同じ意味として扱わないでください。リファレンス上は、**現在の実装では同期実行フラグを切り替える構文**として扱います。
 
-### `request` / `awaitStart` / `awaitCompletion`
+### `request` / `awaitStart` / `await`
 
 これらは Action の実行要求と待機を組み合わせた命令です。
 
 ```mana
 request(10, NPC->talk());
 awaitStart(10, NPC->talk());
-awaitCompletion(10, NPC->talk());
+await(10, NPC->talk());
 ```
 
 詳細は [Request](#reference-request) を参照してください。

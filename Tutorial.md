@@ -219,8 +219,8 @@ actor Event
 {
     action main()
     {
-        awaitCompletion(10, Guide->talk());
-        awaitCompletion(10, Gate->open());
+        await(10, Guide->talk());
+        await(10, Gate->open());
         print("Event: Finished.\n");
     }
 }
@@ -257,9 +257,9 @@ mana examples/tutorial/04-event.mn
 ```
 
 
-### Making an order with awaitCompletion
+### Making an order with await
 
-`awaitCompletion(10, Guide->talk());` requests the conversation and waits for it to complete before moving on. As with `request`, you give a priority and an Action.
+`await(10, Guide->talk());` requests the conversation and waits for it to complete before moving on. As with `request`, you give a priority and an Action.
 
 In this example nothing else sends requests to the same Actors and the Priority used is free, so the work completes in order.
 
@@ -282,17 +282,17 @@ It is `Event` that waits. The whole Mana VM does not stop, so `Guide` and `Gate`
 | What you want | Instruction to start with |
 | --- | --- |
 | Ask, and carry on without waiting for the other side to finish | `request` |
-| Carry on after the requested work has finished | `awaitCompletion` |
+| Carry on after the requested work has finished | `await` |
 
-In fact, `awaitCompletion` waits on a condition about the target Actor's Priority. If the request is not accepted, it carries on without waiting. When you bring in several requesters or interrupts, also check the conditions in [Waiting and synchronisation](#tutorial-wait-and-synchronization).
+In fact, `await` waits on a condition about the target Actor's Priority. If the request is not accepted, it carries on without waiting. When you bring in several requesters or interrupts, also check the conditions in [Waiting and synchronisation](#tutorial-wait-and-synchronization).
 
 ### Change one thing
 
-Swap the two `awaitCompletion` lines in `Event`. Save and run, and the gate opens first, then the guide talks.
+Swap the two `await` lines in `Event`. Save and run, and the gate opens first, then the guide talks.
 
 Once you have put them back, add another request for the conversation after the gate. The output becomes "talk → gate → talk → finished". The second request is made after the first conversation has finished, so the same Priority can be used again.
 
-An Actor cannot use `awaitCompletion` on itself. Putting the work in a different Action does not make it a different Actor, and it fails with an error at run time.
+An Actor cannot use `await` on itself. Putting the work in a different Action does not make it a different Actor, and it fails with an error at run time.
 
 ### Connecting to a game comes later
 
@@ -316,8 +316,8 @@ actor Event
 {
     action main()
     {
-        awaitCompletion(10, Guide->talk());
-        awaitCompletion(10, Guide->talk());
+        await(10, Guide->talk());
+        await(10, Guide->talk());
     }
 }
 
@@ -426,10 +426,10 @@ actor Event
     {
         bool hasKey = true;
 
-        awaitCompletion(10, Guide->talk());
+        await(10, Guide->talk());
         if (hasKey)
         {
-            awaitCompletion(10, Gate->open());
+            await(10, Gate->open());
         }
         else
         {
@@ -563,7 +563,7 @@ actor Event
             print("Remaining: %d\n", remaining);
             remaining = remaining - 1;
         }
-        awaitCompletion(10, Gate->open());
+        await(10, Gate->open());
     }
 }
 
@@ -618,7 +618,7 @@ for (int i = 0; i < 3; i++)
 {
     print("Step: %d\n", i);
 }
-awaitCompletion(10, Gate->open());
+await(10, Gate->open());
 ```
 
 Inside the brackets of `for` come "what to do first; the condition for continuing; what to do after each round". `i++` increases the value by 1. Here it prints 0, 1 and 2, then opens the gate.
@@ -709,7 +709,7 @@ A function does a calculation or similar inside the work that called it, and ret
 | Purpose | How these lessons write it |
 | --- | --- |
 | Calculate how many keys are needed | `remainingKeys(3, 1)` |
-| Ask the gate to open | `awaitCompletion(10, Gate->open())` |
+| Ask the gate to open | `await(10, Gate->open())` |
 
 ### Functions that return nothing
 
@@ -749,7 +749,7 @@ actor Event
 {
     action main()
     {
-        awaitCompletion(kNormalPriority, Guide->talk());
+        await(kNormalPriority, Guide->talk());
         print("Event: Finished.\n");
     }
 }
@@ -800,7 +800,7 @@ flowchart TD
     D --> E["talk carries on where it stopped"]
 ```
 
-This uses `request`. Waiting on your own Actor with `awaitStart` or `awaitCompletion` causes a runtime error.
+This uses `request`. Waiting on your own Actor with `awaitStart` or `await` causes a runtime error.
 
 This example is for watching an interrupt within one Actor. It does not mean that a Request to another Actor runs at an arbitrary moment, like an operating-system interrupt. How Actors are advanced is explained in the [execution model](Concepts#concept-execution-model).
 
@@ -836,22 +836,22 @@ In [Choosing between waiting and synchronisation](#tutorial-wait-and-synchroniza
 
 ## Choosing between waiting and synchronisation
 
-In [Talk, then open the gate](#tutorial-small-event), you made an order with `awaitCompletion`. This chapter adds more ways to wait: until the work can start, for an Actor that is already running, and handing over your own turn for a moment.
+In [Talk, then open the gate](#tutorial-small-event), you made an order with `await`. This chapter adds more ways to wait: until the work can start, for an Actor that is already running, and handing over your own turn for a moment.
 
-![The difference between request, awaitStart and awaitCompletion](assets/en/diagrams/request-await.svg)
+![The difference between request, awaitStart and await](assets/en/diagrams/request-await.svg)
 
 ### First, a look back at waiting for completion
 
 **Excerpt from the event's main:**
 
 ```mana
-awaitCompletion(10, Guide->talk());
-awaitCompletion(10, Gate->open());
+await(10, Guide->talk());
+await(10, Gate->open());
 ```
 
 Provided the requests are accepted and no other requester competes, this opens the gate after the conversation ends.
 
-What `awaitCompletion` actually checks is **whether the target Actor's current Priority has fallen below the given value**. It does not record a completion notice for each request and wait for it.
+What `await` actually checks is **whether the target Actor's current Priority has fallen below the given value**. It does not record a completion notice for each request and wait for it.
 
 ### Three kinds of waiting
 
@@ -861,7 +861,7 @@ For the await instructions, the conditions below apply when the request is accep
 | --- | --- | --- |
 | `request(p, Actor->action())` | Yes | It does not wait |
 | `awaitStart(p, Actor->action())` | Yes | The target Actor's current Priority is `p` or lower |
-| `awaitCompletion(p, Actor->action())` | Yes | The target Actor's current Priority is lower than `p` |
+| `await(p, Actor->action())` | Yes | The target Actor's current Priority is lower than `p` |
 | `join(p, Actor)` | No | The target Actor's current Priority is `p` or lower |
 
 `p` is a placeholder name for this explanation. In real code you give an integer such as 10, or a constant.
@@ -872,13 +872,13 @@ For the await instructions, the conditions below apply when the request is accep
 
 ### When a request is not accepted
 
-If the initial request is not accepted, `awaitStart` and `awaitCompletion` carry on without waiting. They do not keep requesting until the Priority is free.
+If the initial request is not accepted, `awaitStart` and `await` carry on without waiting. They do not keep requesting until the Priority is free.
 
 For example, if Priority 10 is already in use on the target Actor, requesting a different Action at 10 does not guarantee that the Action runs. Don't treat returning from a wait on its own as proof that the behaviour succeeded.
 
 The beginner's event avoids this conflict by having one controller make one request at a time, waiting for each to finish before asking for the next. In a design where several Actors send requests to the same Actor, also decide which requester uses which Priority.
 
-Also, `awaitStart` / `awaitCompletion` targeting your own Actor causes a runtime error.
+Also, `awaitStart` / `await` targeting your own Actor causes a runtime error.
 
 ### Handing over your turn with yield
 
@@ -918,7 +918,7 @@ In a long loop, you can use `yield()` to give other Actors a chance to run. Wait
 
 Think about which fits each purpose.
 
-- Open the gate after the conversation ends: `awaitCompletion`
+- Open the gate after the conversation ends: `await`
 - Ask for a notification, and have the controller carry on without waiting for it: `request`
 - Wait for the target's Priority to drop to a given value or lower, without asking for anything new: `join`
 - Hand over your turn once without ending your own work: `yield`
@@ -974,8 +974,8 @@ actor Event
 {
     action main()
     {
-        awaitCompletion(10, Guide->talk());
-        awaitCompletion(10, Gate->open());
+        await(10, Guide->talk());
+        await(10, Gate->open());
         print("Event: Finished.\n");
     }
 }
@@ -1083,8 +1083,8 @@ actor Event
 {
     action main()
     {
-        awaitCompletion(10, Guide->talk());
-        awaitCompletion(10, Gate->open());
+        await(10, Guide->talk());
+        await(10, Gate->open());
         print("Event: Finished.\n");
     }
 }
@@ -1119,8 +1119,8 @@ mana examples/tutorial/12-namespace/main.mn
 Delete `using Town;` and replace the two requests in main with the following.
 
 ```mana
-awaitCompletion(10, Town::Guide->talk());
-awaitCompletion(10, Town::Gate->open());
+await(10, Town::Guide->talk());
+await(10, Town::Gate->open());
 ```
 
 If you get the same output, you are referring to them by their full names.

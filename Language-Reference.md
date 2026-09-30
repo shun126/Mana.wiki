@@ -784,7 +784,7 @@ Enemy->think()
 Game::AI::Enemy->think()
 ```
 
-Action references are used with `request`, `awaitStart`, `awaitCompletion` and so on.
+Action references are used with `request`, `awaitStart`, `await` and so on.
 
 ```mana
 request(10, Enemy->think());
@@ -1181,7 +1181,7 @@ Syntax for asking an Actor to run an Action.
 ```mana
 request(10, Enemy->think());
 awaitStart(10, Enemy->think());
-awaitCompletion(10, Enemy->think());
+await(10, Enemy->think());
 ```
 
 For the detailed waiting conditions and how they relate to Priority, see [Request](#reference-request) and [Execution control](#reference-execution-control).
@@ -1700,7 +1700,7 @@ To share values between Actors, use the Actor's state, global data, Structs, Nat
 
 ### Running an Action
 
-An Action can be run with `request`, `awaitStart`, `awaitCompletion` and so on.
+An Action can be run with `request`, `awaitStart`, `await` and so on.
 
 ```mana
 request(1, NPC->talk());
@@ -1903,10 +1903,10 @@ If the request is accepted, the wait ends when the target Actor's current Priori
 awaitStart(10, NPC->talk());
 ```
 
-### `awaitCompletion`
+### `await`
 
 ```mana
-awaitCompletion(priority, actor_expression->actionName());
+await(priority, actor_expression->actionName());
 ```
 
 Sends a Request and waits until the work at that Priority completes.
@@ -1914,19 +1914,19 @@ Sends a Request and waits until the work at that Priority completes.
 If the request is accepted, the wait ends when the target Actor's current Priority becomes lower than the requested Priority. It is not a mechanism that keeps a completion notice per request and waits for it.
 
 ```mana
-awaitCompletion(10, NPC->talk());
+await(10, NPC->talk());
 ```
 
 ### When an await request is not accepted
 
-If the initial Request is not accepted, `awaitStart` and `awaitCompletion` carry on without waiting. They do not keep requesting until the same Priority is free. Returning from the wait does not by itself guarantee that the requested Action ran, or that its behaviour succeeded.
+If the initial Request is not accepted, `awaitStart` and `await` carry on without waiting. They do not keep requesting until the same Priority is free. Returning from the wait does not by itself guarantee that the requested Action ran, or that its behaviour succeeded.
 
 ### Awaiting yourself
 
-If `awaitStart` or `awaitCompletion` targets `self`, the current VM raises a script error.
+If `awaitStart` or `await` targets `self`, the current VM raises a script error.
 
 ```mana
-awaitCompletion(10, self->talk()); // error
+await(10, self->talk()); // error
 ```
 
 This is because if an Actor waits on itself, the wait can only finish if the waiting Actor itself makes progress.
@@ -1963,7 +1963,7 @@ It watches the Priority of the work the target Actor is already running, and wai
 | --- | --- | --- |
 | `request` | Sends one | No |
 | `awaitStart` | Sends one | Until it can start |
-| `awaitCompletion` | Sends one | Until it completes |
+| `await` | Sends one | Until it completes |
 | `join` | Doesn't send one | Until the existing Priority is the given value or lower |
 
 ### Related topics
@@ -2011,7 +2011,7 @@ join(0, NPC);
 
 In the current VM, it waits until the target Actor's current Priority is the given Priority or lower.
 
-Whereas `awaitCompletion` "sends a Request and waits for it to complete", `join` is an instruction for "waiting on an existing execution state".
+Whereas `await` "sends a Request and waits for it to complete", `join` is an instruction for "waiting on an existing execution state".
 
 ### `rollback`
 
@@ -2096,14 +2096,14 @@ Importantly, the current `Actor::Request` implementation does not refer to this 
 
 So don't treat `lock` in the current implementation as meaning the same as a C++ mutex or "an atomic section that is never interrupted". In this reference, it is treated as **syntax that, in the current implementation, switches a synchronised execution flag**.
 
-### `request` / `awaitStart` / `awaitCompletion`
+### `request` / `awaitStart` / `await`
 
 These instructions combine asking for an Action to run with waiting.
 
 ```mana
 request(10, NPC->talk());
 awaitStart(10, NPC->talk());
-awaitCompletion(10, NPC->talk());
+await(10, NPC->talk());
 ```
 
 For details, see [Request](#reference-request).

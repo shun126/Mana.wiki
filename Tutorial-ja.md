@@ -219,8 +219,8 @@ actor Event
 {
     action main()
     {
-        awaitCompletion(10, Guide->talk());
-        awaitCompletion(10, Gate->open());
+        await(10, Guide->talk());
+        await(10, Gate->open());
         print("Event: Finished.\n");
     }
 }
@@ -257,9 +257,9 @@ mana examples/tutorial/04-event.mn
 ```
 
 
-### awaitCompletion で順番を作る
+### await で順番を作る
 
-`awaitCompletion(10, Guide->talk());` は会話を依頼し、完了を待ってから次へ進むために使います。書き方は `request` と同じく、優先度と Action を指定します。
+`await(10, Guide->talk());` は会話を依頼し、完了を待ってから次へ進むために使います。書き方は `request` と同じく、優先度と Action を指定します。
 
 この例では、他の処理が同じ Actor へ依頼せず、使う Priority も空いているため、順番に処理を完了できます。
 
@@ -282,17 +282,17 @@ sequenceDiagram
 | やりたいこと | 最初に使う命令 |
 | --- | --- |
 | 依頼して、相手の終了を待たずに進む | `request` |
-| 依頼した処理の終了後に進む | `awaitCompletion` |
+| 依頼した処理の終了後に進む | `await` |
 
-`awaitCompletion` は実際には対象 Actor の Priority を条件に待ちます。要求が受理されない場合は待たずに進みます。複数の依頼元や割り込みを導入するときは [待機と同期](#tutorial-wait-and-synchronization)の条件も確認してください。
+`await` は実際には対象 Actor の Priority を条件に待ちます。要求が受理されない場合は待たずに進みます。複数の依頼元や割り込みを導入するときは [待機と同期](#tutorial-wait-and-synchronization)の条件も確認してください。
 
 ### 一つ変えてみる
 
-`Event` の二つの `awaitCompletion` の行を入れ替えます。保存して実行すると、門が先に開き、続いて案内役が話す順番になります。
+`Event` の二つの `await` の行を入れ替えます。保存して実行すると、門が先に開き、続いて案内役が話す順番になります。
 
 元に戻したら、会話の依頼をもう一度、門の後ろに追加してください。出力は「会話 → 門 → 会話 → 終了」になります。前の会話が終わってから再び依頼するので、同じ Priority を再使用できます。
 
-自分自身の Actor を `awaitCompletion` の相手にはできません。Action を分けただけでは別 Actor にはならず、実行時にエラーになります。
+自分自身の Actor を `await` の相手にはできません。Action を分けただけでは別 Actor にはならず、実行時にエラーになります。
 
 ### ゲームとの接続は次の段階
 
@@ -316,8 +316,8 @@ actor Event
 {
     action main()
     {
-        awaitCompletion(10, Guide->talk());
-        awaitCompletion(10, Guide->talk());
+        await(10, Guide->talk());
+        await(10, Guide->talk());
     }
 }
 
@@ -426,10 +426,10 @@ actor Event
     {
         bool hasKey = true;
 
-        awaitCompletion(10, Guide->talk());
+        await(10, Guide->talk());
         if (hasKey)
         {
-            awaitCompletion(10, Gate->open());
+            await(10, Gate->open());
         }
         else
         {
@@ -563,7 +563,7 @@ actor Event
             print("Remaining: %d\n", remaining);
             remaining = remaining - 1;
         }
-        awaitCompletion(10, Gate->open());
+        await(10, Gate->open());
     }
 }
 
@@ -618,7 +618,7 @@ for (int i = 0; i < 3; i++)
 {
     print("Step: %d\n", i);
 }
-awaitCompletion(10, Gate->open());
+await(10, Gate->open());
 ```
 
 `for` の括弧内は「最初に行う処理; 続ける条件; 1回終わるたびに行う処理」です。`i++` は値を1増やします。ここでは0、1、2を表示し、門を開きます。
@@ -709,7 +709,7 @@ mana examples/tutorial/08-functions.mn
 | 目的 | この教材での書き方 |
 | --- | --- |
 | 必要な鍵の数を計算する | `remainingKeys(3, 1)` |
-| 門に開く行動を依頼する | `awaitCompletion(10, Gate->open())` |
+| 門に開く行動を依頼する | `await(10, Gate->open())` |
 
 ### 値を返さない関数
 
@@ -749,7 +749,7 @@ actor Event
 {
     action main()
     {
-        awaitCompletion(kNormalPriority, Guide->talk());
+        await(kNormalPriority, Guide->talk());
         print("Event: Finished.\n");
     }
 }
@@ -800,7 +800,7 @@ flowchart TD
     D --> E["talk の続きへ復帰"]
 ```
 
-ここでは `request` を使います。自分自身を `awaitStart` や `awaitCompletion` で待つと、実行時エラーになります。
+ここでは `request` を使います。自分自身を `awaitStart` や `await` で待つと、実行時エラーになります。
 
 この例は同じ Actor 内の割り込みを観察するものです。別 Actor への Request が、OS の割り込みのように任意の瞬間に走ることを意味しません。Actor を進める仕組みは [実行モデル](Concepts-ja#concept-execution-model)で説明します。
 
@@ -836,22 +836,22 @@ Event: Finished.
 
 ## 待機と同期を使い分ける
 
-[会話して門を開ける](#tutorial-small-event)では、`awaitCompletion` で順番を作りました。ここでは、開始可能になるのを待つ、すでに動いている Actor を待つ、自分の処理を一度譲る、という使い方を追加します。
+[会話して門を開ける](#tutorial-small-event)では、`await` で順番を作りました。ここでは、開始可能になるのを待つ、すでに動いている Actor を待つ、自分の処理を一度譲る、という使い方を追加します。
 
-![request / awaitStart / awaitCompletion の違い](assets/ja/diagrams/request-await.svg)
+![request / awaitStart / await の違い](assets/ja/diagrams/request-await.svg)
 
 ### まずは完了待ちを振り返る
 
 **イベントの main 内の抜粋：**
 
 ```mana
-awaitCompletion(10, Guide->talk());
-awaitCompletion(10, Gate->open());
+await(10, Guide->talk());
+await(10, Gate->open());
 ```
 
 この例は、要求が受理され、他の要求元による競合がない前提で、会話を終えてから門を開きます。
 
-`awaitCompletion` が直接調べるのは、**対象 Actor の現在の Priority が指定値より低くなったか**です。要求一件ごとの完了通知を記録して待っているわけではありません。
+`await` が直接調べるのは、**対象 Actor の現在の Priority が指定値より低くなったか**です。要求一件ごとの完了通知を記録して待っているわけではありません。
 
 ### 三つの待機を区別する
 
@@ -861,7 +861,7 @@ awaitCompletion(10, Gate->open());
 | --- | --- | --- |
 | `request(p, Actor->action())` | する | 待機しない |
 | `awaitStart(p, Actor->action())` | する | 対象 Actor の現在の Priority が `p` 以下 |
-| `awaitCompletion(p, Actor->action())` | する | 対象 Actor の現在の Priority が `p` 未満 |
+| `await(p, Actor->action())` | する | 対象 Actor の現在の Priority が `p` 未満 |
 | `join(p, Actor)` | しない | 対象 Actor の現在の Priority が `p` 以下 |
 
 `p` は説明のための仮の名前です。実際には10などの整数や定数を指定します。
@@ -872,13 +872,13 @@ awaitCompletion(10, Gate->open());
 
 ### 要求が受理されない場合
 
-`awaitStart` と `awaitCompletion` は、最初の要求が受理されなければ待たずに次へ進みます。空くまで要求を繰り返す命令ではありません。
+`awaitStart` と `await` は、最初の要求が受理されなければ待たずに次へ進みます。空くまで要求を繰り返す命令ではありません。
 
 例えば、対象 Actor の Priority 10 がすでに使用中なら、別の Action を10で依頼しても、その Action の実行は保証されません。待機から戻ったことだけを、その行動が成功した証拠として扱わないでください。
 
 入門のイベントでは、一つの進行役が一つずつ要求し、終了を待ってから次を依頼することで、この競合を避けています。複数の Actor から同じ相手へ要求する設計では、依頼元と Priority の分担も決めます。
 
-また、自分自身を対象とする `awaitStart` / `awaitCompletion` は、実行時エラーになります。
+また、自分自身を対象とする `awaitStart` / `await` は、実行時エラーになります。
 
 ### yield で実行を譲り、delay で秒数を待つ
 
@@ -929,7 +929,7 @@ CLI と引数なしの `VM::Run()` は単調時計で計測した経過時間を
 
 次の用途に合うものを考えてください。
 
-- 会話の終了後に門を開く：`awaitCompletion`
+- 会話の終了後に門を開く：`await`
 - 通知を依頼し、進行役はその完了を待たずに進む：`request`
 - 新しい行動を依頼せず、対象の Priority が指定値以下になるのを待つ：`join`
 - 自分の処理を終了せず、一度実行を譲る：`yield`
@@ -986,8 +986,8 @@ actor Event
 {
     action main()
     {
-        awaitCompletion(10, Guide->talk());
-        awaitCompletion(10, Gate->open());
+        await(10, Guide->talk());
+        await(10, Gate->open());
         print("Event: Finished.\n");
     }
 }
@@ -1095,8 +1095,8 @@ actor Event
 {
     action main()
     {
-        awaitCompletion(10, Guide->talk());
-        awaitCompletion(10, Gate->open());
+        await(10, Guide->talk());
+        await(10, Gate->open());
         print("Event: Finished.\n");
     }
 }
@@ -1131,8 +1131,8 @@ mana examples/tutorial/12-namespace/main.mn
 `using Town;` を削除し、main の二つの依頼を次に置き換えてください。
 
 ```mana
-awaitCompletion(10, Town::Guide->talk());
-awaitCompletion(10, Town::Gate->open());
+await(10, Town::Guide->talk());
+await(10, Town::Gate->open());
 ```
 
 同じ出力になれば、完全な名前で参照できています。

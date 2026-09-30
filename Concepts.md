@@ -442,7 +442,7 @@ EventController
 
 With a plain `request`, the side that issued the Request does not wait for the target Action to finish.
 
-When you need to wait for the target Action to start or finish, use `awaitStart` or `awaitCompletion`.
+When you need to wait for the target Action to start or finish, use `awaitStart` or `await`.
 
 ### Priority expresses how important an Action is
 
@@ -546,10 +546,10 @@ Choose among the Request instructions according to the purpose.
 | --- | --- |
 | `request` | Carries on after asking |
 | `awaitStart` | Waits until the Action at the given Priority has reached the point where it can run |
-| `awaitCompletion` | Waits until the Action at the given Priority completes |
+| `await` | Waits until the Action at the given Priority completes |
 | `join` | Waits until the target Actor's Priority is the given value or lower |
 
-`request` suits loosely coupling Actors, and `awaitCompletion` suits making the order of an event explicit. However, the await instructions carry on without waiting if the request is not accepted. Even after it is accepted, they wait on a condition about the target Actor's Priority, so check the exact release conditions in the [Request reference](Language-Reference#reference-request).
+`request` suits loosely coupling Actors, and `await` suits making the order of an event explicit. However, the await instructions carry on without waiting if the request is not accepted. Even after it is accepted, they wait on a condition about the target Actor's Priority, so check the exact release conditions in the [Request reference](Language-Reference#reference-request).
 
 ### Priority is managed per Actor
 
@@ -733,7 +733,7 @@ This is the big difference from an ordinary Function call.
 
 ### The side that waits is also an Actor
 
-With `awaitStart`, `awaitCompletion` and `join`, the calling Actor waits by re-evaluating the same instruction until its condition is met.
+With `awaitStart`, `await` and `join`, the calling Actor waits by re-evaluating the same instruction until its condition is met.
 
 In other words, it does not "stop the whole VM and wait".
 
@@ -1368,7 +1368,7 @@ Its main jobs are:
 - Executing VM instructions
 - Working with the C++ side
 
-The `request` and `awaitCompletion` you used in the Tutorial also work through this VM's execution model.
+The `request` and `await` you used in the Tutorial also work through this VM's execution model.
 
 ### When a Program Image is loaded
 
