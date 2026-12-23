@@ -532,9 +532,12 @@ int grid[4][8];
 
 ```mana
 values[index]
+grid[row][column]
 ```
 
-実行時に決まる添字が配列範囲外になった場合、現行VMは `ScriptError` としてその Actor を停止し、範囲外アクセスを続行しません。
+多次元配列は、行の配列です。`values = grid[row];` のように、1行を同じ要素数の配列へ代入できます。
+
+実行時に決まる添字が、その次元の範囲外になった場合、現行VMは `ScriptError` としてその Actor を停止し、範囲外アクセスを続行しません。
 
 ### `allocate` と `static`
 
@@ -940,6 +943,14 @@ sizeof(Position)
 ```
 
 任意の式を渡す構文ではありません。
+
+結果は、型のサイズをバイト単位で表す `int` です。定数式なので、`const` の初期値や、それを通じて配列サイズにも使えます。
+
+```mana
+const int kPositionSize = sizeof(Position);
+```
+
+`string` と `Actor` のサイズはポインタのサイズなので、実行環境によって変わります。`void` はサイズを持たないため、エラーになります。
 
 ### Action 参照演算子 `->`
 
@@ -2148,7 +2159,20 @@ lock
 }
 ```
 
-現行コンパイラは `lock` の開始時に `NonPreEmptive`、終了時に `PreEmptive` 命令を生成します。現行VMでは、これらは現在の Priority 実行状態にある `Synchronized` フラグを ON / OFF します。
+`lock` の中の `break` と `continue` は、その `lock` を囲むループや `switch` に効きます。囲むものがなければエラーになります。
+
+```mana
+while (true)
+{
+    lock
+    {
+        if (finished)
+            break; // while から抜けます
+    }
+}
+```
+
+現行コンパイラは `lock` の開始時に `NonPreEmptive`、終了時と、`break` や `continue` で抜ける直前に `PreEmptive` 命令を生成します。現行VMでは、これらは現在の Priority 実行状態にある `Synchronized` フラグを ON / OFF します。
 
 重要な点として、現在の `Actor::Request` 実装はこの `Synchronized` フラグを Request の受付判定や Priority の割り込み判定には直接参照していません。
 

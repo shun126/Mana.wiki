@@ -533,9 +533,12 @@ Array elements are referred to with `[]`.
 
 ```mana
 values[index]
+grid[row][column]
 ```
 
-If an index decided at run time is outside the array, the current VM stops that Actor with a `ScriptError` and does not continue the out-of-range access.
+An array with several dimensions is an array of rows. A row can be assigned to an array of the same size, such as `values = grid[row];`.
+
+If an index decided at run time is outside its dimension of the array, the current VM stops that Actor with a `ScriptError` and does not continue the out-of-range access.
 
 ### `allocate` and `static`
 
@@ -941,6 +944,14 @@ sizeof(Position)
 ```
 
 It is not syntax that accepts an arbitrary expression.
+
+The result is the size of the type in bytes, as an `int`. It is a constant expression, so it can also be used for a `const`, and through it for the size of an array.
+
+```mana
+const int kPositionSize = sizeof(Position);
+```
+
+The sizes of `string` and `Actor` depend on the environment, because they are the size of a pointer. `void` has no size and is an error.
 
 ### The Action reference operator `->`
 
@@ -2157,7 +2168,20 @@ lock
 }
 ```
 
-The current compiler generates a `NonPreEmptive` instruction at the start of a `lock` and a `PreEmptive` instruction at its end. In the current VM, these turn on and off the `Synchronized` flag in the current Priority execution state.
+A `break` or `continue` in a `lock` applies to the loop or `switch` that contains the `lock`. Without such a statement, it is an error.
+
+```mana
+while (true)
+{
+    lock
+    {
+        if (finished)
+            break; // Leaves the while loop.
+    }
+}
+```
+
+The current compiler generates a `NonPreEmptive` instruction at the start of a `lock` and a `PreEmptive` instruction at its end and before a `break` or `continue` that leaves it. In the current VM, these turn on and off the `Synchronized` flag in the current Priority execution state.
 
 Importantly, the current `Actor::Request` implementation does not refer to this `Synchronized` flag directly when deciding whether to accept a Request or whether a Priority interrupts.
 
