@@ -1118,6 +1118,10 @@ default:
 }
 ```
 
+The value is evaluated once and compared with the `case` labels from top to bottom. The first match is executed. If no label matches, `default` is executed, wherever it is written. Without `default`, the `switch` does nothing.
+
+Without `break`, execution continues with the next `case` or `default`. `return`, and `continue` inside a loop, can also leave a `switch`.
+
 ### return
 
 In a Function, it returns to the caller.
@@ -1511,6 +1515,30 @@ actor TransformExample
 The syntax on the calling side is the same as for an ordinary member Function.
 
 For how it maps to the C++ side, see [Native Function](#reference-native) and [Native Functions Integration](Integration#integration-native-functions).
+
+### Comparison
+
+Structs of the same type can be compared by their contents with `==` and `!=`. They are equal when all of their members are equal.
+
+```mana
+Position start;
+Position goal;
+
+if (start == goal)
+{
+    print("arrived\n");
+}
+```
+
+| Type of the member | Compared by |
+| --- | --- |
+| Integer, `bool` | Value |
+| `float` | Value. `0.0` equals `-0.0` |
+| `string` | Text |
+| `Actor` | Whether it is the same Actor instance |
+| Struct, array | Each element, in the same way as this table |
+
+`<`, `<=`, `>`, and `>=` cannot be used.
 
 ### How Struct and Actor differ
 

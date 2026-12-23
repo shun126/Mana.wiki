@@ -1117,6 +1117,10 @@ default:
 }
 ```
 
+値は1回だけ評価し、`case` のラベルを上から順に比較します。最初に一致したラベルを実行します。どれにも一致しない場合は、書いた位置に関わらず `default` を実行します。`default` がなければ何も実行しません。
+
+`break` がない場合は、次の `case` または `default` の処理へ続きます。`return` や、ループ内での `continue` でも `switch` を抜けられます。
+
 ### return
 
 Function では呼び出し元へ戻ります。
@@ -1507,6 +1511,30 @@ actor TransformExample
 呼び出し側の構文は通常のメンバー Function と同じです。
 
 C++ 側との対応方法は [Native Function](#reference-native) と [Native Functions Integration](Integration-ja#integration-native-functions) を参照してください。
+
+### 比較
+
+同じ型の Struct は、`==` と `!=` で内容を比較できます。すべてのメンバーが等しい場合に、等しいと判定します。
+
+```mana
+Position start;
+Position goal;
+
+if (start == goal)
+{
+    print("arrived\n");
+}
+```
+
+| メンバーの型 | 比較方法 |
+| --- | --- |
+| 整数、`bool` | 値 |
+| `float` | 値。`0.0` と `-0.0` は等しい |
+| `string` | 文字列の内容 |
+| `Actor` | 同じ Actor インスタンスか |
+| Struct、配列 | 要素ごとに、この表と同じ方法 |
+
+`<`、`<=`、`>`、`>=` は使えません。
 
 ### Struct と Actor の違い
 
