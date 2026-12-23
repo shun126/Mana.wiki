@@ -1176,7 +1176,15 @@ Done:
 }
 ```
 
-存在しないラベルへの `goto` はコンパイル時の名前解決エラーになります。
+ラベルは、それを含む Function または Action 全体から参照できます。そのため `goto` で、入れ子のブロック、ループ、`switch` の外へも移動できます。ラベルの名前は、変数や Function の名前とは区別します。
+
+`goto` で飛び越えた宣言は実行しないため、その変数の初期値は設定されません。
+
+次の場合はコンパイルエラーになります。
+
+- 同じ Function または Action に存在しないラベルへの `goto`
+- 1つの Function または Action にある、同じ名前の2つのラベル
+- `lock` ブロックに出入りする `goto`
 
 通常の条件分岐や繰り返しで表現できる場合は `if`、`switch`、`while`、`for` などの構造化された制御文を優先することを推奨します。
 
@@ -2394,6 +2402,30 @@ Game::AI::Enemy
 request(1, Game::AI::Enemy->think());
 ```
 
+Function、変数、定数も同じように使えます。別の namespace には、同じ名前を置けます。
+
+```mana
+namespace Game
+{
+    const int kMaxLevel = 99;
+    int level;
+
+    int add(int value)
+    {
+        return level + value;
+    }
+}
+
+actor Main
+{
+    action main()
+    {
+        Game::level = 5;
+        print("%d %d\n", Game::add(1), Game::kMaxLevel);
+    }
+}
+```
+
 ### using で namespace を探索対象へ追加する
 
 ```mana
@@ -2464,9 +2496,20 @@ namespace Game::AI
 }
 ```
 
+### 名前を探す順序
+
+式の中の未修飾名は、次の順に探します。最初に見つかった名前を使います。
+
+1. ローカル変数、引数、Actor の変数
+2. 現在の namespace と、それを囲む namespace（内側から外側へ）
+3. グローバルな名前
+4. `using` で追加した namespace
+
+`::` を含む名前は、常に最も外側の namespace からの完全修飾名です。
+
 ### 曖昧な名前
 
-複数の候補が同じ未修飾名として見つかる場合、コンパイラは曖昧な参照としてエラーにします。
+`using` で追加した複数の namespace に同じ名前がある場合、コンパイラは曖昧な参照としてエラーにします。
 
 代表的な診断には次があります。
 
